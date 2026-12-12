@@ -128,7 +128,7 @@ CLANG_VERSION = 14.0-r450784d
 CLANG_CUSTOM = 0
 BUILD_PATH = /usr/lib/llvm-android-$(CLANG_VERSION)/bin
 
-DEB_TOOLCHAIN = linux-initramfs-halium-generic:arm64, binutils-aarch64-linux-gnu, clang-android-14.0-r450784d, gcc-aarch64-linux-gnu, lz4
+DEB_TOOLCHAIN = linux-initramfs-halium-generic:arm64, binutils-aarch64-linux-gnu, clang-android-14.0-r450784d, gcc-aarch64-linux-gnu, lz4, libelf-dev
 
 DEB_BUILD_ON = amd64
 DEB_BUILD_FOR = arm64
