@@ -66,7 +66,7 @@ TASK: $3" branch log new before verdict
   g commit -q -m "team($name): changes by $agent"
   verdict="$( { printf '%s\n\nReview this diff against the task: %s\nFollow %s.\nAnswer APPROVE or REJECT alone on the first line, then your reasons.\n\n' "$RULES" "$3" "$SK/code-review-commons/SKILL.md"
                g diff "$MAIN...$branch" | head -c 150000; } |
-             box claude -p --model sonnet --tools "Read,Grep,Glob" \
+             box claude -p --model sonnet --tools "Read,Grep,Glob" --add-dir "$T/logs" "$KIT" "$SK" "$TOOLS" \
                --settings '{"disableAllHooks":true}' --strict-mcp-config 2>&1 )"
   printf '%s\n' "$verdict" >"${log%.log}.review"
   g checkout -q "$MAIN"

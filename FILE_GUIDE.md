@@ -22,7 +22,6 @@
 | `scripts/tools/check-fragments.py` | stays here | Checks that each requested kernel option survived the merge; diffs against stock config | none |
 | `kernel/debian/kernel-info.mk` | `$KERNEL_DIR/debian/` | Droidian kernel packaging settings: GKI header v4, init_boot, vendor_boot, DTB, toolchain, flash info | values tagged `[VERIFY]` (task K1) |
 | `kernel/debian/rules` | `$KERNEL_DIR/debian/` | Standard Droidian rules (includes `kernel-snippet.mk`) | none |
-| `kernel/debian/compat` | `$KERNEL_DIR/debian/` | debhelper compat 13 | none |
 | `kernel/debian/source/format` | `$KERNEL_DIR/debian/source/` | `3.0 (native)` | none |
 | `kernel/droidian/pacman.config` | `$KERNEL_DIR/droidian/` | Device fragment: module signing and KMI trimming off, Halium needs, RNDIS and debug, container options | early-boot `=y` drivers (task K4) |
 | `kernel/droidian/modules.load` | `$KERNEL_DIR/droidian/` | vendor_boot module list. **Ships empty.** No comments allowed | fill in during task K4 |

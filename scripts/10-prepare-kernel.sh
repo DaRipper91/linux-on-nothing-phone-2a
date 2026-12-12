@@ -2,7 +2,7 @@
 # 10-prepare-kernel.sh — clone Nothing's 2a kernel and lay Droidian packaging on top.
 #
 # Result: $KERNEL_DIR on branch $WORK_BRANCH with
-#   debian/            (kernel-info.mk, rules, compat, source/format)
+#   debian/            (kernel-info.mk, rules, source/format)
 #   droidian/          (pacman.config, mt6886.config, container.config, modules.load,
 #                       common_fragments/halium.config + droidian.config)
 # and $MODULES_DIR holding Nothing's out-of-tree modules (wifi/bt/gps, Mali GPU).
@@ -45,7 +45,6 @@ fi
 run mkdir -p "$KERNEL_DIR/debian/source" "$KERNEL_DIR/droidian/common_fragments"
 install_once "$STARTER_ROOT/kernel/debian/kernel-info.mk" "$KERNEL_DIR/debian/kernel-info.mk"
 install_once "$STARTER_ROOT/kernel/debian/rules"          "$KERNEL_DIR/debian/rules"
-install_once "$STARTER_ROOT/kernel/debian/compat"         "$KERNEL_DIR/debian/compat"
 install_once "$STARTER_ROOT/kernel/debian/source/format"  "$KERNEL_DIR/debian/source/format"
 run chmod +x "$KERNEL_DIR/debian/rules"
 install_once "$STARTER_ROOT/kernel/droidian/pacman.config"  "$KERNEL_DIR/droidian/pacman.config"
