@@ -18,6 +18,12 @@ the plan.
 - After a clean critic pass, apply only the fixes for differences that would stop this phone booting.
   Record every other difference, with its reason, in `droidian/NOTES.md`.
 
+## Eligible fixes
+- **Eligible:** a header value, cmdline, module list entry or config option changed to match stock or a
+  Halium or Droidian requirement, with both values quoted and where each was read.
+- **Not eligible:** changing a value because it "looks better", removing a stock module without saying why,
+  or anything that needs the phone to find out.
+
 ## Setup
 1. Confirm the target (whether a built Droidian kernel would boot this phone) exists and is reachable. State it back in one line.
 2. Create `<target>/.audit/rip-boot-config/SCRATCH.md` (or use the scratchpad) with the PROTOCOL.md layout:

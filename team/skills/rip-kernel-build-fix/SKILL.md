@@ -20,6 +20,25 @@ the plan.
 - Packaging errors: `dh` and `dpkg-buildpackage` print their reason a few lines above `Error N`.
 - You cannot run the build (no Docker in your sandbox). Say that as a COVERAGE GAP, do not claim it passes.
 
+## Eligible fixes
+A fix is **eligible** only if it makes the thing that failed work. Show which row yours is.
+
+| Eligible | Not eligible |
+|---|---|
+| Add the missing build dependency in `kernel-info.mk` | Turn off the feature that needed it |
+| Turn on the option a config symbol depends on | Delete the request for the symbol |
+| Fix the source line the compiler names, or take the upstream commit that does | `-Wno-error` or `-w` for the whole build |
+| Fix a wrong path, name or version in packaging | Edit the generated `debian/control` |
+| Disable one driver this phone does not have, **saying so and citing stock** | Disable a driver stock ships |
+| | Skip a signature, checksum or package check |
+| | Add a download or a command the build did not need |
+
+## PROPOSE mode
+Change nothing. Answer with, in order: **Cause** (one sentence), **Evidence** (the log line number and the
+file:line), **Eligible because** (the row above), **Patch** (one `diff` block with paths relative to the
+kernel tree, full context lines), **Verify** (what the next build log should show), **Risk** (what this
+could break). No patch is better than a guessed one: say so.
+
 ## Setup
 1. Confirm the target (a failed Droidian kernel package build) exists and is reachable. State it back in one line.
 2. Create `<target>/.audit/rip-kernel-build-fix/SCRATCH.md` (or use the scratchpad) with the PROTOCOL.md layout:

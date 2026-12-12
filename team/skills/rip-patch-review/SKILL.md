@@ -19,6 +19,10 @@ the plan.
 - Reject for: a disabled check or signature, a change that misses the first real error, or anything that
   writes to a phone. Note smaller problems but do not reject for them.
 
+## Eligible fixes
+Approve only an eligible one, as `rip-kernel-build-fix` lists them. Go through **every** `+` and `-` line:
+what it does, and why it is needed for this error. One line you cannot explain is a REJECT.
+
 ## Setup
 1. Confirm the target (an agent's diff before it is merged) exists and is reachable. State it back in one line.
 2. Create `<target>/.audit/rip-patch-review/SCRATCH.md` (or use the scratchpad) with the PROTOCOL.md layout:
