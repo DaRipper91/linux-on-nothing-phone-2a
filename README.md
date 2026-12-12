@@ -21,10 +21,10 @@ It is built for two audiences at once: the human holding the device, and the age
   <img src="docs/assets/mascot-transform.gif" alt="Animated mascot transform: Android-style bot morphs into a Linux penguin on a Nothing Phone 2a frame" width="900">
 </p>
 
-> Demo note: the mascot GIF is original generated art in the Signal Amber theme. A real-device boot / Phosh capture belongs here later — `docs/assets/src/demo-dry-run.tape` is ready for a safe terminal recording when you have one.
+> Demo note: the mascot GIF is original generated art in the Signal Amber theme. A real-device boot / telnet / Phosh capture belongs here when a phone is available; until then, `docs/assets/src/demo-dry-run.tape` is the safe terminal-recording template (no device writes).
 
 <p align="center">
-  <img src="docs/assets/divider.svg" alt="" width="100%">
+  <img src="docs/assets/divider.svg" alt="section divider" width="100%">
 </p>
 
 ## What this is NOT
@@ -56,7 +56,7 @@ It is built for two audiences at once: the human holding the device, and the age
 - [Contributing / local checks](#contributing--local-checks)
 
 <p align="center">
-  <img src="docs/assets/divider.svg" alt="" width="100%">
+  <img src="docs/assets/divider.svg" alt="section divider" width="100%">
 </p>
 
 ## Stack
@@ -89,7 +89,7 @@ It is built for two audiences at once: the human holding the device, and the age
 Do not advance past a failed gate. The fix path is: restore, capture logs, record evidence, then execute the matching agent task (`D1` covers boot failures). Gate 2 and Gate 3 are unreachable until the rootfs image has been flashed; Gate 1 is intentionally reachable before rootfs because userdata still holds Android data at that point.
 
 <p align="center">
-  <img src="docs/assets/divider.svg" alt="" width="100%">
+  <img src="docs/assets/divider.svg" alt="section divider" width="100%">
 </p>
 
 ## Quickstart
@@ -171,7 +171,7 @@ fastboot reboot
 For the complete sequence — stock downgrade, adaptation / rootfs, Gate 2 / Gate 3, Fedora — follow [`SETUP_GUIDE.md`](SETUP_GUIDE.md). It defines the exact order and every stop condition.
 
 <p align="center">
-  <img src="docs/assets/divider.svg" alt="" width="100%">
+  <img src="docs/assets/divider.svg" alt="section divider" width="100%">
 </p>
 
 ## The flash paths
@@ -322,7 +322,7 @@ Sources live in `docs/assets/src/` (SVGs, `make_mascot_gif.py`, `demo-dry-run.ta
 Keep future edits evidence-based: if a value carries `[VERIFY]`, treat it as unproven until a real device check records it.
 
 <p align="center">
-  <img src="docs/assets/divider.svg" alt="" width="100%">
+  <img src="docs/assets/divider.svg" alt="section divider" width="100%">
 </p>
 
 <p align="center">
