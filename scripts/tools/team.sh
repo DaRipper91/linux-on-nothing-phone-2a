@@ -12,7 +12,8 @@ set -uo pipefail
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin"
 
 W="$HOME/droidian-pacman"; K="$W/kernel/nothing/pacman"; T="$W/team"; REF="$W/stock/ref"
-KIT="$HOME/pacman-droidian-starter"; MAIN=droidian; MAX_ROUNDS=3
+KIT="$HOME/pacman-droidian-starter"; MAIN=droidian; MAX_ROUNDS=8
+RIP="$KIT/team/skills"   # rip-it-apart versions of the skills the team uses
 TOOLS="$W/team-tools"   # third-party checker and skill, pinned in VERSIONS
 mkdir -p "$T/logs"
 exec 9>"$T/lock"; flock -n 9 || exit 0
@@ -57,6 +58,8 @@ TASK: $3" branch log new before verdict
     opencode) box opencode run "$prompt" >"$log" 2>&1 </dev/null ;;
   esac
   say "$name: $agent exited $?"
+  # Keep the rip skill's notes: the next build can clean out/.
+  [[ -d "$K/out/.audit" ]] && cp -r "$K/out/.audit" "${log%.log}.audit"
   new="$(comm -13 <(printf '%s\n' "$before") <(g ls-files -o --exclude-standard | sort) | grep -v '^out/')"
   g add -u
   [[ -z "$new" ]] || printf '%s\n' "$new" | g add --pathspec-from-file=-
@@ -64,7 +67,7 @@ TASK: $3" branch log new before verdict
     say "$name: no changes"; g checkout -q "$MAIN"; g branch -q -D "$branch"; return 1
   fi
   g commit -q -m "team($name): changes by $agent"
-  verdict="$( { printf '%s\n\nReview this diff against the task: %s\nFollow %s.\nAnswer APPROVE or REJECT alone on the first line, then your reasons.\n\n' "$RULES" "$3" "$SK/code-review-commons/SKILL.md"
+  verdict="$( { printf '%s\n\nReview this diff against the task: %s\nFollow %s.\nAnswer APPROVE or REJECT alone on the first line, then your reasons.\n\n' "$RULES" "$3" "$RIP/rip-patch-review/SKILL.md"
                g diff "$MAIN...$branch" | head -c 150000; } |
              box claude -p --model sonnet --tools "Read,Grep,Glob" --add-dir "$T/logs" "$KIT" "$SK" "$TOOLS" \
                --settings '{"disableAllHooks":true}' --strict-mcp-config 2>&1 )"
@@ -89,7 +92,7 @@ if (cd "$KIT" && DRY_RUN=0 ./scripts/30-build-kernel.sh) >"$blog" 2>&1; then
   change modules opencode "Fill droidian/modules.load for this kernel. Compare $REF/stock-modules.load and \
 $REF/stock-vendor_boot-modules.txt with the .ko files the build produced under out/. Keep the stock order, \
 list only modules that exist in this build, and write a short note of any stock module that is missing."
-  change bootcheck codex "Follow $SK/verification-before-completion/SKILL.md: show the value you read for each claim. Compare debian/kernel-info.mk with $REF/boot-header.txt and $REF/vendor_boot-header.txt, \
+  change bootcheck codex "Follow $RIP/rip-boot-config/SKILL.md; the reference folder is $REF. Compare debian/kernel-info.mk with $REF/boot-header.txt and $REF/vendor_boot-header.txt, \
 and the merged config under out/KERNEL_OBJ/.config with $REF/stock.config. Fix only differences that would stop \
 this device booting; list the rest in droidian/NOTES.md."
   # Report only, on the config this build really used. Three views, most trusted first.
@@ -115,6 +118,6 @@ else
   grep -qE 'NO_PUBKEY|is not signed|Temporary failure resolving|Cannot connect to the Docker daemon' "$blog" &&
     finish "build container problem, not a kernel problem: $blog"
   ((round >= MAX_ROUNDS)) && finish "build failed $round times; last log $blog"
-  change "fix$round" codex "For GKI kernel questions read $TOOLS/aosp-kernel/SKILL.md (no phone is attached). Follow $SK/systematic-debugging/SKILL.md, and $SK/debian-linux-triage/SKILL.md for packaging errors. The kernel build failed. The log is $blog; read its end and find the first real error. \
+  change "fix$round" codex "For GKI kernel questions read $TOOLS/aosp-kernel/SKILL.md (no phone is attached). Follow $RIP/rip-kernel-build-fix/SKILL.md. The kernel build failed. The log is $blog; read its end and find the first real error. \
 Fix its cause with the smallest change. Do not disable a driver or a check just to get past the error without saying so."
 fi
