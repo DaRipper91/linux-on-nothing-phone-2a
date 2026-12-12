@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="pacman-droidian-starter social preview">
+  <defs>
+    <style>
+      :root { --bg:#0B0D0A; --panel:#141814; --border:#3A3F34; --text:#E6EBDD; --muted:#A7B09A; --amber:#FFB020; --green:#7CFF6B; --cyan:#7FE7D6; --grid:#1E261D; }
+      .mono{font-family:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",monospace;}
+      .sans{font-family:"Saira Condensed","Arial Narrow","DejaVu Sans",sans-serif;}
+    </style>
+    <pattern id="sg" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="var(--grid)"/></pattern>
+  </defs>
+  <rect width="1280" height="640" fill="var(--bg)"/>
+  <rect width="1280" height="640" fill="url(#sg)" opacity=".7"/>
+  <rect x="36" y="36" width="1208" height="568" rx="10" fill="none" stroke="var(--border)" stroke-width="2"/>
+  <path d="M36 90 L36 36 L90 36 M1190 36 L1244 36 L1244 90 M36 550 L36 604 L90 604 M1190 604 L1244 604 L1244 550" fill="none" stroke="var(--amber)" stroke-width="2.5"/>
+  <text x="90" y="120" class="mono" font-size="24" fill="var(--amber)" letter-spacing="3">DROIDIAN PORT STARTER / NOTHING PHONE (2A)</text>
+  <text x="88" y="210" class="sans" font-size="84" font-weight="700" fill="var(--text)">pacman-droidian-starter</text>
+  <text x="90" y="264" class="mono" font-size="24" fill="var(--muted)">Boot a real Nothing Phone 2a into Droidian. Then put Fedora on top.</text>
+  <text x="90" y="304" class="mono" font-size="24" fill="var(--muted)">Dry-run first. Gated bring-up. No preloader/lk roulette.</text>
+  <g class="mono" font-size="20" font-weight="600">
+    <rect x="90" y="350" rx="5" width="180" height="42" fill="none" stroke="var(--amber)"/><text x="112" y="378" fill="var(--amber)">MT6886 5.15</text>
+    <rect x="284" y="350" rx="5" width="168" height="42" fill="none" stroke="var(--green)"/><text x="306" y="378" fill="var(--green)">GATES 1-3</text>
+    <rect x="466" y="350" rx="5" width="168" height="42" fill="none" stroke="var(--cyan)"/><text x="488" y="378" fill="var(--cyan)">A/B SLOTS</text>
+    <rect x="648" y="350" rx="5" width="210" height="42" fill="none" stroke="var(--muted)"/><text x="670" y="378" fill="var(--muted)">DRY_RUN DEFAULT</text>
+  </g>
+  <g transform="translate(980,340)">
+    <rect x="0" y="0" width="170" height="220" rx="24" fill="#121412" stroke="#7A8074" stroke-width="2.5"/>
+    <rect x="10" y="12" width="150" height="196" rx="18" fill="#060806"/>
+    <ellipse cx="85" cy="118" rx="34" ry="42" fill="#1A1D1A" stroke="#D8DCCF" stroke-width="2"/>
+    <ellipse cx="85" cy="126" rx="22" ry="30" fill="#F0EEE6"/>
+    <circle cx="85" cy="76" r="24" fill="#1A1D1A" stroke="#D8DCCF" stroke-width="2"/>
+    <ellipse cx="77" cy="72" rx="6" ry="7" fill="#F0EEE6"/><ellipse cx="93" cy="72" rx="6" ry="7" fill="#F0EEE6"/>
+    <circle cx="79" cy="74" r="2.5" fill="#111"/><circle cx="95" cy="74" r="2.5" fill="#111"/>
+    <path d="M77 82 L85 94 L93 82 Q85 86 77 82 Z" fill="#FFB020"/>
+    <ellipse cx="71" cy="160" rx="16" ry="7" fill="#FFB020"/><ellipse cx="99" cy="160" rx="16" ry="7" fill="#FFB020"/>
+    <path d="M51 108 Q35 128 47 148" fill="none" stroke="#D8DCCF" stroke-width="3" stroke-linecap="round"/>
+    <path d="M119 108 Q135 128 123 148" fill="none" stroke="#D8DCCF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text x="90" y="560" class="mono" font-size="18" fill="var(--muted)">Halium/libhybris · Droidian trixie + Phosh · Fedora distrobox · stock vendor untouched</text>
+</svg>
