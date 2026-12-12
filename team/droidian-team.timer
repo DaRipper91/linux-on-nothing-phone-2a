@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the Droidian build team
+
+[Timer]
+OnStartupSec=3min
+OnUnitInactiveSec=10min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,7 @@
+[Unit]
+Description=Droidian kernel build team (pacman)
+
+[Service]
+Type=oneshot
+TimeoutStartSec=infinity
+ExecStart=/usr/bin/bash %h/pacman-droidian-starter/scripts/tools/team.sh
