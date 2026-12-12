@@ -111,6 +111,9 @@ droidian/NOTES.md why you left anything else."
 else
   round=$((round + 1)); echo "$round" >"$T/round"
   say "build failed (round $round of $MAX_ROUNDS)"
+  # Agents can only edit the kernel tree, so a container or network fault is not theirs to fix.
+  grep -qE 'NO_PUBKEY|is not signed|Temporary failure resolving|Cannot connect to the Docker daemon' "$blog" &&
+    finish "build container problem, not a kernel problem: $blog"
   ((round >= MAX_ROUNDS)) && finish "build failed $round times; last log $blog"
   change "fix$round" codex "For GKI kernel questions read $TOOLS/aosp-kernel/SKILL.md (no phone is attached). Follow $SK/systematic-debugging/SKILL.md, and $SK/debian-linux-triage/SKILL.md for packaging errors. The kernel build failed. The log is $blog; read its end and find the first real error. \
 Fix its cause with the smallest change. Do not disable a driver or a check just to get past the error without saying so."
