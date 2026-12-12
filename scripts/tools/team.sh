@@ -12,7 +12,7 @@ set -uo pipefail
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin"
 
 W="$HOME/droidian-pacman"; K="$W/kernel/nothing/pacman"; T="$W/team"; REF="$W/stock/ref"
-KIT="$HOME/pacman-droidian-starter"; MAIN=droidian; MAX_ROUNDS=8
+KIT="$HOME/pacman-droidian-starter"; MAIN=droidian; MAX_ROUNDS=4
 RIP="$KIT/team/skills"   # rip-it-apart versions of the skills the team uses
 TOOLS="$W/team-tools"   # third-party checker and skill, pinned in VERSIONS
 mkdir -p "$T/logs"
