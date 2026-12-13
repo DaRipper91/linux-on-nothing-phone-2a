@@ -1,5 +1,9 @@
 # Guide: build & inspect the kernel
 
+<p align="center">
+  <img src="../assets/pipeline.svg" alt="Build-to-phone pipeline and safety air-gap" width="100%">
+</p>
+
 ## Prereqs
 
 - `config/pacman.env` filled (`KERNEL_FORK` before push).
@@ -41,6 +45,10 @@ $WORK_ROOT/images/kernel.config
 ```
 
 ## 4) Check config
+
+<p align="center">
+  <img src="../assets/config-merge.svg" alt="Kernel config merge order and check-fragments verification" width="100%">
+</p>
 
 ```bash
 python3 scripts/tools/check-fragments.py --help

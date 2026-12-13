@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-label="End-to-end build-to-phone pipeline showing read-only host scripts separated by a DRY_RUN and YES safety air-gap from device flash scripts">
+  <defs>
+    <style>
+      :root {
+        --bg:#0B0D0A; --panel:#141814; --panel2:#1A201A; --border:#3A3F34; --grid:#1E261D;
+        --text:#E6EBDD; --muted:#A7B09A; --amber:#FFB020; --green:#7CFF6B; --cyan:#7FE7D6; --red:#FF5A3D;
+        --zone-safe:#101A10; --zone-write:#21140E; --wall-bg:#2A190C;
+        --pill-green:#112211; --pill-cyan:#102220; --pill-amber:#241908; --pill-red:#261310;
+        --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", Menlo, monospace;
+        --sans: "Inter Display", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "DejaVu Sans", sans-serif;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg:#F6F4EC; --panel:#FBF9F2; --panel2:#F0EBDF; --border:#CFC7B2; --grid:#DDD6C6;
+          --text:#2B2F28; --muted:#5E6658; --amber:#B56A00; --green:#1F7A3A; --cyan:#1F7A74; --red:#C43D2A;
+          --zone-safe:#EDF4EE; --zone-write:#F7ECE8; --wall-bg:#F6E5C6;
+          --pill-green:#E6F2E8; --pill-cyan:#E3F2F0; --pill-amber:#F6ECD9; --pill-red:#F8E7E4;
+        }
+      }
+      .mono { font-family: var(--mono); }
+      .h { font: 800 26px var(--sans); fill: var(--text); letter-spacing: -0.4px; }
+      .sub { font: 600 12.5px var(--mono); fill: var(--muted); letter-spacing: 1.3px; }
+      .zlabel { font: 700 11.5px var(--mono); letter-spacing: 1.4px; }
+      .nt { font: 700 13.5px var(--mono); fill: var(--text); }
+      .nd { font: 500 11.5px var(--mono); fill: var(--muted); }
+      .bus { stroke-dasharray: 7 5; animation: flow 6s linear infinite; }
+      .wall-pulse { animation: wallPulse 3s ease-in-out infinite; }
+      @keyframes flow { to { stroke-dashoffset: -144; } }
+      @keyframes wallPulse { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .bus, .wall-pulse { animation: none; opacity: 1; }
+      }
+    </style>
+    <pattern id="pg" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="var(--grid)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="430" fill="var(--bg)"/>
+  <rect width="1200" height="430" fill="url(#pg)" opacity="0.72"/>
+
+  <!-- Header -->
+  <text x="44" y="48" class="h">BUILD-TO-PHONE PIPELINE // SAFETY AIR-GAP</text>
+  <text x="44" y="70" class="sub">DRY_RUN=1 BY DEFAULT · HOST-SIDE BUILD STAGES ARE ISOLATED FROM DEVICE FLASH SCRIPTS</text>
+
+  <!-- Safe Host Zone Backdrop -->
+  <rect x="44" y="92" width="738" height="306" rx="10" fill="var(--zone-safe)" stroke="var(--border)" stroke-width="1.3"/>
+  <text x="62" y="114" class="zlabel" fill="var(--green)">HOST-SIDE &amp; READ-ONLY ZONE (NO DEVICE WRITES)</text>
+
+  <!-- Device Write Zone Backdrop -->
+  <rect x="866" y="92" width="290" height="306" rx="10" fill="var(--zone-write)" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="884" y="114" class="zlabel" fill="var(--red)">DEVICE WRITE ZONE</text>
+
+  <!-- Bridge across Air-Gap Wall into Device Write Zone (rendered BEFORE Air-Gap wall so arrows pass cleanly behind barrier) -->
+  <g fill="none" stroke="var(--amber)" stroke-width="2.4" class="bus">
+    <path d="M 764 176 H 878"/>
+    <path d="M 764 325 H 878"/>
+  </g>
+  <g fill="var(--amber)">
+    <polygon points="874,170 884,176 874,182"/>
+    <polygon points="874,319 884,325 874,331"/>
+  </g>
+
+  <!-- Safety Air-Gap Wall -->
+  <g class="wall-pulse">
+    <rect x="798" y="92" width="52" height="306" rx="8" fill="var(--wall-bg)" stroke="var(--amber)" stroke-width="2"/>
+    <text x="824" y="245" text-anchor="middle" class="mono" font-size="12" font-weight="800" fill="var(--amber)" letter-spacing="2" transform="rotate(-90 824 245)">AIR-GAP · DRY_RUN=0 + YES</text>
+  </g>
+
+  <!-- ROW 1: 00 -> 05 -> 10/20 -> 30 -->
+  <!-- Connectors Row 1 -->
+  <g fill="none" stroke="var(--cyan)" stroke-width="2" class="bus">
+    <line x1="214" y1="176" x2="238" y2="176"/>
+    <line x1="398" y1="176" x2="422" y2="176"/>
+    <line x1="582" y1="176" x2="606" y2="176"/>
+    <path d="M 684 222 V 248 H 498 V 264"/>
+  </g>
+  <g fill="var(--cyan)">
+    <polygon points="234,171 243,176 234,181"/>
+    <polygon points="418,171 427,176 418,181"/>
+    <polygon points="602,171 611,176 602,181"/>
+    <polygon points="493,260 498,269 503,260"/>
+  </g>
+
+  <!-- Node 00 -->
+  <rect x="62" y="132" width="152" height="88" rx="8" fill="var(--panel)" stroke="var(--green)" stroke-width="1.5"/>
+  <rect x="74" y="143" width="44" height="18" rx="4" fill="var(--pill-green)"/>
+  <text x="96" y="155.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="var(--green)">STEP 0</text>
+  <text x="74" y="179" class="nt">00-preflight</text>
+  <text x="74" y="198" class="nd">tools, adb, API</text>
+  <text x="74" y="212" class="nd">slot &amp; lock check</text>
+
+  <!-- Node 05 -->
+  <rect x="244" y="132" width="154" height="88" rx="8" fill="var(--panel)" stroke="var(--green)" stroke-width="1.5"/>
+  <rect x="256" y="143" width="44" height="18" rx="4" fill="var(--pill-green)"/>
+  <text x="278" y="155.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="var(--green)">STEP 1</text>
+  <text x="256" y="179" class="nt">05-backup</text>
+  <text x="256" y="198" class="nd">raw partition dd</text>
+  <text x="256" y="212" class="nd">+ SHA256 verify</text>
+
+  <!-- Node 10+20 -->
+  <rect x="428" y="132" width="154" height="88" rx="8" fill="var(--panel)" stroke="var(--cyan)" stroke-width="1.5"/>
+  <rect x="440" y="143" width="52" height="18" rx="4" fill="var(--pill-cyan)"/>
+  <text x="466" y="155.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="var(--cyan)">STEP 2-3</text>
+  <text x="440" y="179" class="nt">10-prep / 20-insp</text>
+  <text x="440" y="198" class="nd">clone 5.15 + pull</text>
+  <text x="440" y="212" class="nd">stock REPORT.md</text>
+
+  <!-- Node 30 -->
+  <rect x="612" y="132" width="152" height="88" rx="8" fill="var(--panel)" stroke="var(--cyan)" stroke-width="1.5"/>
+  <rect x="624" y="143" width="44" height="18" rx="4" fill="var(--pill-cyan)"/>
+  <text x="646" y="155.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="var(--cyan)">STEP 4</text>
+  <text x="624" y="179" class="nt">30-build-kernel</text>
+  <text x="624" y="198" class="nd">releng container</text>
+  <text x="624" y="212" class="nd">-&gt; .deb + .img</text>
+
+  <!-- ROW 2: Artifacts + 35-adaptation-rootfs -->
+  <!-- Artifacts Output Tray -->
+  <rect x="62" y="270" width="246" height="110" rx="8" fill="var(--panel2)" stroke="var(--border)" stroke-width="1.4"/>
+  <text x="78" y="294" class="mono" font-size="11.5" font-weight="700" fill="var(--amber)">BUILD OUTPUTS ($WORK_ROOT)</text>
+  <text x="78" y="317" class="nd">· packages/linux-*.deb</text>
+  <text x="78" y="335" class="nd">· images/{boot,init_boot}.img</text>
+  <text x="78" y="353" class="nd">· images/{vendor_boot,vbmeta}.img</text>
+  <text x="78" y="371" class="nd">· images/kernel.config (for K3)</text>
+
+  <!-- Node 35 -->
+  <rect x="330" y="270" width="434" height="110" rx="8" fill="var(--panel)" stroke="var(--amber)" stroke-width="1.6"/>
+  <rect x="346" y="282" width="52" height="18" rx="4" fill="var(--pill-amber)"/>
+  <text x="372" y="294.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="var(--amber)">STEP 5</text>
+  <text x="410" y="296" class="nt">35-adaptation-rootfs.sh</text>
+  <text x="346" y="321" class="nd">flow: init -&gt; package -&gt; add-kernel -&gt; index -&gt; rootfs</text>
+  <text x="346" y="341" class="nd">wires adaptation-hybris-api33 + kernel .deb -&gt; trixie</text>
+  <text x="346" y="363" class="mono" font-size="11.5" font-weight="700" fill="var(--cyan)">output: flashable Droidian userdata rootfs image</text>
+
+  <!-- Device Write Node 1: 40-flash / 45-flash-stock -->
+  <rect x="884" y="132" width="254" height="114" rx="8" fill="var(--panel)" stroke="var(--red)" stroke-width="1.8"/>
+  <rect x="898" y="144" width="74" height="18" rx="4" fill="var(--pill-red)"/>
+  <text x="935" y="156.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="var(--red)">FASTBOOT</text>
+  <text x="898" y="182" class="nt">40-flash / 45-stock</text>
+  <text x="898" y="201" class="nd">writes boot set to FLASH_SLOT</text>
+  <text x="898" y="217" class="nd">aborts if FLASH == RECOVERY</text>
+  <text x="898" y="234" class="mono" font-size="11" font-weight="700" fill="var(--red)">refuses preloader &amp; lk</text>
+
+  <!-- Connector 40 -> 50 -->
+  <line class="bus" x1="1011" y1="246" x2="1011" y2="266" stroke="var(--amber)" stroke-width="2"/>
+  <polygon points="1006,262 1011,271 1016,262" fill="var(--amber)"/>
+
+  <!-- Device Node 2: 50-fedora-distrobox -->
+  <rect x="884" y="272" width="254" height="108" rx="8" fill="var(--panel)" stroke="var(--amber)" stroke-width="1.6"/>
+  <rect x="898" y="284" width="74" height="18" rx="4" fill="var(--pill-amber)"/>
+  <text x="935" y="296.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="var(--amber)">ON PHONE</text>
+  <text x="898" y="320" class="nt">50-fedora-distrobox</text>
+  <text x="898" y="339" class="nd">Phase 4: installs podman +</text>
+  <text x="898" y="355" class="nd">distrobox + Fedora on Droidian</text>
+  <text x="898" y="370" class="mono" font-size="11" font-weight="700" fill="var(--green)">exports apps to Phosh UI</text>
+</svg>

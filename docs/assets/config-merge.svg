@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-label="Kernel config merge cascade from gki_defconfig through Halium, Droidian, mt6886, pacman, and container fragments into out/KERNEL_OBJ/.config">
+  <defs>
+    <style>
+      :root {
+        --bg:#0B0D0A; --panel:#141814; --panel2:#1A201A; --border:#3A3F34; --grid:#1E261D;
+        --text:#E6EBDD; --muted:#A7B09A; --amber:#FFB020; --green:#7CFF6B; --cyan:#7FE7D6;
+        --pill-amber:#241908; --pill-green:#112211; --pill-cyan:#102220;
+        --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", Menlo, monospace;
+        --sans: "Inter Display", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "DejaVu Sans", sans-serif;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg:#F6F4EC; --panel:#FBF9F2; --panel2:#F0EBDF; --border:#CFC7B2; --grid:#DDD6C6;
+          --text:#2B2F28; --muted:#5E6658; --amber:#B56A00; --green:#1F7A3A; --cyan:#1F7A74;
+          --pill-amber:#F6ECD9; --pill-green:#E6F2E8; --pill-cyan:#E3F2F0;
+        }
+      }
+      .mono { font-family: var(--mono); }
+      .h { font: 800 26px var(--sans); fill: var(--text); letter-spacing: -0.4px; }
+      .sub { font: 600 12.5px var(--mono); fill: var(--muted); letter-spacing: 1.3px; }
+      .ft { font: 700 13px var(--mono); fill: var(--text); }
+      .fd { font: 500 11px var(--mono); fill: var(--muted); }
+      .flow { stroke-dasharray: 6 4; animation: flow 6s linear infinite; }
+      @keyframes flow { to { stroke-dashoffset: -120; } }
+      @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+    </style>
+    <pattern id="cg" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="var(--grid)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="350" fill="var(--bg)"/>
+  <rect width="1200" height="350" fill="url(#cg)" opacity="0.72"/>
+
+  <!-- Header -->
+  <text x="48" y="48" class="h">KERNEL CONFIG MERGE ORDER (LATER WINS)</text>
+  <text x="48" y="70" class="sub">NOTHING 5.15 GKI BASE + DROIDIAN FRAGMENTS + PACMAN OVERRIDES -&gt; VERIFIED BY check-fragments.py</text>
+
+  <!-- 6-stage horizontal cascade (y=102..196) -->
+  <g fill="none" stroke="var(--amber)" stroke-width="1.8" class="flow">
+    <line x1="210" y1="149" x2="228" y2="149"/>
+    <line x1="398" y1="149" x2="416" y2="149"/>
+    <line x1="586" y1="149" x2="604" y2="149"/>
+    <line x1="774" y1="149" x2="792" y2="149"/>
+    <line x1="962" y1="149" x2="980" y2="149"/>
+  </g>
+
+  <rect x="48" y="102" width="162" height="94" rx="8" fill="var(--panel)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="62" y="124" class="mono" font-size="10.5" font-weight="700" fill="var(--muted)">01 / BASE</text>
+  <text x="62" y="148" class="ft">gki_defconfig</text>
+  <text x="62" y="168" class="fd">android13-5.15</text>
+  <text x="62" y="183" class="fd">GKI baseline</text>
+
+  <rect x="230" y="102" width="168" height="94" rx="8" fill="var(--panel)" stroke="var(--cyan)" stroke-width="1.5"/>
+  <text x="244" y="124" class="mono" font-size="10.5" font-weight="700" fill="var(--cyan)">02 / HALIUM</text>
+  <text x="244" y="148" class="ft">halium.config</text>
+  <text x="244" y="168" class="fd">common_fragments</text>
+  <text x="244" y="183" class="fd">binder / namespaces</text>
+
+  <rect x="418" y="102" width="168" height="94" rx="8" fill="var(--panel)" stroke="var(--cyan)" stroke-width="1.5"/>
+  <text x="432" y="124" class="mono" font-size="10.5" font-weight="700" fill="var(--cyan)">03 / DROIDIAN</text>
+  <text x="432" y="148" class="ft">droidian.config</text>
+  <text x="432" y="168" class="fd">systemd / Phosh</text>
+  <text x="432" y="183" class="fd">USB RNDIS gadget</text>
+
+  <rect x="606" y="102" width="168" height="94" rx="8" fill="var(--panel)" stroke="var(--amber)" stroke-width="1.5"/>
+  <text x="620" y="124" class="mono" font-size="10.5" font-weight="700" fill="var(--amber)">04 / SOC</text>
+  <text x="620" y="148" class="ft">mt6886.config</text>
+  <text x="620" y="168" class="fd">Nothing mgk_64</text>
+  <text x="620" y="183" class="fd">MT6886 drivers</text>
+
+  <rect x="794" y="102" width="168" height="94" rx="8" fill="var(--panel)" stroke="var(--green)" stroke-width="1.8"/>
+  <text x="808" y="124" class="mono" font-size="10.5" font-weight="700" fill="var(--green)">05 / DEVICE</text>
+  <text x="808" y="148" class="ft">pacman.config</text>
+  <text x="808" y="168" class="fd">board fixes, UFS,</text>
+  <text x="808" y="183" class="fd">no SCHED_AUTOGROUP</text>
+
+  <rect x="982" y="102" width="170" height="94" rx="8" fill="var(--panel)" stroke="var(--amber)" stroke-width="1.5"/>
+  <text x="996" y="124" class="mono" font-size="10.5" font-weight="700" fill="var(--amber)">06 / PHASE 4</text>
+  <text x="996" y="148" class="ft">container.config</text>
+  <text x="996" y="168" class="fd">podman / overlayfs</text>
+  <text x="996" y="183" class="fd">Fedora distrobox</text>
+
+  <!-- Vertical drop into verification bar -->
+  <path class="flow" d="M 1067 196 V 222 H 320 V 242" fill="none" stroke="var(--green)" stroke-width="2"/>
+  <polygon points="315,238 320,247 325,238" fill="var(--green)"/>
+
+  <!-- Merged output & checker cards -->
+  <rect x="48" y="248" width="540" height="72" rx="8" fill="var(--pill-green)" stroke="var(--green)" stroke-width="1.6"/>
+  <text x="68" y="276" class="mono" font-size="14" font-weight="700" fill="var(--green)">out/KERNEL_OBJ/.config  -&gt;  images/kernel.config</text>
+  <text x="68" y="300" class="fd">produced before full compile so K2/K3 can audit unmet Kconfig deps early</text>
+
+  <line class="flow" x1="588" y1="284" x2="624" y2="284" stroke="var(--amber)" stroke-width="2"/>
+  <polygon points="621,279 630,284 621,289" fill="var(--amber)"/>
+
+  <rect x="632" y="248" width="520" height="72" rx="8" fill="var(--pill-amber)" stroke="var(--amber)" stroke-width="1.6"/>
+  <text x="652" y="276" class="mono" font-size="14" font-weight="700" fill="var(--amber)">scripts/tools/check-fragments.py</text>
+  <text x="652" y="300" class="fd">verifies every fragment landed &amp; diffs against stock/device/stock.config</text>
+</svg>

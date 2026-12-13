@@ -21,7 +21,7 @@ It is built for two audiences at once: the human holding the device, and the age
   <img src="docs/assets/mascot-transform.gif" alt="Animated Nothing Phone (2a) hardware-flash transform: Android 14 bot scanned by a Signal Amber laser beam into Droidian Linux Tux with live boot trace and Gates 1-3" width="100%">
 </p>
 
-> Demo note: the mascot GIF is original generated art in the Signal Amber theme. A real-device boot / telnet / Phosh capture belongs here when a phone is available; until then, `docs/assets/src/demo-dry-run.tape` is the safe terminal-recording template (no device writes).
+> Demo note: the mascot hardware-flash GIF is original vector art in the Signal Amber theme; see the [live dry-run terminal capture](#2-preflight-read-only-run-anytime) below for unedited script output (zero device writes). A real-device boot / telnet / Phosh capture belongs here once a physical device pass runs.
 
 <p align="center">
   <img src="docs/assets/divider.svg" alt="section divider" width="100%">
@@ -62,6 +62,10 @@ It is built for two audiences at once: the human holding the device, and the age
 ## Stack
 
 <p align="center">
+  <img src="docs/assets/sec-stack.svg" alt="01 Software Stack" width="100%">
+</p>
+
+<p align="center">
   <img src="docs/assets/stack.svg" alt="Software stack: Fedora distrobox over Droidian trixie/Phosh/libhybris over custom 5.15 kernel over stock Nothing Android 13 vendor on Pacman hardware" width="100%">
 </p>
 
@@ -74,7 +78,19 @@ It is built for two audiences at once: the human holding the device, and the age
 | Stock vendor (untouched) | Nothing OS 2.6 vendor, VNDK 33, firmware bits | `vendor*`, `dtbo`, firmware partitions | [`config/pacman.env`](config/pacman.env), [`docs/DOWNLOADS.md`](docs/DOWNLOADS.md) |
 | Hardware | MT6886 / Dimensity 7200 Pro, A/B slots, fastbootd | physical device | [`scripts/00-preflight.sh`](scripts/00-preflight.sh) |
 
+<p align="center">
+  <img src="docs/assets/fedora-stack.gif" alt="Phase 4 endgame animation: Droidian Phosh running on Nothing Phone (2a) launching a Fedora distrobox container and exporting apps to the Phosh home grid" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/config-merge.svg" alt="Kernel config merge cascade from gki_defconfig through Halium, Droidian, mt6886, pacman, and container fragments verified by check-fragments.py" width="100%">
+</p>
+
 ## Bring-up gates
+
+<p align="center">
+  <img src="docs/assets/sec-gates.svg" alt="02 Bring-Up Gates" width="100%">
+</p>
 
 <p align="center">
   <img src="docs/assets/gates.svg" alt="Bring-up gates: Gate 1 kernel boots with telnet, Gate 2 Droidian SSH works, Gate 3 Phosh touch works" width="100%">
@@ -93,6 +109,14 @@ Do not advance past a failed gate. The fix path is: restore, capture logs, recor
 </p>
 
 ## Quickstart
+
+<p align="center">
+  <img src="docs/assets/sec-quickstart.svg" alt="03 Quickstart and Pipeline" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/pipeline.svg" alt="End-to-end build-to-phone pipeline separating read-only host stages from device flash scripts via a DRY_RUN=0 and YES safety air-gap" width="100%">
+</p>
 
 ### 0) Requirements
 
@@ -138,6 +162,10 @@ If a required tool is missing, preflight stops at once. Example from a host with
 
 With a phone attached over adb, preflight prints Android release, build, vendor manufacturer/model/device, active slot, verified-boot state, and vendor API level — and warns when `vendor API != DROIDIAN_API`.
 
+<p align="center">
+  <img src="docs/assets/demo-dry-run.gif" alt="Live recorded Signal Amber terminal capture running read-only preflight, guarded flash script usage, and check-fragments.py with zero device writes" width="100%">
+</p>
+
 ### 3) Backup before anything risky
 
 ```bash
@@ -175,6 +203,10 @@ For the complete sequence — stock downgrade, adaptation / rootfs, Gate 2 / Gat
 </p>
 
 ## The flash paths
+
+<p align="center">
+  <img src="docs/assets/sec-flash.svg" alt="04 Flash Paths and A/B Slots" width="100%">
+</p>
 
 <p align="center">
   <img src="docs/assets/slots.svg" alt="A/B slot map showing Droidian flashed to slot A and OrangeFox recovery kept on slot B, with protected partitions marked" width="100%">
@@ -256,6 +288,14 @@ Key knobs in [`config/pacman.env`](config/pacman.env): `KERNEL_FORK`, `KERNEL_BR
 
 ## Agent / build-debug docs
 
+<p align="center">
+  <img src="docs/assets/sec-agents.svg" alt="05 Agent Lanes and Docs Suite" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/agent-lanes.svg" alt="Agent task lanes K, D, and A from AGENT_BRIEF.md separated from physical hardware flashing by human STOP gates" width="100%">
+</p>
+
 The docs suite carries guardrails and templates for the humans and agents doing the porting work:
 
 - [Architecture & invariants](docs/architecture.md) — what must remain true while porting.
@@ -266,6 +306,14 @@ The docs suite carries guardrails and templates for the humans and agents doing 
 - [Docs index](docs/README.md) — map of the documentation tree.
 
 ## Hardware status
+
+<p align="center">
+  <img src="docs/assets/sec-hardware.svg" alt="06 Hardware Telemetry" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/hardware-blueprint.svg" alt="Nothing Phone (2a) pacman X-ray chassis schematic and 18-subsystem bring-up telemetry console" width="100%">
+</p>
 
 Record real device state in [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md). Values are intentionally unfilled until a physical device pass records them.
 
@@ -292,6 +340,14 @@ Record real device state in [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md). Valu
 
 ## Recovery & restore
 
+<p align="center">
+  <img src="docs/assets/sec-recovery.svg" alt="07 Recovery and Escape Routes" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/recovery-matrix.svg" alt="Recovery and escape-hatch decision matrix mapping failure states to fastboot restore, OrangeFox slot B, and Nothing OS 2.6 stock restore, with hard-blocked preloader/lk/mtkclient lane" width="100%">
+</p>
+
 - **Kernel bad, userdata intact:** `DRY_RUN=0 ./scripts/40-flash.sh restore <android14-backup-dir>`.
 - **Rescue slot needed:** `fastboot set_active <recovery slot>` then `fastboot reboot recovery`, or use `restore-recovery` over adb from OrangeFox.
 - **After userdata flash:** restore with the Nothing OS 2.6 fastboot ROM flow (`45-flash-stock.sh os` / official images). Android setup starts over.
@@ -317,7 +373,7 @@ This README uses **Direction A — Boot Trace Console**, the **Signal Amber** pa
 bash docs/assets/src/build.sh
 ```
 
-Sources live in `docs/assets/src/` (SVGs, `make_mascot_gif.py`, `demo-dry-run.tape`). `make_mascot_gif.py` renders antialiased vector frames (`cairosvg` / `rsvg-convert` / `resvg`) and encodes the loop via `ffmpeg` (with Pillow fallback). Animated SVGs respect `prefers-reduced-motion: reduce` and carry inline dark/light CSS so they render correctly on GitHub without external fonts or scripts.
+Sources live in `docs/assets/src/` (SVGs, `make_mascot_gif.py`, `make_fedora_gif.py`, `make_section_headers.py`, `demo-dry-run.tape`). The animated GIF generators render antialiased vector frames (`cairosvg` / `rsvg-convert` / `resvg`) and encode via `ffmpeg` (with Pillow fallback); pass `RECORD_VHS=1 bash docs/assets/src/build.sh` to re-record `demo-dry-run.gif` with `vhs`. Animated SVGs respect `prefers-reduced-motion: reduce` and carry inline dark/light CSS so they render correctly on GitHub without external fonts or scripts.
 
 Keep future edits evidence-based: if a value carries `[VERIFY]`, treat it as unproven until a real device check records it.
 
