@@ -4,6 +4,11 @@ This is a port-starter repo, not a released ROM. Track meaningful kit changes he
 
 ## Unreleased
 
+- First working screen and touch on a real 2a.
+- Added the missing display modules to `modules.load`.
+- Added `device/` (vendor overlay, odm mount, module loader service) and `scripts/55-device-fixes.sh`.
+- Added `scripts/32-build-mali.sh` for the Mali GPU driver.
+- Fixed `40-flash.sh`: fastboot rejected the vbmeta disable options.
 - README redesigned with Signal Amber / Boot Trace Console theme, animated assets, and docs suite placeholders.
 - Added docs index, architecture notes, build/flash guides, and agent/debug templates.
 

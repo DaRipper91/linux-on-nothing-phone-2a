@@ -21,7 +21,7 @@ It is built for two audiences at once: the human holding the device, and the age
   <img src="docs/assets/mascot-transform.gif" alt="Animated Nothing Phone (2a) hardware-flash transform: Android 14 bot scanned by a Signal Amber laser beam into Droidian Linux Tux with live boot trace and Gates 1-3" width="100%">
 </p>
 
-> Demo note: the mascot hardware-flash GIF is original vector art in the Signal Amber theme; see the [live dry-run terminal capture](#2-preflight-read-only-run-anytime) below for unedited script output (zero device writes). A real-device boot / telnet / Phosh capture belongs here once a physical device pass runs.
+> Demo note: the mascot hardware-flash GIF is original vector art in the Signal Amber theme; see the [live dry-run terminal capture](#2-preflight-read-only-run-anytime) below for unedited script output (zero device writes). A real-device Phosh photo still belongs here.
 
 <p align="center">
   <img src="docs/assets/divider.svg" alt="section divider" width="100%">
@@ -38,7 +38,7 @@ It is built for two audiences at once: the human holding the device, and the age
 
 - **Real device stack, no fantasy layers.** Stock Nothing OS 2.6 vendor (API 33) stays underneath; the Nothing 5.15 GKI kernel carries Halium/Droidian config; Debian trixie + Phosh runs from `userdata`; Fedora lands in a distrobox container. See [the stack](#stack).
 - **Dry-run is the default runtime mode.** [`config/pacman.env`](config/pacman.env) sets `DRY_RUN="${DRY_RUN:-1}"`; [`scripts/lib.sh`](scripts/lib.sh) makes every `run()` print before it acts, and `confirm()` requires typing `YES` for real destructive actions. Set `DRY_RUN=0` only when you mean it.
-- **Only two scripts flash the phone.** [`scripts/40-flash.sh`](scripts/40-flash.sh) and [`scripts/45-flash-stock.sh`](scripts/45-flash-stock.sh) are the sole flash paths. [`scripts/50-fedora-distrobox.sh`](scripts/50-fedora-distrobox.sh) runs on the phone and installs packages there; the other scripts are read-only or host-side.
+- **Only two scripts flash the phone.** [`scripts/40-flash.sh`](scripts/40-flash.sh) and [`scripts/45-flash-stock.sh`](scripts/45-flash-stock.sh) are the sole flash paths. [`scripts/50-fedora-distrobox.sh`](scripts/50-fedora-distrobox.sh) runs on the phone and installs packages there; [`scripts/55-device-fixes.sh`](scripts/55-device-fixes.sh) installs modules and config over SSH on a phone already running Droidian; the other scripts are read-only or host-side.
 - **A/B slots treated as a safety system.** Droidian targets `FLASH_SLOT`; OrangeFox recovery (inside `vendor_boot`) stays on `RECOVERY_SLOT`. The kernel flash aborts when `FLASH_SLOT == RECOVERY_SLOT`.
 - **Agent-ready, evidence-first.** [`AGENT_BRIEF.md`](AGENT_BRIEF.md) defines K/A/D task lanes, STOP gates, and a no-guessing rule; live device facts accumulate in [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md).
 
@@ -315,27 +315,27 @@ The docs suite carries guardrails and templates for the humans and agents doing 
   <img src="docs/assets/hardware-blueprint.svg" alt="Nothing Phone (2a) pacman X-ray chassis schematic and 18-subsystem bring-up telemetry console" width="100%">
 </p>
 
-Record real device state in [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md). Values are intentionally unfilled until a physical device pass records them.
+Droidian boots to the Phosh home screen on a real 2a (first reached 2026-12-13). Everything marked untested has not been tried. Details and known problems are in [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md).
 
 | Subsystem | State | Notes |
 |---|---|---|
-| Display / GPU (hybris) | ⬜ untested | |
-| Touch | ⬜ untested | Gate 3 |
+| Display / GPU (hybris) | 🟩 works | Needs `32-build-mali.sh` and `55-device-fixes.sh` |
+| Touch | 🟨 partial | Detected and usable; first-boot setup was rough |
 | Brightness / backlight | ⬜ untested | |
 | Battery / charging | ⬜ untested | |
 | Wi-Fi | ⬜ untested | |
 | Bluetooth | ⬜ untested | |
-| Audio (speaker / mic / earpiece) | ⬜ untested | |
+| Audio (speaker / mic / earpiece) | 🟥 broken | Sound card driver panics the kernel, so it is not loaded |
 | Modem: data | ⬜ untested | |
 | Modem: calls / SMS | ⬜ untested | |
 | GPS | ⬜ untested | |
-| Sensors (accel, prox, light) | ⬜ untested | |
+| Sensors (accel, prox, light) | ⬜ untested | Proximity driver loads |
 | Vibration | ⬜ untested | |
 | Flashlight | ⬜ untested | |
 | Camera (back / front) | ⬜ untested | |
 | Fingerprint | ⬜ untested | |
 | Glyph lights | ⬜ untested | |
-| Suspend / resume | ⬜ untested | |
+| Suspend / resume | 🟨 partial | Screen off and on with Power works; deep sleep untested |
 | Fedora distrobox | ⬜ untested | phase 4, after stable Droidian base |
 
 ## Recovery & restore

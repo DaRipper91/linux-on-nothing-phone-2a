@@ -58,7 +58,7 @@ case "$mode" in
     for p in boot init_boot vendor_boot; do
       fb flash "${p}_${FLASH_SLOT}" "$IMAGES_DIR/$p.img"
     done
-    fb --disable-verity --disable-verification flash "vbmeta_${FLASH_SLOT}" "$IMAGES_DIR/vbmeta.img"
+    fb flash "vbmeta_${FLASH_SLOT}" "$IMAGES_DIR/vbmeta.img"
     fb set_active "$FLASH_SLOT"
     info "dtbo is left stock on purpose."
     info "Reboot with: fastboot reboot   — then watch 'dmesg -w' on the host for a USB network device."

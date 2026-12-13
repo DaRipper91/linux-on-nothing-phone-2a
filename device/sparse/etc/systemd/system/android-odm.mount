@@ -1,0 +1,12 @@
+[Unit]
+Description=Mount the stock odm partition (VINTF manifests) for the Android container
+DefaultDependencies=no
+Before=lxc@android.service local-fs.target
+
+[Mount]
+What=/dev/mapper/dynpart-odm_a
+Where=/android/odm
+Options=ro
+
+[Install]
+WantedBy=local-fs.target

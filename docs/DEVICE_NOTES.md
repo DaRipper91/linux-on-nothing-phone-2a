@@ -36,17 +36,38 @@ The port's running record. Agents update this file in their PRs.
 | 2: Droidian boots, ssh works | | | |
 | 3: Phosh on screen, touch works | | | |
 
+## First working screen (2026-12-13)
+
+Droidian trixie rootfs (101.20261023) plus devtools on slot A, kernel 5.15.104 built from this kit. Four faults each kept the screen black:
+
+| Fault | Symptom | Fix |
+|---|---|---|
+| `mtk-mbox`, `mtk_rpmsg_mbox`, `mtk_tinysys_ipi`, `mediatek-drm-gateic` not in the vendor_boot ramdisk | no `/dev/dri` | listed in `kernel/droidian/modules.load` |
+| `odm` partition not mounted | `NULL VINTF MANIFEST`, every AIDL HAL rejected | `device/sparse/etc/systemd/system/android-odm.mount` |
+| Vendor default composer is AIDL composer3; Halium 13's compat layer speaks HIDL 2.x only | `failed to get hwcomposer service` | vendor overlay that selects `composer@2.3` |
+| No Mali kernel driver | black screen, no `/dev/mali0` | `scripts/32-build-mali.sh` (r38p1, matches the vendor userspace) |
+
+Also: `mtk_gpufreq_mt6835` auto-loads ahead of the mt6886 one and is blacklisted. Stock `vendor_dlkm` modules are refused (`module_layout` mismatch), so every module comes from this build.
+
+### Known problems
+
+- Never restart `lxc@android` on a running system: it leaves the shared filesystem unwritable until reboot.
+- Audio is not loaded (kernel panic).
+- The display once stayed black after the idle blank and a reboot; a home screen restart brought it back. Not reproduced since.
+- The default password is `1234`. Change it.
+- `vendor_boot` built with the new module list has not been flashed yet. The tested image had the four modules appended by hand.
+
 ## Hardware checklist
 
 | Subsystem | State | Notes |
 |---|---|---|
-| Display / GPU (hybris) | ⬜ | |
-| Touch | ⬜ | |
+| Display / GPU (hybris) | 🟩 | lock screen and home screen |
+| Touch | 🟨 | works; setup was rough |
 | Brightness / backlight | ⬜ | |
 | Battery / charging | ⬜ | |
 | Wi-Fi | ⬜ | |
 | Bluetooth | ⬜ | |
-| Audio (speaker / mic / earpiece) | ⬜ | |
+| Audio (speaker / mic / earpiece) | 🟥 | `mt6886-mt6368` load panicked the kernel |
 | Modem: data | ⬜ | |
 | Modem: calls / SMS | ⬜ | |
 | GPS | ⬜ | |
@@ -56,7 +77,7 @@ The port's running record. Agents update this file in their PRs.
 | Camera (back / front) | ⬜ | |
 | Fingerprint | ⬜ | |
 | Glyph lights | ⬜ | |
-| Suspend / resume | ⬜ | |
+| Suspend / resume | 🟨 | screen off/on by Power |
 | Fedora distrobox | ⬜ | |
 
 States: ⬜ untested · 🟥 broken · 🟨 partial · 🟩 works
