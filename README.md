@@ -30,7 +30,7 @@ It is built for two audiences at once: the human holding the device, and the age
 ## What this is NOT
 
 - **Not a one-click ROM.** Every destructive step is manual, dry-run by default, and gated behind an explicit `YES` confirmation. Nothing flashes automatically.
-- **Not a generic Droidian device tree.** Values are pinned to Nothing Phone (2a) / `pacman` / MT6886 / Android 14 vendor (API 33, VNDK 33). A real device check in [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md) must confirm or correct each `[VERIFY]` before trusting it.
+- **Not a generic Droidian device tree.** Values are pinned to Nothing Phone (2a) / `pacman` / MT6886 / Nothing OS 2.6: an Android 14 system on an Android 13 vendor (API 33, VNDK 33). A real device check in [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md) must confirm or correct each `[VERIFY]` before trusting it.
 - **Not a bootloader gamble.** [`scripts/45-flash-stock.sh`](scripts/45-flash-stock.sh) hard-refuses `preloader` and `lk`. mtkclient is treated as broken for this device (its download agent is rejected with `DAA_SIG_VERIFY_FAILED`); Nothing's signed download path is the documented escape hatch.
 - **Not "flash and pray".** Backups (`scripts/05-backup-partitions.sh`), A/B slot discipline, and Gate 1/2/3 evidence precede every write to the phone.
 
@@ -38,7 +38,7 @@ It is built for two audiences at once: the human holding the device, and the age
 
 - **Real device stack, no fantasy layers.** Stock Nothing OS 2.6 vendor (API 33) stays underneath; the Nothing 5.15 GKI kernel carries Halium/Droidian config; Debian trixie + Phosh runs from `userdata`; Fedora lands in a distrobox container. See [the stack](#stack).
 - **Dry-run is the default runtime mode.** [`config/pacman.env`](config/pacman.env) sets `DRY_RUN="${DRY_RUN:-1}"`; [`scripts/lib.sh`](scripts/lib.sh) makes every `run()` print before it acts, and `confirm()` requires typing `YES` for real destructive actions. Set `DRY_RUN=0` only when you mean it.
-- **Only two scripts can touch the phone.** [`scripts/40-flash.sh`](scripts/40-flash.sh) and [`scripts/45-flash-stock.sh`](scripts/45-flash-stock.sh) are the sole flash paths. All other scripts are read-only or host-side.
+- **Only two scripts flash the phone.** [`scripts/40-flash.sh`](scripts/40-flash.sh) and [`scripts/45-flash-stock.sh`](scripts/45-flash-stock.sh) are the sole flash paths. [`scripts/50-fedora-distrobox.sh`](scripts/50-fedora-distrobox.sh) runs on the phone and installs packages there; the other scripts are read-only or host-side.
 - **A/B slots treated as a safety system.** Droidian targets `FLASH_SLOT`; OrangeFox recovery (inside `vendor_boot`) stays on `RECOVERY_SLOT`. The kernel flash aborts when `FLASH_SLOT == RECOVERY_SLOT`.
 - **Agent-ready, evidence-first.** [`AGENT_BRIEF.md`](AGENT_BRIEF.md) defines K/A/D task lanes, STOP gates, and a no-guessing rule; live device facts accumulate in [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md).
 
@@ -62,7 +62,7 @@ It is built for two audiences at once: the human holding the device, and the age
 ## Stack
 
 <p align="center">
-  <img src="docs/assets/stack.svg" alt="Software stack: Fedora distrobox over Droidian trixie/Phosh/libhybris over custom 5.15 kernel over stock Nothing Android 14 vendor on Pacman hardware" width="100%">
+  <img src="docs/assets/stack.svg" alt="Software stack: Fedora distrobox over Droidian trixie/Phosh/libhybris over custom 5.15 kernel over stock Nothing Android 13 vendor on Pacman hardware" width="100%">
 </p>
 
 | Layer | What lives here | Where it lands | Source of truth |
@@ -120,7 +120,7 @@ KERNEL_FORK="git@github.com:<you>/android_kernel_5.15_nothing_mt6886.git"
 STOCK_FIRMWARE_DIR="$HOME/droidian-pacman/stock/U2.6"
 FLASH_SLOT="a"        # Droidian target slot
 RECOVERY_SLOT="b"     # OrangeFox slot — must differ from FLASH_SLOT
-DRY_RUN=1             # leave alone until you intend to act
+# Leave the DRY_RUN line in the file as it is; set DRY_RUN=0 on the command line to act.
 ```
 
 ### 2) Preflight (read-only, run anytime)
@@ -129,7 +129,7 @@ DRY_RUN=1             # leave alone until you intend to act
 ./scripts/00-preflight.sh
 ```
 
-On a host without a connected phone this prints the safety posture immediately:
+If a required tool is missing, preflight stops at once. Example from a host without Docker:
 
 ```text
 [info] Host checks
@@ -182,7 +182,7 @@ For the complete sequence — stock downgrade, adaptation / rootfs, Gate 2 / Gat
 
 ```text
 $ ./scripts/40-flash.sh
-[fail] usage: scripts/40-flash.sh kernel | rootfs  | restore <dir> | restore-recovery <dir>
+[fail] usage: scripts/40-flash.sh kernel | rootfs <image> | restore <dir> | restore-recovery <dir>
 
 $ ./scripts/45-flash-stock.sh
 [fail] usage: scripts/45-flash-stock.sh os | firmware | undo <backup-dir>
@@ -191,7 +191,7 @@ $ ./scripts/45-flash-stock.sh
 | Command | What it does | Risk class |
 |---|---|---|
 | `./scripts/40-flash.sh kernel` | Flashes `boot`/`init_boot`/`vendor_boot`/`vbmeta` to `FLASH_SLOT`, then sets that slot active | **Yes** — phone write. Aborts if `FLASH_SLOT == RECOVERY_SLOT`; aborts on wrong fastboot product. |
-| `./scripts/40-flash.sh rootfs ` | Flashes the Droidian userdata image | **Yes** — wipes `userdata`. |
+| `./scripts/40-flash.sh rootfs <image>` | Flashes the Droidian userdata image | **Yes** — wipes `userdata`. |
 | `./scripts/40-flash.sh restore <dir>` | Restores backed-up boot set to `FLASH_SLOT` over fastboot | **Yes** — phone write, but this is the escape hatch. |
 | `./scripts/40-flash.sh restore-recovery <dir>` | Restores over adb from OrangeFox recovery | **Yes** — phone write; verifies sha256 after every `dd`. |
 | `./scripts/45-flash-stock.sh os` | Downgrades slot A to Nothing OS 2.6 (boot set + logical partitions) | **Yes** — wipes data. Never touches `preloader`/`lk`. |
@@ -218,7 +218,7 @@ $ ./scripts/45-flash-stock.sh
 | [`scripts/35-adaptation-rootfs.sh`](scripts/35-adaptation-rootfs.sh) | `init` / `package` / `add-kernel` / `index` / `rootfs` adaptation flow | no |
 | [`scripts/40-flash.sh`](scripts/40-flash.sh) | kernel / rootfs / restore / restore-recovery | **YES** |
 | [`scripts/45-flash-stock.sh`](scripts/45-flash-stock.sh) | stock `os` / `firmware` / `undo` | **YES** |
-| [`scripts/50-fedora-distrobox.sh`](scripts/50-fedora-distrobox.sh) | podman + distrobox + Fedora on the phone | no (executes on phone) |
+| [`scripts/50-fedora-distrobox.sh`](scripts/50-fedora-distrobox.sh) | podman + distrobox + Fedora on the phone | no flashing, but installs packages on the phone |
 
 Key knobs in [`config/pacman.env`](config/pacman.env): `KERNEL_FORK`, `KERNEL_BRANCH`, `DROIDIAN_API`, `FASTBOOT_PRODUCT`, `FLASH_SLOT`, `RECOVERY_SLOT`, `STOCK_FIRMWARE_DIR`, `DRY_RUN`.
 
@@ -302,7 +302,7 @@ Record real device state in [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md). Valu
 This is a hardware port kit, not a unit-test-heavy application. The useful checks are static and safety-oriented:
 
 ```bash
-bash -n scripts/*.sh scripts/lib.sh scripts/tools/team.sh   # shell syntax
+for f in scripts/*.sh scripts/tools/team.sh; do bash -n "$f"; done   # shell syntax
 ./scripts/00-preflight.sh                                   # host / tool sanity (read-only)
 ./scripts/40-flash.sh                                       # prints guarded usage
 python3 scripts/tools/check-fragments.py --help             # fragment checker entry

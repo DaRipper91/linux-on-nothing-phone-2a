@@ -12,7 +12,7 @@ This repo is a hardware bring-up kit. Changes should be small, evidence-backed, 
 ## Useful checks
 
 ```bash
-bash -n scripts/*.sh scripts/lib.sh
+for f in scripts/*.sh scripts/tools/team.sh; do bash -n "$f"; done
 ./scripts/00-preflight.sh
 ./scripts/40-flash.sh
 python3 scripts/tools/check-fragments.py --help
