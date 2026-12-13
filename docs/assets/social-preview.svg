@@ -1,38 +1,138 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="pacman-droidian-starter social preview">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="pacman-droidian-starter social preview card">
+  <!-- Uses concrete hex colors (no CSS var()) so rsvg-convert, resvg, cairosvg, and browsers all render identically -->
   <defs>
-    <style>
-      :root { --bg:#0B0D0A; --panel:#141814; --border:#3A3F34; --text:#E6EBDD; --muted:#A7B09A; --amber:#FFB020; --green:#7CFF6B; --cyan:#7FE7D6; --grid:#1E261D; }
-      .mono{font-family:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",monospace;}
-      .sans{font-family:"Saira Condensed","Arial Narrow","DejaVu Sans",sans-serif;}
-    </style>
-    <pattern id="sg" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="var(--grid)"/></pattern>
+    <linearGradient id="spGlow" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#FFB020" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FFB020" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="spTuxBody" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#354035"/>
+      <stop offset="48%" stop-color="#1A201A"/>
+      <stop offset="100%" stop-color="#0D110D"/>
+    </linearGradient>
+    <linearGradient id="spTuxBelly" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#FAF8F0"/>
+      <stop offset="70%" stop-color="#EAE5D7"/>
+      <stop offset="100%" stop-color="#D4CEBE"/>
+    </linearGradient>
+    <linearGradient id="spTuxBeak" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#FFD466"/>
+      <stop offset="55%" stop-color="#FFB020"/>
+      <stop offset="100%" stop-color="#D67E08"/>
+    </linearGradient>
+    <radialGradient id="spOled" cx="50%" cy="44%" r="58%">
+      <stop offset="0%" stop-color="#1B241B"/>
+      <stop offset="100%" stop-color="#060806"/>
+    </radialGradient>
+    <pattern id="sg" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#1E261D" stroke-width="1"/>
+    </pattern>
   </defs>
-  <rect width="1280" height="640" fill="var(--bg)"/>
-  <rect width="1280" height="640" fill="url(#sg)" opacity=".7"/>
-  <rect x="36" y="36" width="1208" height="568" rx="10" fill="none" stroke="var(--border)" stroke-width="2"/>
-  <path d="M36 90 L36 36 L90 36 M1190 36 L1244 36 L1244 90 M36 550 L36 604 L90 604 M1190 604 L1244 604 L1244 550" fill="none" stroke="var(--amber)" stroke-width="2.5"/>
-  <text x="90" y="120" class="mono" font-size="24" fill="var(--amber)" letter-spacing="3">DROIDIAN PORT STARTER / NOTHING PHONE (2A)</text>
-  <text x="88" y="210" class="sans" font-size="84" font-weight="700" fill="var(--text)">pacman-droidian-starter</text>
-  <text x="90" y="264" class="mono" font-size="24" fill="var(--muted)">Boot a real Nothing Phone 2a into Droidian. Then put Fedora on top.</text>
-  <text x="90" y="304" class="mono" font-size="24" fill="var(--muted)">Dry-run first. Gated bring-up. No preloader/lk roulette.</text>
-  <g class="mono" font-size="20" font-weight="600">
-    <rect x="90" y="350" rx="5" width="180" height="42" fill="none" stroke="var(--amber)"/><text x="112" y="378" fill="var(--amber)">MT6886 5.15</text>
-    <rect x="284" y="350" rx="5" width="168" height="42" fill="none" stroke="var(--green)"/><text x="306" y="378" fill="var(--green)">GATES 1-3</text>
-    <rect x="466" y="350" rx="5" width="168" height="42" fill="none" stroke="var(--cyan)"/><text x="488" y="378" fill="var(--cyan)">A/B SLOTS</text>
-    <rect x="648" y="350" rx="5" width="210" height="42" fill="none" stroke="var(--muted)"/><text x="670" y="378" fill="var(--muted)">DRY_RUN DEFAULT</text>
+
+  <rect width="1280" height="640" fill="#0B0D0A"/>
+  <rect width="1280" height="640" fill="url(#sg)" opacity="0.72"/>
+  <rect width="1280" height="180" fill="url(#spGlow)"/>
+
+  <!-- Frame and corner registration marks -->
+  <rect x="34" y="34" width="1212" height="572" rx="10" fill="none" stroke="#3A3F34" stroke-width="1.8"/>
+  <g fill="none" stroke="#FFB020" stroke-width="2.5">
+    <path d="M34 86 L34 34 L86 34"/>
+    <path d="M1194 34 L1246 34 L1246 86"/>
+    <path d="M34 554 L34 606 L86 606"/>
+    <path d="M1194 606 L1246 606 L1246 554"/>
   </g>
-  <g transform="translate(980,340)">
-    <rect x="0" y="0" width="170" height="220" rx="24" fill="#121412" stroke="#7A8074" stroke-width="2.5"/>
-    <rect x="10" y="12" width="150" height="196" rx="18" fill="#060806"/>
-    <ellipse cx="85" cy="118" rx="34" ry="42" fill="#1A1D1A" stroke="#D8DCCF" stroke-width="2"/>
-    <ellipse cx="85" cy="126" rx="22" ry="30" fill="#F0EEE6"/>
-    <circle cx="85" cy="76" r="24" fill="#1A1D1A" stroke="#D8DCCF" stroke-width="2"/>
-    <ellipse cx="77" cy="72" rx="6" ry="7" fill="#F0EEE6"/><ellipse cx="93" cy="72" rx="6" ry="7" fill="#F0EEE6"/>
-    <circle cx="79" cy="74" r="2.5" fill="#111"/><circle cx="95" cy="74" r="2.5" fill="#111"/>
-    <path d="M77 82 L85 94 L93 82 Q85 86 77 82 Z" fill="#FFB020"/>
-    <ellipse cx="71" cy="160" rx="16" ry="7" fill="#FFB020"/><ellipse cx="99" cy="160" rx="16" ry="7" fill="#FFB020"/>
-    <path d="M51 108 Q35 128 47 148" fill="none" stroke="#D8DCCF" stroke-width="3" stroke-linecap="round"/>
-    <path d="M119 108 Q135 128 123 148" fill="none" stroke="#D8DCCF" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Left Editorial Typography Column (strictly inside x=82..860) -->
+  <text x="82" y="116" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" fill="#FFB020" letter-spacing="2.5">DROIDIAN PORT STARTER // NOTHING PHONE (2A)</text>
+  <text x="80" y="198" font-family="Inter Display, Inter, DejaVu Sans, sans-serif" font-size="68" font-weight="800" fill="#E6EBDD" letter-spacing="-1">pacman-droidian-starter</text>
+
+  <text x="82" y="256" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="20" fill="#E6EBDD">Boot a real Nothing Phone (2a) into Droidian,</text>
+  <text x="82" y="288" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="20" fill="#A7B09A">then run Fedora on top. Dry-run first. Gated bring-up.</text>
+
+  <!-- Spec pills -->
+  <g font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="16" font-weight="700">
+    <rect x="82" y="338" width="176" height="40" rx="6" fill="#141814" stroke="#FFB020" stroke-width="1.5"/>
+    <text x="170" y="363.5" text-anchor="middle" fill="#FFB020">MT6886 · 5.15</text>
+
+    <rect x="272" y="338" width="150" height="40" rx="6" fill="#141814" stroke="#7CFF6B" stroke-width="1.5"/>
+    <text x="347" y="363.5" text-anchor="middle" fill="#7CFF6B">GATES 1-3</text>
+
+    <rect x="436" y="338" width="150" height="40" rx="6" fill="#141814" stroke="#7FE7D6" stroke-width="1.5"/>
+    <text x="511" y="363.5" text-anchor="middle" fill="#7FE7D6">A/B SLOTS</text>
+
+    <rect x="600" y="338" width="194" height="40" rx="6" fill="#141814" stroke="#3A3F34" stroke-width="1.5"/>
+    <text x="697" y="363.5" text-anchor="middle" fill="#A7B09A">DRY_RUN DEFAULT</text>
   </g>
-  <text x="90" y="560" class="mono" font-size="18" fill="var(--muted)">Halium/libhybris · Droidian trixie + Phosh · Fedora distrobox · stock vendor untouched</text>
+
+  <!-- Mini safety telemetry card -->
+  <rect x="82" y="408" width="712" height="92" rx="8" fill="#141814" stroke="#3A3F34" stroke-width="1.5"/>
+  <text x="106" y="440" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#7CFF6B">[ok ] Slot A -&gt; Droidian 5.15 GKI + Phosh</text>
+  <text x="106" y="468" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#FFB020">[safe] Slot B -&gt; OrangeFox recovery preserved · no preloader/lk writes</text>
+
+  <!-- Footer (strictly inside left column, zero collision with phone) -->
+  <text x="82" y="562" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="15" fill="#A7B09A">Halium / libhybris · Droidian trixie + Phosh · Fedora distrobox</text>
+
+  <!-- Right Column: Sculpted Nothing Phone (2a) + Tux Penguin Hardware Showcase -->
+  <g transform="translate(928, 126)">
+    <!-- Side buttons -->
+    <rect x="-4" y="88" width="4" height="32" rx="2" fill="#6E7668"/>
+    <rect x="-4" y="132" width="4" height="32" rx="2" fill="#6E7668"/>
+    <rect x="234" y="108" width="4" height="44" rx="2" fill="#FFB020" opacity="0.88"/>
+
+    <!-- Phone chassis -->
+    <rect x="0" y="0" width="234" height="394" rx="38" fill="#181C18" stroke="#7A8374" stroke-width="2.6"/>
+    <rect x="4" y="4" width="226" height="386" rx="34" fill="none" stroke="#B0BAA8" stroke-width="0.9" opacity="0.35"/>
+
+    <!-- OLED display -->
+    <rect x="12" y="12" width="210" height="370" rx="28" fill="url(#spOled)"/>
+
+    <!-- Selfie punch-hole -->
+    <circle cx="117" cy="27" r="4.5" fill="#1C221C" stroke="#364036" stroke-width="1.2"/>
+
+    <!-- Signature Nothing Phone (2a) 3 Glyph LED Strips -->
+    <g fill="none" stroke-linecap="round">
+      <g stroke="#7FE7D6" stroke-width="9" opacity="0.16">
+        <path d="M 46 136 A 76 76 0 0 1 108 74"/>
+        <path d="M 128 74 A 76 76 0 0 1 188 150"/>
+        <path d="M 44 194 A 76 76 0 0 0 92 254"/>
+      </g>
+      <g stroke="#7FE7D6" stroke-width="4" opacity="0.82">
+        <path d="M 46 136 A 76 76 0 0 1 108 74"/>
+        <path d="M 128 74 A 76 76 0 0 1 188 150"/>
+        <path d="M 44 194 A 76 76 0 0 0 92 254"/>
+      </g>
+    </g>
+
+    <!-- Sculpted Tux Penguin centered cleanly in display -->
+    <g transform="translate(17, 74) scale(1.0)">
+      <ellipse cx="100" cy="171" rx="44" ry="6" fill="#FFB020" opacity="0.18"/>
+      <path d="M 64 85 C 45 97 37 121 43 140 C 46 147 54 146 58 136 C 62 125 64 109 67 96 Z" fill="url(#spTuxBody)" stroke="#9AB09A" stroke-width="1.6"/>
+      <path d="M 136 85 C 155 97 163 121 157 140 C 154 147 146 146 142 136 C 138 125 136 109 133 96 Z" fill="url(#spTuxBody)" stroke="#9AB09A" stroke-width="1.6"/>
+      <path d="M 100 30 C 123 30 135 46 134 67 C 134 78 141 88 145 105 C 150 125 147 148 133 156 C 122 162 112 164 100 164 C 88 164 78 162 67 156 C 53 148 50 125 55 105 C 59 88 66 78 66 67 C 65 46 77 30 100 30 Z" fill="url(#spTuxBody)" stroke="#C6D4C2" stroke-width="2"/>
+      <ellipse cx="94" cy="41" rx="18" ry="6" fill="#FFFFFF" opacity="0.10" transform="rotate(-8 94 41)"/>
+      <path d="M 100 84 C 119 84 130 100 130 123 C 130 144 118 158 100 158 C 82 158 70 144 70 123 C 70 100 81 84 100 84 Z" fill="url(#spTuxBelly)"/>
+      <circle cx="100" cy="100" r="3.4" fill="#7FE7D6" opacity="0.9"/>
+      <path d="M 79 152 C 66 153 56 158 55 164 C 55 168 61 170 67 167 C 69 171 75 171 79 168 C 83 171 90 170 92 165 C 94 160 89 153 79 152 Z" fill="url(#spTuxBeak)" stroke="#9A5804" stroke-width="1"/>
+      <path d="M 121 152 C 134 153 144 158 145 164 C 145 168 139 170 133 167 C 131 171 125 171 121 168 C 117 171 110 170 108 165 C 106 160 111 153 121 152 Z" fill="url(#spTuxBeak)" stroke="#9A5804" stroke-width="1"/>
+      <ellipse cx="88" cy="58" rx="9" ry="11.2" transform="rotate(-6 88 58)" fill="#FAF8F0" stroke="#1A201A" stroke-width="1"/>
+      <ellipse cx="112" cy="58" rx="9" ry="11.2" transform="rotate(6 112 58)" fill="#FAF8F0" stroke="#1A201A" stroke-width="1"/>
+      <ellipse cx="90.5" cy="59.5" rx="4.4" ry="5.5" fill="#101410"/>
+      <ellipse cx="109.5" cy="59.5" rx="4.4" ry="5.5" fill="#101410"/>
+      <circle cx="88.8" cy="57.2" r="1.9" fill="#FFFFFF"/>
+      <circle cx="107.8" cy="57.2" r="1.9" fill="#FFFFFF"/>
+      <circle cx="92" cy="61.5" r="0.8" fill="#7FE7D6" opacity="0.85"/>
+      <circle cx="111" cy="61.5" r="0.8" fill="#7FE7D6" opacity="0.85"/>
+      <path d="M 88 73 Q 100 88 112 73 Q 100 80 88 73 Z" fill="#C97306"/>
+      <path d="M 84 71 Q 100 63 116 71 Q 107 80 100 82 Q 93 80 84 71 Z" fill="url(#spTuxBeak)"/>
+      <path d="M 91 69.5 Q 100 66.5 109 69.5" fill="none" stroke="#FFF2C2" stroke-width="1.3" stroke-linecap="round" opacity="0.72"/>
+    </g>
+
+    <!-- Status pill cleanly below Tux -->
+    <rect x="40" y="302" width="154" height="32" rx="16" fill="#102220" stroke="#7FE7D6" stroke-width="1.5"/>
+    <circle cx="58" cy="318" r="3.8" fill="#7FE7D6"/>
+    <text x="124" y="323" text-anchor="middle" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="13.5" font-weight="700" fill="#7FE7D6" letter-spacing="1">DROIDIAN OS</text>
+
+    <!-- Bottom home gesture bar -->
+    <rect x="87" y="362" width="60" height="4" rx="2" fill="#5A6356" opacity="0.8"/>
+  </g>
 </svg>

@@ -18,7 +18,7 @@ This is a dry-run-first port kit: scripts, kernel packaging, adaptation/rootfs w
 It is built for two audiences at once: the human holding the device, and the agent executing kernel/adaptation work through PRs under [`AGENT_BRIEF.md`](AGENT_BRIEF.md).
 
 <p align="center">
-  <img src="docs/assets/mascot-transform.gif" alt="Animated mascot transform: Android-style bot morphs into a Linux penguin on a Nothing Phone 2a frame" width="900">
+  <img src="docs/assets/mascot-transform.gif" alt="Animated Nothing Phone (2a) hardware-flash transform: Android 14 bot scanned by a Signal Amber laser beam into Droidian Linux Tux with live boot trace and Gates 1-3" width="100%">
 </p>
 
 > Demo note: the mascot GIF is original generated art in the Signal Amber theme. A real-device boot / telnet / Phosh capture belongs here when a phone is available; until then, `docs/assets/src/demo-dry-run.tape` is the safe terminal-recording template (no device writes).
@@ -317,7 +317,7 @@ This README uses **Direction A — Boot Trace Console**, the **Signal Amber** pa
 bash docs/assets/src/build.sh
 ```
 
-Sources live in `docs/assets/src/` (SVGs, `make_mascot_gif.py`, `demo-dry-run.tape`). Animated SVGs respect `prefers-reduced-motion: reduce` and carry inline dark/light CSS so they render correctly on GitHub without external fonts or scripts.
+Sources live in `docs/assets/src/` (SVGs, `make_mascot_gif.py`, `demo-dry-run.tape`). `make_mascot_gif.py` renders antialiased vector frames (`cairosvg` / `rsvg-convert` / `resvg`) and encodes the loop via `ffmpeg` (with Pillow fallback). Animated SVGs respect `prefers-reduced-motion: reduce` and carry inline dark/light CSS so they render correctly on GitHub without external fonts or scripts.
 
 Keep future edits evidence-based: if a value carries `[VERIFY]`, treat it as unproven until a real device check records it.
 

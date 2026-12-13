@@ -1,66 +1,110 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-label="Software stack diagram: Fedora distrobox over Droidian, libhybris, kernel, stock vendor">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-label="Software stack diagram: Fedora distrobox over Droidian trixie and Phosh, custom 5.15 GKI kernel, stock Nothing OS 2.6 vendor API 33, and Nothing Phone 2a hardware">
   <defs>
     <style>
-      :root { --bg:#0B0D0A; --panel:#141814; --panel2:#1A201A; --border:#3A3F34; --text:#E6EBDD; --muted:#A7B09A; --amber:#FFB020; --green:#7CFF6B; --cyan:#7FE7D6; --red:#FF5A3D; --grid:#1E261D; }
-      @media (prefers-color-scheme: light) { :root { --bg:#F6F4EC; --panel:#FBF9F2; --panel2:#F0EBDF; --border:#CFC7B2; --text:#2B2F28; --muted:#5E6658; --amber:#B56A00; --green:#1F7A3A; --cyan:#1F7A74; --red:#C43D2A; --grid:#DDD6C6; } }
-      .mono{font-family:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",monospace;}
-      .sans{font-family:"Saira Condensed","Arial Narrow","DejaVu Sans",sans-serif;}
-      .h{font:700 30px "Saira Condensed","Arial Narrow","DejaVu Sans",sans-serif; fill:var(--text);}
-      .sub{font:600 15px ui-monospace,"DejaVu Sans Mono",monospace; fill:var(--muted); letter-spacing:1px;}
-      .box{stroke-width:2;}
-      .t{font:700 28px "Saira Condensed","Arial Narrow","DejaVu Sans",sans-serif; fill:var(--text);}
-      .d{font:500 15px ui-monospace,"DejaVu Sans Mono",monospace; fill:var(--muted);}
-      .flow { stroke-dasharray:8 6; animation: flow 10s linear infinite; }
-      @keyframes flow { to { stroke-dashoffset:-280; } }
-      @media (prefers-reduced-motion: reduce) { .flow { animation:none; } }
+      :root {
+        --bg:#0B0D0A; --panel:#141814; --panel2:#1A201A; --border:#3A3F34; --grid:#1E261D;
+        --text:#E6EBDD; --muted:#A7B09A; --amber:#FFB020; --green:#7CFF6B; --cyan:#7FE7D6; --red:#FF5A3D;
+        --pill-amber:#241908; --pill-green:#112211; --pill-cyan:#102220; --pill-muted:#1E241E;
+        --red-bg:#211210;
+        --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", Menlo, monospace;
+        --sans: "Inter Display", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "DejaVu Sans", sans-serif;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg:#F6F4EC; --panel:#FBF9F2; --panel2:#F0EBDF; --border:#CFC7B2; --grid:#DDD6C6;
+          --text:#2B2F28; --muted:#5E6658; --amber:#B56A00; --green:#1F7A3A; --cyan:#1F7A74; --red:#C43D2A;
+          --pill-amber:#F6ECD9; --pill-green:#E6F2E8; --pill-cyan:#E3F2F0; --pill-muted:#EAE5D8;
+          --red-bg:#F8E7E4;
+        }
+      }
+      .mono { font-family: var(--mono); }
+      .h { font: 800 28px var(--sans); fill: var(--text); letter-spacing: -0.4px; }
+      .sub { font: 600 13px var(--mono); fill: var(--muted); letter-spacing: 1.4px; }
+      .t { font: 700 21px var(--sans); fill: var(--text); }
+      .d { font: 500 13.5px var(--mono); fill: var(--muted); }
+      .d-hi { font: 600 13.5px var(--mono); fill: var(--text); }
+      .rail { font: 700 11px var(--mono); fill: var(--muted); letter-spacing: 1.8px; }
+      .flow { stroke-dasharray: 7 5; animation: flow 8s linear infinite; }
+      @keyframes flow { to { stroke-dashoffset: -192; } }
+      @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
     </style>
-    <pattern id="g" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="var(--grid)"/></pattern>
+    <pattern id="g" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="var(--grid)" stroke-width="1"/>
+    </pattern>
   </defs>
-  <rect width="1200" height="620" fill="var(--bg)"/>
-  <rect width="1200" height="620" fill="url(#g)" opacity=".7"/>
-  <text x="60" y="58" class="h">SOFTWARE STACK / WHAT RUNS WHERE</text>
-  <text x="60" y="84" class="sub">NOTHING PHONE (2A) "PACMAN" · REAL HARDWARE · NO EMULATION</text>
 
-  <!-- boxes -->
-  <g class="box">
-    <rect x="170" y="120" width="860" height="74" rx="8" fill="var(--panel2)" stroke="var(--amber)"/>
-    <rect x="170" y="210" width="860" height="84" rx="8" fill="var(--panel)" stroke="var(--green)"/>
-    <rect x="170" y="310" width="860" height="74" rx="8" fill="var(--panel)" stroke="var(--cyan)"/>
-    <rect x="170" y="400" width="860" height="74" rx="8" fill="var(--panel)" stroke="var(--amber)"/>
-    <rect x="170" y="490" width="860" height="74" rx="8" fill="var(--panel2)" stroke="var(--muted)"/>
+  <rect width="1200" height="640" fill="var(--bg)"/>
+  <rect width="1200" height="640" fill="url(#g)" opacity="0.72"/>
+
+  <!-- Header -->
+  <text x="56" y="54" class="h">SOFTWARE STACK / WHAT RUNS WHERE</text>
+  <text x="56" y="78" class="sub">NOTHING PHONE (2A) "PACMAN" · REAL HARDWARE · NO EMULATION</text>
+
+  <!-- Left zone brackets & vertical axis labels (completely clear of header) -->
+  <g stroke="var(--border)" stroke-width="1.5" fill="none">
+    <path d="M98 116 H88 V294 H98"/>
+    <path d="M98 310 H88 V384 H98"/>
+    <path d="M98 400 H88 V564 H98"/>
   </g>
-  <g class="sans">
-    <text x="200" y="156" class="t">Fedora distrobox</text>
-    <text x="200" y="254" class="t">Droidian</text>
-    <text x="200" y="352" class="t">Our kernel</text>
-    <text x="200" y="442" class="t">Stock Android vendor</text>
-    <text x="200" y="532" class="t">Nothing Phone (2a) hardware</text>
+  <text x="72" y="205" text-anchor="middle" class="rail" transform="rotate(-90 72 205)">USERSPACE</text>
+  <text x="72" y="347" text-anchor="middle" class="rail" transform="rotate(-90 72 347)">KERNEL</text>
+  <text x="72" y="482" text-anchor="middle" class="rail" transform="rotate(-90 72 482)">VENDOR / HW</text>
+
+  <!-- Layer 1: Fedora distrobox -->
+  <rect x="116" y="114" width="904" height="74" rx="8" fill="var(--panel2)" stroke="var(--amber)" stroke-width="1.8"/>
+  <rect x="136" y="135" width="76" height="26" rx="5" fill="var(--pill-amber)" stroke="var(--amber)" stroke-width="1"/>
+  <text x="174" y="152" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="var(--amber)">PHASE 4</text>
+  <text x="228" y="158" class="t">Fedora distrobox</text>
+  <text x="488" y="146" class="d-hi">dnf · desktop apps · podman container</text>
+  <text x="488" y="168" class="d">exported .desktop entries on the phone</text>
+
+  <!-- Layer 2: Droidian -->
+  <rect x="116" y="204" width="904" height="90" rx="8" fill="var(--panel)" stroke="var(--green)" stroke-width="1.8"/>
+  <rect x="136" y="233" width="76" height="26" rx="5" fill="var(--pill-green)" stroke="var(--green)" stroke-width="1"/>
+  <text x="174" y="250" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="var(--green)">GATE 2-3</text>
+  <text x="228" y="256" class="t">Droidian Linux</text>
+  <text x="488" y="241" class="d-hi">Debian trixie + Phosh · rootfs in userdata</text>
+  <text x="488" y="265" class="d">libhybris &lt;-&gt; Halium container (Android HAL bridge)</text>
+
+  <!-- Layer 3: Custom 5.15 GKI kernel -->
+  <rect x="116" y="310" width="904" height="74" rx="8" fill="var(--panel)" stroke="var(--cyan)" stroke-width="1.8"/>
+  <rect x="136" y="331" width="76" height="26" rx="5" fill="var(--pill-cyan)" stroke="var(--cyan)" stroke-width="1"/>
+  <text x="174" y="348" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="var(--cyan)">GATE 1</text>
+  <text x="228" y="354" class="t">Our 5.15 GKI kernel</text>
+  <text x="488" y="342" class="d-hi">Nothing 5.15 GKI + Halium/Droidian config</text>
+  <text x="488" y="364" class="d">flashed to boot / init_boot / vendor_boot / vbmeta</text>
+
+  <!-- Layer 4: Stock Android vendor -->
+  <rect x="116" y="400" width="904" height="74" rx="8" fill="var(--panel)" stroke="var(--amber)" stroke-width="1.8"/>
+  <rect x="136" y="421" width="76" height="26" rx="5" fill="var(--pill-amber)" stroke="var(--amber)" stroke-width="1"/>
+  <text x="174" y="438" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="var(--amber)">UNTOUCHED</text>
+  <text x="228" y="444" class="t">Stock Android vendor</text>
+  <text x="488" y="432" class="d-hi">Nothing OS 2.6 vendor (Android 13 · API 33)</text>
+  <text x="488" y="454" class="d">VNDK 33 · vendor*, dtbo &amp; firmware kept stock</text>
+
+  <!-- Layer 5: Hardware -->
+  <rect x="116" y="490" width="904" height="74" rx="8" fill="var(--panel2)" stroke="var(--border)" stroke-width="1.8"/>
+  <rect x="136" y="511" width="76" height="26" rx="5" fill="var(--pill-muted)" stroke="var(--border)" stroke-width="1"/>
+  <text x="174" y="528" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="var(--muted)">SILICON</text>
+  <text x="228" y="534" class="t">Nothing Phone (2a)</text>
+  <text x="488" y="522" class="d-hi">MediaTek MT6886 / Dimensity 7200 Pro</text>
+  <text x="488" y="544" class="d">codename pacman · A/B slots · fastbootd</text>
+
+  <!-- Right-side animated flow connectors (cleanly clear of all cards) -->
+  <g fill="none" stroke="var(--amber)" stroke-width="1.8" class="flow">
+    <path d="M1026 151 C1078 151, 1078 249, 1026 249"/>
+    <path d="M1026 249 C1078 249, 1078 347, 1026 347"/>
+    <path d="M1026 347 C1078 347, 1078 437, 1026 437"/>
+    <path d="M1026 437 C1078 437, 1078 527, 1026 527"/>
   </g>
-  <g class="mono">
-    <text x="760" y="150" class="d">dnf / your apps / podman container (phase 4)</text>
-    <text x="760" y="244" class="d">Debian trixie + Phosh · rootfs in userdata</text>
-    <text x="760" y="268" class="d">libhybris ↔ Halium container (Android HALs)</text>
-    <text x="760" y="352" class="d">Nothing 5.15 GKI + Halium config · boot/init_boot/vendor_boot</text>
-    <text x="760" y="442" class="d">Nothing OS 2.6 vendor (API 33) · untouched: vendor/dtbo/firmware</text>
-    <text x="760" y="532" class="d">MT6886 / Dimensity 7200 Pro · A/B slots · fastbootd</text>
+  <g class="mono" font-size="12" font-weight="600" fill="var(--amber)">
+    <text x="1078" y="204">calls</text>
+    <text x="1078" y="302">boots</text>
+    <text x="1078" y="396">loads</text>
+    <text x="1078" y="486">drives</text>
   </g>
-  <!-- side labels -->
-  <g class="mono" font-size="13" fill="var(--muted)">
-    <text x="92" y="162" transform="rotate(-90 92 162)">USER SPACE</text>
-    <text x="92" y="352" transform="rotate(-90 92 352)">LINUX</text>
-    <text x="92" y="502" transform="rotate(-90 92 502)">VENDOR / HW</text>
-  </g>
-  <!-- flow arrows -->
-  <g fill="none" stroke="var(--amber)" stroke-width="2" class="flow">
-    <path d="M1085 157 C1135 157, 1135 252, 1085 252"/>
-    <path d="M1085 252 C1135 252, 1135 347, 1085 347"/>
-    <path d="M1085 347 C1135 347, 1135 437, 1085 437"/>
-    <path d="M1085 437 C1135 437, 1135 527, 1085 527"/>
-  </g>
-  <g class="mono" font-size="12" fill="var(--amber)">
-    <text x="1128" y="210">calls</text><text x="1128" y="305">boots</text><text x="1128" y="395">loads</text><text x="1128" y="485">drives</text>
-  </g>
-  <!-- danger note -->
-  <rect x="170" y="580" width="860" height="0" fill="none"/>
-  <text x="170" y="598" class="mono" font-size="13" fill="var(--red)">never flash: preloader / lk / userdata (unless you mean to)  ·  only 40-flash.sh &amp; 45-flash-stock.sh write to the phone</text>
+
+  <!-- Guardrail footer bar -->
+  <rect x="116" y="584" width="904" height="36" rx="6" fill="var(--red-bg)" stroke="var(--red)" stroke-width="1.3"/>
+  <text x="568" y="606.5" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="var(--red)">NEVER FLASH: preloader / lk  ·  ONLY 40-flash.sh &amp; 45-flash-stock.sh flash the phone</text>
 </svg>
