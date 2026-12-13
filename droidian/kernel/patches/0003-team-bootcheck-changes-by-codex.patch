@@ -1,0 +1,246 @@
+From ade049080876398e36b47e0134274b728c47941f Mon Sep 17 00:00:00 2001
+From: DaRipper91
+Date: Sat, 12 Dec 2026 19:12:43 -0600
+Subject: [PATCH 3/5] team(bootcheck): changes by codex
+
+---
+ ...2026-12-12-pacman-rip-boot-config-fixes.md |  14 ++
+ droidian/NOTES.md                             |  16 ++
+ droidian/modules.load                         | 183 ++++++++++++++++++
+ 3 files changed, 213 insertions(+)
+ create mode 100644 docs/plans/2026-12-12-pacman-rip-boot-config-fixes.md
+ create mode 100644 droidian/NOTES.md
+
+diff --git a/docs/plans/2026-12-12-pacman-rip-boot-config-fixes.md b/docs/plans/2026-12-12-pacman-rip-boot-config-fixes.md
+new file mode 100644
+index 000000000..d1c4f3d48
+--- /dev/null
++++ b/docs/plans/2026-12-12-pacman-rip-boot-config-fixes.md
+@@ -0,0 +1,14 @@
++# pacman rip-boot-config fixes
++
++1. **RIP-BOOT-1:** keep `console=tty0 droidian.lvm.prefer` in `KERNEL_BOOTIMAGE_CMDLINE` and set `KERNEL_BOOTIMAGE_VENDOR_CMDLINE` to the stock `bootopt=64S3,32N2,64N2`. Verify against both supplied header files.
++   - Rollback: restore the two original assignments in `debian/kernel-info.mk`.
++2. **RIP-BOOT-2:** add the stock vendor-ramdisk module load order to `droidian/modules.load`, after confirming every name exists in the built module output. Verify with module-name reconciliation and the packaging build.
++   - Rollback: remove `droidian/modules.load`.
++
++## Coverage gaps
++
++The required scratch path could not be created because `out/` is owned by `nobody` and is not writable. No phone runtime, bootloader acceptance test, final generated image header inspection, or DTB equivalence test was available. No remote or hardware operation was performed.
++
++## Strengths
++
++Stock header version/page size match; MT6886 platform boot drivers are enabled; all supplied stock vendor-boot module names are built; self-built module loading is not blocked by stock GKI signing/KMI restrictions.
+diff --git a/droidian/NOTES.md b/droidian/NOTES.md
+new file mode 100644
+index 000000000..47e5c4b5f
+--- /dev/null
++++ b/droidian/NOTES.md
+@@ -0,0 +1,16 @@
++# Boot-config audit notes
++
++## Applied boot fixes
++
++- `debian/kernel-info.mk`: moved `bootopt=64S3,32N2,64N2` from the boot image cmdline to the vendor boot cmdline. Stock `boot-header.txt` has an empty `cmdline`; stock `vendor_boot-header.txt` carries this exact vendor cmdline.
++- `droidian/modules.load`: populated in stock vendor-ramdisk load order. All 183 requested names in `stock-modules.load` are present among the 559 built `.ko` files; no stock load entry is missing from this build.
++
++## Differences intentionally not changed
++
++- `boot-header.txt` reports `header_version=4`, `ramdisk_size=0`, `os_version_raw=0x0`, and an empty `cmdline`; the target already has `KERNEL_BOOTIMAGE_VERSION = 4`, separate `init_boot`, and no explicit OS/patch values. Header-v4 boot offsets in `kernel-info.mk` are legacy/inert values and have no corresponding fields in the supplied header evidence.
++- `vendor_boot-header.txt` confirms `page_size=4096`; the target already has `KERNEL_BOOTIMAGE_PAGE_SIZE = 4096`. Its `kernel_addr=0x40000000`, `ramdisk_addr=0x66f00000`, `tags_addr=0x47c80000`, and `dtb_addr=0x47c80000` have no dedicated vendor-boot variables in this packaging file.
++- The merged config has `CONFIG_SCSI_UFS_MEDIATEK=m`, `CONFIG_PHY_MTK_UFS=m`, and the required clock/regulator chain as modules. They are present in `modules.load` in the stock order, so there is no evidence requiring a built-in UFS conversion.
++- `CONFIG_FRAMEBUFFER_CONSOLE=y` was requested by `droidian/pacman.config` but merged as unset because the tree's Kconfig requires `FB`; the merged DRM path uses DRM fbdev emulation instead. This affects early framebuffer-console visibility, not kernel storage discovery or boot continuation, so it remains unchanged.
++- The fragment checker reports 86 misses: cross-device MT6879/MT6893/MT6895/MT8188 options, obsolete/renamed 5.10 fragment options, optional audio/camera/display features, and container cgroup settings rejected by this 5.15 Kconfig. None is an evidenced early-boot blocker for pacman.
++- The checker reports `CONFIG_MODULE_SIG_KEY` as missing even though the merged file contains `CONFIG_MODULE_SIG_KEY="certs/signing_key.pem"`; this is a checker/parser handling issue for string options, not a lost kernel setting. Module signature enforcement and `CONFIG_TRIM_UNUSED_KSYMS` are deliberately disabled for self-built Droidian/vendor modules.
++- Stock-only debug, tracing, diagnostics, camera, NFC, fingerprint, charging, and other vendor feature differences are not restored merely to match stock; the generated build contains every stock vendor-boot module name supplied in `stock-vendor_boot-modules.txt`.
+diff --git a/droidian/modules.load b/droidian/modules.load
+index e69de29bb..9a2a01898 100644
+--- a/droidian/modules.load
++++ b/droidian/modules.load
+@@ -0,0 +1,183 @@
++bootprof.ko
++mrdump.ko
++aee_aed.ko
++aee_hangdet.ko
++monitor_hang.ko
++mkp.ko
++dbgtop-drm.ko
++irq-dbg.ko
++mtk_sync.ko
++mtk_disp_notify.ko
++mtk_printk_ctrl.ko
++log_store.ko
++nvmem_mtk-devinfo.ko
++mtk_wdt.ko
++timer-mediatek.ko
++sec-rng.ko
++device-apc-common.ko
++device-apc-mt6886.ko
++pinctrl-mtk-v2.ko
++pinctrl-mt6886.ko
++clk-common.ko
++clk-mt6886.ko
++clk-mt6886-adsp.ko
++clk-mt6886-cam.ko
++clk-mt6886-img.ko
++clk-mt6886-mmsys.ko
++clk-mt6886-peri.ko
++clk-mt6886-bus.ko
++clk-mt6886-mdpsys.ko
++clk-mt6886-vcodec.ko
++clk-mt6886-ccu.ko
++clk-mt6886-scp.ko
++mtk-pmic-wrap.ko
++mtk-spmi-pmic.ko
++spmi-mtk-pmif.ko
++mt6315-regulator.ko
++mt6363-regulator.ko
++mt6368-regulator.ko
++mtk-vmm-spm.ko
++mtk-dvfsrc-regulator.ko
++mtk-emi.ko
++mtk-scpsys.ko
++mtk-scpsys-mt6886.ko
++mtk-scpsys-bringup.ko
++clk-bringup.ko
++clk-chk-mt6886.ko
++pd-chk-mt6886.ko
++clk-fmeter-mt6886.ko
++mtk_dramc.ko
++mtk-dvfsrc.ko
++mtk-smi.ko
++mtk-smi-dbg.ko
++mtk-icc-core.ko
++mtk-mmdvfs-ftrace.ko
++mtk-mmdvfs-v3.ko
++mtk-mmdvfs-ccu.ko
++mtk-mmdvfs.ko
++mtk-mmdvfs-debug.ko
++mmqos-common.ko
++mmqos-mt6886.ko
++iommu_debug.ko
++iommu_secure.ko
++mtk_iommu.ko
++system_heap.ko
++mtk-cmdq-drv-ext.ko
++cmdq-platform-mt6886.ko
++cmdq_helper_inf.ko
++mdp_drv_mt6886.ko
++mtk-mml.ko
++mtk-mml-mt6886.ko
++rt4831a_drv.ko
++mtk_panel_ext.ko
++panel-vnx-rm692h5-cmd.ko
++panel-boe-rm692h5-cmd.ko
++panel-boe-raydium-rm692h5-cmd.ko
++mediatek-drm.ko
++aee_rs.ko
++mmprofile.ko
++mtk-uart-apdma.ko
++uarthub_drv.ko
++8250_mtk.ko
++mt6685-core.ko
++mt6685-clkbuf.ko
++mt6685-audclk.ko
++mt6338-core.ko
++clkbuf.ko
++teeperf.ko
++mcDrvModule.ko
++mt6886_dcm.ko
++mtk_dcm.ko
++mtk-spmi-pmic-adc.ko
++regmap-spmi.ko
++pinctrl-mtk-common-v2_debug.ko
++phy-mtk-xsphy.ko
++xhci-mtk-hcd-v2.ko
++mtu3.ko
++usb_boost.ko
++mux_switch.ko
++fusb304.ko
++ps5169.ko
++cqhci.ko
++mtk-mmc-dbg.ko
++mtk-mmc.ko
++phy-mtk-ufs.ko
++rpmb.ko
++rpmb-mtk.ko
++ufs-mediatek-mod.ko
++ufs-mediatek-dbg.ko
++blocktag.ko
++pidmap.ko
++mtk-pmic-keys.ko
++mtk-kpd.ko
++regulator-vibrator.ko
++i2c-mt65xx.ko
++mtk_dramc.ko
++spi-mt65xx.ko
++mt6375.ko
++extdev_io_class.ko
++rt5133-regulator.ko
++rt6160-regulator.ko
++rtc-mt6685.ko
++isee.ko
++mt6375-adc.ko
++mt6375-auxadc.ko
++adapter_class.ko
++charger_class.ko
++mtk_charger_algorithm_class.ko
++mt6375-charger.ko
++pd_dbg_info.ko
++tcpc_class.ko
++tcpc_mt6375.ko
++mtk_chg_type_det.ko
++mtk_pd_adapter.ko
++mtk_pep50.ko
++mtk_pep40.ko
++mtk_pep45.ko
++mtk_pd_charging.ko
++mtk_pep20.ko
++mtk_pep.ko
++mtk_pps_charging.ko
++mtk_charger_framework.ko
++rt_pd_manager.ko
++mt6375-battery.ko
++nt_chg.ko
++nt_usb_ts.ko
++pwm-mtk-disp.ko
++leds-mtk.ko
++leds-mtk-disp.ko
++leds-mtk-pwm.ko
++extcon-mtk-usb.ko
++tcpci_late_sync.ko
++usb_meta.ko
++mtk-dvfsrc-helper.ko
++mtk-dvfsrc-devfreq.ko
++mtk-mbox-mailbox.ko
++tinysys-scmi.ko
++mtk-mminfra-debug.ko
++mtk-mminfra-imax.ko
++st21nfc.ko
++st54spi.ko
++pmic_lbat_service.ko
++pmic_lvsys_notify.ko
++goodix_fp.ko
++reset-ti-syscon.ko
++adsp.ko
++mtk_slbc.ko
++slbc_mt6886.ko
++slbc_ipi.ko
++mediatek-cpufreq-hw.ko
++vcp_status.ko
++mtk_ccu.ko
++arm_dsu_pmu.ko
++mtk-swpm-perf-arm-pmu.ko
++emi.ko
++emi-mpu.ko
++emi-mpu-v2.ko
++emi-slb.ko
++mediatek-cpufreq-hw.ko
++mtk-socinfo.ko
++cache-parity.ko
++cfg80211.ko
++mac80211.ko
++nothing_writeback_kmsg.ko
+-- 
+2.56.1
+

@@ -18,7 +18,7 @@ Droidian boots to a working touchscreen today. Ubuntu Touch, for the Lomiri inte
 | Build | Folder | Interface | State |
 |---|---|---|---|
 | **Droidian** | [`droidian/`](droidian/) | Phosh, or KDE Plasma Mobile | 🟩 Phosh boots with touch. 🟨 Plasma Mobile runs and draws, touch not yet confirmed ([SOP-15](droidian/docs/HANDBOOK.md#sop-15-kde-plasma-mobile-)) |
-| **Ubuntu Touch** | [`ubuntu-touch/`](ubuntu-touch/) | Lomiri | 🟥 In progress: kernel only, never booted |
+| **Ubuntu Touch** | [`ubuntu-touch/`](ubuntu-touch/) | Lomiri | 🟥 In progress: kernel built, never booted |
 
 <p align="center">
   <img src="assets/dee/heartbeat.svg" alt="" width="100%">

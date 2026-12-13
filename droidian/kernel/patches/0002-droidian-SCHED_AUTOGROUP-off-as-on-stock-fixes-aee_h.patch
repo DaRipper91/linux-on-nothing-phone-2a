@@ -1,0 +1,26 @@
+From c61d2687063cad5d236e11cea88b70f1dcbc64cd Mon Sep 17 00:00:00 2001
+From: DaRipper91
+Date: Sat, 12 Dec 2026 18:31:49 -0600
+Subject: [PATCH 2/5] droidian: SCHED_AUTOGROUP off, as on stock (fixes
+ aee_hangdet modpost)
+
+---
+ droidian/container.config | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/droidian/container.config b/droidian/container.config
+index bae3a71e5..d56fc871f 100644
+--- a/droidian/container.config
++++ b/droidian/container.config
+@@ -22,7 +22,7 @@ CONFIG_CGROUP_CPUACCT=y
+ CONFIG_CPUSETS=y
+ CONFIG_CPU_FREQ=y
+ CONFIG_CFS_SCHED=y
+-CONFIG_SCHED_AUTOGROUP=y
++# CONFIG_SCHED_AUTOGROUP is not set
+ CONFIG_BLK_CGROUP=y
+ CONFIG_MEMCG=y
+ CONFIG_MEMCG_SWAP=y
+-- 
+2.56.1
+

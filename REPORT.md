@@ -24,7 +24,8 @@
   - The installer was frozen partway by a cgroup freeze of unknown cause; unfreezing it let it finish.
   - A `systemctl daemon-reload` was needed before the service picked up its hardware settings.
   - `bluebinder.service`, Droidian's Bluetooth bridge, restarts in a loop: it cannot read the Bluetooth address.
-- **Ubuntu Touch kernel** (Droidian kernel plus AppArmor) compiling on the build host.
+- **Ubuntu Touch kernel** built (Droidian kernel plus AppArmor) and uploaded to `ubuntu-touch/images/`. Never booted.
+- Plasma Mobile, open: it crashed once right after a Power button press and restarted itself; the on-screen keyboard did not open in text fields.
 
 ## Not tested
 

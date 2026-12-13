@@ -1,0 +1,57 @@
+From e555299d7d2cac66037637a812a53fb0e0038651 Mon Sep 17 00:00:00 2001
+From: DaRipper91
+Date: Sat, 12 Dec 2026 19:15:04 -0600
+Subject: [PATCH 4/5] team(kconfig): changes by codex
+
+---
+ droidian/NOTES.md      | 9 ++++++---
+ droidian/pacman.config | 6 ++----
+ 2 files changed, 8 insertions(+), 7 deletions(-)
+
+diff --git a/droidian/NOTES.md b/droidian/NOTES.md
+index 47e5c4b5f..949bcf494 100644
+--- a/droidian/NOTES.md
++++ b/droidian/NOTES.md
+@@ -10,7 +10,10 @@
+ - `boot-header.txt` reports `header_version=4`, `ramdisk_size=0`, `os_version_raw=0x0`, and an empty `cmdline`; the target already has `KERNEL_BOOTIMAGE_VERSION = 4`, separate `init_boot`, and no explicit OS/patch values. Header-v4 boot offsets in `kernel-info.mk` are legacy/inert values and have no corresponding fields in the supplied header evidence.
+ - `vendor_boot-header.txt` confirms `page_size=4096`; the target already has `KERNEL_BOOTIMAGE_PAGE_SIZE = 4096`. Its `kernel_addr=0x40000000`, `ramdisk_addr=0x66f00000`, `tags_addr=0x47c80000`, and `dtb_addr=0x47c80000` have no dedicated vendor-boot variables in this packaging file.
+ - The merged config has `CONFIG_SCSI_UFS_MEDIATEK=m`, `CONFIG_PHY_MTK_UFS=m`, and the required clock/regulator chain as modules. They are present in `modules.load` in the stock order, so there is no evidence requiring a built-in UFS conversion.
+-- `CONFIG_FRAMEBUFFER_CONSOLE=y` was requested by `droidian/pacman.config` but merged as unset because the tree's Kconfig requires `FB`; the merged DRM path uses DRM fbdev emulation instead. This affects early framebuffer-console visibility, not kernel storage discovery or boot continuation, so it remains unchanged.
+-- The fragment checker reports 86 misses: cross-device MT6879/MT6893/MT6895/MT8188 options, obsolete/renamed 5.10 fragment options, optional audio/camera/display features, and container cgroup settings rejected by this 5.15 Kconfig. None is an evidenced early-boot blocker for pacman.
+-- The checker reports `CONFIG_MODULE_SIG_KEY` as missing even though the merged file contains `CONFIG_MODULE_SIG_KEY="certs/signing_key.pem"`; this is a checker/parser handling issue for string options, not a lost kernel setting. Module signature enforcement and `CONFIG_TRIM_UNUSED_KSYMS` are deliberately disabled for self-built Droidian/vendor modules.
++- `CONFIG_FRAMEBUFFER_CONSOLE` is intentionally not requested: this tree's Kconfig requires `FB`, which is disabled in the GKI/DRM configuration. The phone's DRM path does not need legacy fbcon for Droidian userspace, so enabling `FB` just to force a console would add an unrelated framebuffer stack.
++- `CONFIG_MODULE_SIG_KEY` is intentionally not requested: `CONFIG_MODULE_SIG=n`, so 5.15 Kconfig discards the string option. Droidian's self-built modules are shipped unsigned and `CONFIG_MODULE_SIG_PROTECT`/`CONFIG_TRIM_UNUSED_KSYMS` remain disabled for the out-of-tree vendor modules.
++- `CONFIG_DEVTMPFS_MOUNT=y` is explicitly enabled in `droidian/pacman.config`; the config-check hint identifies it as required by the hybris-boot init script, and the prior merged config had it unset.
++- `CONFIG_DEVPTS_MULTIPLE_INSTANCES` remains absent because this 5.15 tree has no Kconfig definition for it; it is a stale 5.10 fragment request, not a selectable device requirement.
++- The fragment checker reports 85 remaining misses: cross-device MT6879/MT6893/MT6895/MT8188 options, obsolete/renamed 5.10 fragment options, optional audio/camera/display features, and container cgroup settings rejected by this 5.15 Kconfig. None is an evidenced early-boot blocker for pacman.
++- Those remaining common-fragment misses are not restored because they target other MediaTek hardware or 5.10-only/optional features, not pacman boot dependencies.
+ - Stock-only debug, tracing, diagnostics, camera, NFC, fingerprint, charging, and other vendor feature differences are not restored merely to match stock; the generated build contains every stock vendor-boot module name supplied in `stock-vendor_boot-modules.txt`.
+diff --git a/droidian/pacman.config b/droidian/pacman.config
+index dd0bd0945..024366ee4 100644
+--- a/droidian/pacman.config
++++ b/droidian/pacman.config
+@@ -3,9 +3,6 @@
+ # Every line here has a reason; keep the reasons when you add lines.
+ 
+ # --- Module loading on a self-built GKI kernel -------------------------------
+-# Nothing's fragment points at certs/mtk_signing_key.pem, a private key that is
+-# published in their tree. Use the default name so kbuild generates our own.
+-CONFIG_MODULE_SIG_KEY="certs/signing_key.pem"
+ # We build and ship every module ourselves, unsigned.
+ # CONFIG_MODULE_SIG is not set
+ # CONFIG_MODULE_SIG_ALL is not set
+@@ -17,9 +14,10 @@ CONFIG_MODULE_SIG_KEY="certs/signing_key.pem"
+ 
+ # --- Halium / Droidian needs not covered by the 5.10 common fragments --------
+ CONFIG_DEVTMPFS=y
++# hybris-boot expects devtmpfs to be mounted before userspace starts.
++CONFIG_DEVTMPFS_MOUNT=y
+ CONFIG_VT=y
+ CONFIG_VT_CONSOLE=y
+-CONFIG_FRAMEBUFFER_CONSOLE=y
+ CONFIG_NAMESPACES=y
+ CONFIG_USER_NS=y
+ CONFIG_SYSVIPC=y
+-- 
+2.56.1
+

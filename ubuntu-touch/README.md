@@ -6,6 +6,7 @@ Ubuntu Touch is where Lomiri runs. Droidian's packages have no plugin that lets 
 
 ## What is here
 
+- [`images/`](images/): the built kernel, not yet bootable as Ubuntu Touch.
 - `kernel/ubuntu-touch.config`: the one change on top of the Droidian kernel, AppArmor.
 - `kernel/build.sh`: builds that kernel in its own copy of the source on the build host.
 
