@@ -1,7 +1,7 @@
-# rip-readme fix plan — pacman-droidian-starter
+# rip-readme fix plan — droidian-nothing-phone-2a
 
 Source audit: `.audit/rip-readme/SCRATCH.md` (2026-12-12, `readme_check.py` exit 0, 11 findings, 0 HIGH, clean pass: Yes)
-Repo: ~/pacman-droidian-starter
+Repo: ~/droidian-nothing-phone-2a
 Branch: docs/readme-forge (PR #1 open against main)
 Visibility: PRIVATE
 
@@ -40,7 +40,7 @@ Lines: README.md:27, 59, 92, 174, 325.
 
 Verify command:
 ```bash
-python3 -I ~/.claude/skills/rip-readme/scripts/readme_check.py ~/pacman-droidian-starter --file README.md --visibility private
+python3 -I ~/.claude/skills/rip-readme/scripts/readme_check.py ~/droidian-nothing-phone-2a --file README.md --visibility private
 # expect the five "image has no alt text: docs/assets/divider.svg" MED findings to no longer appear for divider.svg
 ```
 

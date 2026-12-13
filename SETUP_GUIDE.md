@@ -32,7 +32,7 @@ Build on the CachyOS mini PC. The Droidian containers are amd64 images. Plan for
 
 ## Step 1: Configure and run preflight
 
-1. Unzip this bundle somewhere permanent, for example `~/projects/pacman-droidian-starter`.
+1. Unzip this bundle somewhere permanent, for example `~/projects/droidian-nothing-phone-2a`.
 2. Edit `config/pacman.env`. You can't fill `STOCK_FIRMWARE_BUILD` and `STOCK_FIRMWARE_DIR` until step 3. Fill `KERNEL_FORK` once your fork exists (step 4).
 3. Boot Android, enable USB debugging, and grant shell root in Magisk. No Magisk yet: unlock the bootloader, patch your current `init_boot.img` in the Magisk app, and `fastboot flash init_boot` the patched file.
 4. Run:

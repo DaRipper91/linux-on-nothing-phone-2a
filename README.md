@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="pacman-droidian-starter — boot trace console banner for Nothing Phone 2a Droidian bring-up" width="100%">
+  <img src="docs/assets/banner.svg" alt="droidian-nothing-phone-2a — boot trace console banner for Nothing Phone 2a Droidian bring-up" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/DaRipper91/pacman-droidian-starter"><img alt="Device: Nothing Phone (2a) pacman" src="https://img.shields.io/badge/device-Nothing_Phone_(2a)__%7C__pacman-141814?style=flat-square&labelColor=0B0D0A&color=FFB020"></a>
+  <a href="https://github.com/DaRipper91/droidian-nothing-phone-2a"><img alt="Device: Nothing Phone (2a) pacman" src="https://img.shields.io/badge/device-Nothing_Phone_(2a)__%7C__pacman-141814?style=flat-square&labelColor=0B0D0A&color=FFB020"></a>
   <a href="kernel/debian/kernel-info.mk"><img alt="Kernel: 5.15 GKI mt6886" src="https://img.shields.io/badge/kernel-5.15__GKI__mt6886-141814?style=flat-square&labelColor=0B0D0A&color=7FE7D6"></a>
   <a href="config/pacman.env"><img alt="Vendor: NothingOS 2.6 API 33" src="https://img.shields.io/badge/vendor-NothingOS_2.6__API33-141814?style=flat-square&labelColor=0B0D0A&color=7CFF6B"></a>
   <a href="scripts/lib.sh"><img alt="Safety: DRY_RUN default" src="https://img.shields.io/badge/safety-DRY__RUN%3D1__default-141814?style=flat-square&labelColor=0B0D0A&color=FF5A3D"></a>
   <a href="SETUP_GUIDE.md"><img alt="Bring-up: 3 gates" src="https://img.shields.io/badge/bring--up-3__gates-141814?style=flat-square&labelColor=0B0D0A&color=FFB020"></a>
 </p>
 
-# pacman-droidian-starter
+# droidian-nothing-phone-2a
 
 **Boot a real Nothing Phone (2a) — codename `pacman`, MediaTek MT6886 — into Droidian, then run Fedora on top.**  
 This is a dry-run-first port kit: scripts, kernel packaging, adaptation/rootfs wiring, guarded fastboot flashing, and the paper trail required when the phone misbehaves mid-bring-up.
@@ -131,8 +131,8 @@ Do not advance past a failed gate. The fix path is: restore, capture logs, recor
 ### 1) Configure
 
 ```bash
-git clone https://github.com/DaRipper91/pacman-droidian-starter.git
-cd pacman-droidian-starter
+git clone https://github.com/DaRipper91/droidian-nothing-phone-2a.git
+cd droidian-nothing-phone-2a
 $EDITOR config/pacman.env
 ```
 
@@ -201,6 +201,23 @@ For the complete sequence — stock downgrade, adaptation / rootfs, Gate 2 / Gat
 <p align="center">
   <img src="docs/assets/divider.svg" alt="section divider" width="100%">
 </p>
+
+### 6) From a booted Droidian to a working screen
+
+Flashing the kernel is not enough on its own: the phone boots but the screen stays black until the steps below are done.
+
+1. **Install the Droidian root filesystem.** The tested route used the official API 33 `rootfs.img` and devtools from Droidian's nightlies, copied to `userdata` by hand. No script here does that step yet.
+2. **Connect over USB.** With devtools installed the phone answers SSH at `droidian@10.15.19.82`. The default password is `1234`: change it.
+3. **Build the GPU driver** on the build host:
+   ```bash
+   DRY_RUN=0 ./scripts/32-build-mali.sh
+   ```
+4. **Install the fixes** (modules, composer overlay, `odm` mount, boot-time loader), then reboot the phone:
+   ```bash
+   DRY_RUN=0 ./scripts/55-device-fixes.sh
+   ```
+
+`55-device-fixes.sh` collects fixes that were first applied by hand on the test phone; the script itself has not yet been run against a device. Audio does not work: the sound card driver panics the kernel and is not loaded. See [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md) for what each fix does.
 
 ## The flash paths
 
