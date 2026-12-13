@@ -15,6 +15,11 @@
 **Boot a real Nothing Phone (2a) — codename `pacman`, MediaTek MT6886 — into Droidian, then run Fedora on top.**  
 This is a dry-run-first port kit: scripts, kernel packaging, adaptation/rootfs wiring, guarded fastboot flashing, and the paper trail required when the phone misbehaves mid-bring-up.
 
+<p align="center">
+  <img src="docs/assets/screenshot-app-grid.png" alt="Droidian's Phosh app grid running on a Nothing Phone (2a)" width="300"><br>
+  <sub>Droidian running on a real Nothing Phone (2a), 2026-12-13.</sub>
+</p>
+
 > 📘 **Start here: the [Master Handbook](docs/HANDBOOK.md)** ([PDF](docs/HANDBOOK.pdf)). Installation step by step, troubleshooting by symptom (black screen, boot loops, no SSH, flashing and build errors), how the port works, and a command reference. Each procedure is marked proven, assembled or untested.
 
 It is built for two audiences at once: the human holding the device, and the agent executing kernel/adaptation work through PRs under [`AGENT_BRIEF.md`](AGENT_BRIEF.md).
@@ -23,7 +28,7 @@ It is built for two audiences at once: the human holding the device, and the age
   <img src="docs/assets/mascot-transform.gif" alt="Animated Nothing Phone (2a) hardware-flash transform: Android 14 bot scanned by a Signal Amber laser beam into Droidian Linux Tux with live boot trace and Gates 1-3" width="100%">
 </p>
 
-> Demo note: the mascot hardware-flash GIF is original vector art in the Signal Amber theme; see the [live dry-run terminal capture](#2-preflight-read-only-run-anytime) below for unedited script output (zero device writes). A real-device Phosh photo still belongs here.
+> Demo note: the mascot hardware-flash GIF is original vector art in the Signal Amber theme; see the [live dry-run terminal capture](#2-preflight-read-only-run-anytime) below for unedited script output (zero device writes).
 
 <p align="center">
   <img src="docs/assets/divider.svg" alt="section divider" width="100%">
