@@ -20,31 +20,6 @@ Droidian boots to a working touchscreen today. Ubuntu Touch, for the Lomiri inte
 | **Droidian** | [`droidian/`](droidian/) | Phosh, or KDE Plasma Mobile | 🟩 Phosh boots with touch. 🟨 Plasma Mobile runs and draws, touch not yet confirmed ([SOP-15](droidian/docs/HANDBOOK.md#sop-15-kde-plasma-mobile-)) |
 | **Ubuntu Touch** | [`ubuntu-touch/`](ubuntu-touch/) | Lomiri | 🟥 In progress: kernel built, never booted |
 
-## 👑 Queen Dee, you boot my heart 💖
-
-<p align="center">
-  <img src="assets/dee/thank-you-dee.svg" alt="Heart monitor banner reading: you boot my heart, Queen Dee, Deemer_Beamer" width="85%">
-</p>
-
-**Dear Dee (Deemer_Beamer),**
-
-You have no idea why there is always another phone on the table, why a cable is stretched across the room, or why a black screen can completely take over my brain. Kernels, bootloaders and flashing might as well be another language, and you still always know the right thing to say.
-
-And still, you stay cheerful. When I hold up a phone and say "**look, it works!**", you do your very best to be excited, even when the thing that "works" is a clock on a purple background. Trust me: it counts. Every bit of it.
-
-That smile is the one part of this project nobody can download, build or flash. It is what makes the fifteenth failed attempt worth a sixteenth. If anything here ever boots for somebody else, a little of your patience is compiled into it.
-
-In nerd terms: you are my one dependency that never breaks, my favorite process to leave running, and the only notification I never want to clear. Thank you, my Queen, for the cheer, the patience and every "ooh, nice!", and for loving the person who just can't leave well enough alone.
-
-```console
-$ systemctl status queen-dee
-● queen-dee.service - Cheerful, patient, irreplaceable
-     Active: active (cheering) since forever
-```
-
-*With all my love,*  
-**DaRipper91**
-
 <p align="center">
   <img src="droidian/docs/assets/screenshot-app-grid.png" alt="Droidian's Phosh app grid running on a Nothing Phone (2a)" width="300"><br>
   <sub>Droidian running on a real Nothing Phone (2a), 2026-12-13.</sub>
@@ -81,7 +56,6 @@ It is built for two audiences at once: the human holding the device, and the age
 
 ## Contents
 
-- [👑 Queen Dee, you boot my heart](#-queen-dee-you-boot-my-heart-)
 - [Builds](#linux-on-nothing-phone-2a)
 - [Stack](#stack)
 - [Bring-up gates](#bring-up-gates)
@@ -93,6 +67,7 @@ It is built for two audiences at once: the human holding the device, and the age
 - [Hardware status](#hardware-status)
 - [Recovery & restore](#recovery--restore)
 - [Contributing / local checks](#contributing--local-checks)
+- [👑 Thank you, Queen Dee](#-thank-you-queen-dee-)
 
 <p align="center">
   <img src="droidian/docs/assets/divider.svg" alt="section divider" width="100%">
@@ -438,6 +413,31 @@ Keep future edits evidence-based: if a value carries `[VERIFY]`, treat it as unp
 <p align="center">
   <sub>Signal Amber / Boot Trace Console · assets reproducible from <code>docs/assets/src/</code> · no preloader/lk writes</sub>
 </p>
+
+## 👑 Thank you, Queen Dee 💖
+
+<p align="center">
+  <img src="assets/dee/thank-you-dee.svg" alt="Heart monitor banner: thank you, Queen Dee, Deemer_Beamer" width="85%">
+</p>
+
+**Dear Dee (Deemer_Beamer),**
+
+You have no idea why there is always another phone on the table, why a cable is stretched across the room, or why a black screen can completely take over my brain. Kernels, bootloaders and flashing might as well be another language, and you still always know the right thing to say.
+
+And still, you stay cheerful. When I hold up a phone and say "**look, it works!**", you do your very best to be excited, even when the thing that "works" is a clock on a purple background. Trust me: it counts. Every bit of it.
+
+That smile is the one part of this project nobody can download, build or flash. It is what makes the fifteenth failed attempt worth a sixteenth. If anything here ever boots for somebody else, a little of your patience is compiled into it.
+
+In nerd terms: you are my one dependency that never breaks, my favorite process to leave running, and the only notification I never want to clear. Thank you, my Queen, for the cheer, the patience and every "ooh, nice!", and for loving the person who just can't leave well enough alone.
+
+```console
+$ systemctl status queen-dee
+● queen-dee.service - Cheerful, patient, irreplaceable
+     Active: active (cheering) since forever
+```
+
+*With all my love,*  
+**DaRipper91**
 
 ## Credits
 

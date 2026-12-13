@@ -12,8 +12,8 @@ ECG = ("M14 190H52l10-12 12 12h14l9 16 16-112 18 142 14-46h18l14-20 16 20H262"
 grid = "".join(f'<path d="M{x} 14V246"/>' for x in range(54, 1200, 40))
 grid += "".join(f'<path d="M14 {y}H1186"/>' for y in range(50, 246, 40))
 
-svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" role="img" aria-label="Queen Dee, Deemer_Beamer: you boot my heart">
-<title>Queen Dee, Deemer_Beamer: you boot my heart</title>
+svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" role="img" aria-label="Thank you, Queen Dee, Deemer_Beamer">
+<title>Thank you, Queen Dee, Deemer_Beamer</title>
 <style>
   .trace{{stroke-dasharray:260 800;animation:run 2.4s linear infinite}}
   .beat{{animation:beat 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}}
@@ -30,7 +30,7 @@ svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" view
 </g>
 <g text-anchor="middle" font-weight="bold">
   <text x="600" y="58" font-family="{MONO}" font-size="22" fill="{TEAL}">$ sudo thank --forever dee</text>
-  <text x="600" y="142" font-family="{SANS}" font-size="62" fill="{WHITE}">YOU BOOT MY HEART</text>
+  <text x="600" y="142" font-family="{SANS}" font-size="62" fill="{WHITE}">THANK YOU</text>
   <text x="600" y="198" font-family="{SANS}" font-size="30" fill="{PINK}">QUEEN DEE <tspan fill="{GOLD}">&#8226; Deemer_Beamer</tspan></text>
 </g>
 <g transform="translate(600 212)"><path class="beat" d="{HEART}" fill="{ROSE}"/></g>
