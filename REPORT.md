@@ -20,7 +20,10 @@
 
 ## In progress when written
 
-- **KDE Plasma Mobile** installing on the phone (349 packages, replacing the five Phosh packages). Not yet started or seen on screen.
+- **KDE Plasma Mobile** installed (349 packages, replacing the five Phosh packages). The service runs with the display on; look and touch not yet confirmed.
+  - The installer was frozen partway by a cgroup freeze of unknown cause; unfreezing it let it finish.
+  - A `systemctl daemon-reload` was needed before the service picked up its hardware settings.
+  - `bluebinder.service`, Droidian's Bluetooth bridge, restarts in a loop: it cannot read the Bluetooth address.
 - **Ubuntu Touch kernel** (Droidian kernel plus AppArmor) compiling on the build host.
 
 ## Not tested
