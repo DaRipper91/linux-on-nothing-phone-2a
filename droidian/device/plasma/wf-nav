@@ -1,7 +1,17 @@
 #!/usr/bin/python3 -I
 """Plasma Mobile's bottom-bar buttons, done through Wayfire's own IPC.
-KDE only asks KWin for the window list, so under Wayfire it sees none. Usage: wf-nav home|close|switcher"""
-import json, os, socket, struct, sys
+KDE only asks KWin for the window list, so under Wayfire it sees none. Usage: wf-nav home|close|switcher|keyboard"""
+import json, os, signal, socket, struct, subprocess, sys
+
+# wvkbd stays running and SIGRTMIN shows or hides it; handled first so it needs no IPC
+if sys.argv[1:] == ["keyboard"]:
+    pids = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "wvkbd-mobintl"], capture_output=True, text=True).stdout.split()
+    if pids:
+        os.kill(int(pids[0]), signal.SIGRTMIN)
+    else:
+        null = subprocess.DEVNULL
+        subprocess.Popen(["wvkbd-mobintl", "-H", "280", "-L", "200"], stdin=null, stdout=null, stderr=null, start_new_session=True)
+    raise SystemExit
 
 s = socket.socket(socket.AF_UNIX)
 s.settimeout(3)

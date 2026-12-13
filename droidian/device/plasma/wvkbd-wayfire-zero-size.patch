@@ -1,0 +1,14 @@
+--- /dev/fd/63	2026-12-13 08:32:59.686304624 +0000
++++ main.c	2026-12-13 08:32:59.683454450 +0000
+@@ -594,6 +594,11 @@
+ layer_surface_configure(void *data, struct zwlr_layer_surface_v1 *surface,
+                         uint32_t serial, uint32_t w, uint32_t h)
+ {
++    /* Wayfire first configures 0x0 and sends the real size right after */
++    if (!w || !h) {
++        zwlr_layer_surface_v1_ack_configure(surface, serial);
++        return;
++    }
+     double scale = keyboard.preferred_scale;
+     if (keyboard.preferred_fractional_scale) {
+         scale = keyboard.preferred_fractional_scale;

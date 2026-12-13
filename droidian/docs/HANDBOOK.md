@@ -367,7 +367,7 @@ sudo systemctl restart plasma-mobile-wf
 
 Both extra packages are needed. Without `formcard` the home screen does not load and the first-run screen is blank; without `qt6-svg-plugins` most icons are missing.
 
-> ⚠️ **Buttons need a patch:** stock, the bottom bar's buttons do nothing, because KDE cannot see Wayfire's windows. Apply [`device/plasma`](../device/plasma/README.md). The on-screen keyboard is still an open problem: it is told when a text field is selected but does not appear.
+> ⚠️ **Buttons need a patch:** stock, the bottom bar's buttons do nothing, because KDE cannot see Wayfire's windows. Apply [`device/plasma`](../device/plasma/README.md). The stock keyboard opens by itself in ordinary apps but not in the app drawer's search bar; the same folder adds a keyboard button for that.
 
 > ⚠️ Run `daemon-reload` before judging it: until then the service runs as the wrong user and fails in a loop.
 

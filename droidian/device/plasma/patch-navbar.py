@@ -34,5 +34,12 @@ sub("""            } else if (WindowPlugin.WindowUtil.hasCloseableActiveWindow) 
             }""", """            } else {
                 wfNav.run("close");
             }""")
+sub("""        visible: ShellSettings.Settings.alwaysShowKeyboardToggleOnNavigationPanel ||
+                 (Keyboards.KWinVirtualKeyboard.available && !Keyboards.KWinVirtualKeyboard.activeClientSupportsTextInput)""", "        visible: true")
+sub("""            if (Keyboards.KWinVirtualKeyboard.active) {
+                Keyboards.KWinVirtualKeyboard.active = false;
+            } else {
+                Keyboards.KWinVirtualKeyboard.forceActivate();
+            }""", """            wfNav.run("keyboard");""")
 open(P, "w").write(s)
 print("patched")
