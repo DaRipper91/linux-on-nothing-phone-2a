@@ -123,8 +123,8 @@ configure → back up → stock 2.6 → back up again → build kernel → flash
 
 1. Clone the project:
    ```bash
-   git clone https://github.com/DaRipper91/droidian-nothing-phone-2a.git
-   cd droidian-nothing-phone-2a/droidian
+   git clone https://github.com/DaRipper91/linux-on-nothing-phone-2a.git
+   cd linux-on-nothing-phone-2a/droidian
    ```
 2. Edit `config/pacman.env`. Set at least:
    ```bash

@@ -1,4 +1,4 @@
-# Nothing Phone (2a) builds
+# Linux on Nothing Phone (2a)
 
 Linux builds for the Nothing Phone (2a), codename `pacman` (MediaTek MT6886).
 

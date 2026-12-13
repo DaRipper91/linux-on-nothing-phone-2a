@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DaRipper91/droidian-nothing-phone-2a"><img alt="Device: Nothing Phone (2a) pacman" src="https://img.shields.io/badge/device-Nothing_Phone_(2a)__%7C__pacman-141814?style=flat-square&labelColor=0B0D0A&color=FFB020"></a>
+  <a href="https://github.com/DaRipper91/linux-on-nothing-phone-2a"><img alt="Device: Nothing Phone (2a) pacman" src="https://img.shields.io/badge/device-Nothing_Phone_(2a)__%7C__pacman-141814?style=flat-square&labelColor=0B0D0A&color=FFB020"></a>
   <a href="kernel/debian/kernel-info.mk"><img alt="Kernel: 5.15 GKI mt6886" src="https://img.shields.io/badge/kernel-5.15__GKI__mt6886-141814?style=flat-square&labelColor=0B0D0A&color=7FE7D6"></a>
   <a href="config/pacman.env"><img alt="Vendor: NothingOS 2.6 API 33" src="https://img.shields.io/badge/vendor-NothingOS_2.6__API33-141814?style=flat-square&labelColor=0B0D0A&color=7CFF6B"></a>
   <a href="scripts/lib.sh"><img alt="Safety: DRY_RUN default" src="https://img.shields.io/badge/safety-DRY__RUN%3D1__default-141814?style=flat-square&labelColor=0B0D0A&color=FF5A3D"></a>
@@ -138,8 +138,8 @@ Do not advance past a failed gate. The fix path is: restore, capture logs, recor
 ### 1) Configure
 
 ```bash
-git clone https://github.com/DaRipper91/droidian-nothing-phone-2a.git
-cd droidian-nothing-phone-2a/droidian
+git clone https://github.com/DaRipper91/linux-on-nothing-phone-2a.git
+cd linux-on-nothing-phone-2a/droidian
 $EDITOR config/pacman.env
 ```
 
