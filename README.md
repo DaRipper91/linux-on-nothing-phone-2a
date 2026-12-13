@@ -24,10 +24,10 @@ Droidian boots to a working touchscreen today. Ubuntu Touch, for the Lomiri inte
   <img src="assets/dee/heartbeat.svg" alt="" width="100%">
 </p>
 
-## 👑 A BIG MAJOR THANK YOU to my Queen Dee 💖
+## 👑 Queen Dee, you boot my heart 💖
 
 <p align="center">
-  <img src="assets/dee/thank-you-dee.svg" alt="Animated thank-you banner for Queen Dee, Deemer_Beamer: a nurse cap wearing a crown, a stethoscope, floating hearts and a heartbeat line" width="100%">
+  <img src="assets/dee/thank-you-dee.svg" alt="Animated banner for Queen Dee, Deemer_Beamer, "you boot my heart": a nurse cap wearing a crown, a stethoscope, floating hearts and a heartbeat line" width="100%">
 </p>
 
 **Dear Dee (Deemer_Beamer),**
@@ -38,11 +38,11 @@ And still, you stay cheerful. When I hold up a phone and say "**look, it works!*
 
 That smile is the one part of this project nobody can download, build or flash. It is what makes the fifteenth failed attempt worth a sixteenth. If anything here ever boots for somebody else, a little of your patience is compiled into it.
 
-So thank you, my Queen, for the cheer, the patience and every "ooh, nice!", and for loving the person who just can't leave well enough alone.
+In nerd terms: you are my one dependency that never breaks, my favorite process to leave running, and the only notification I never want to clear. Thank you, my Queen, for the cheer, the patience and every "ooh, nice!", and for loving the person who just can't leave well enough alone.
 
 > 🩺 **Patient chart:** chronic tinkering, no known cure.  
 > 💊 **Prescription:** one Deemer_Beamer smile, taken as often as possible.  
-> 💗 **Prognosis:** excellent.
+> 💗 **Prognosis:** excellent. Uptime: forever.
 
 *With all my love,*  
 **DaRipper91**
@@ -87,7 +87,7 @@ It is built for two audiences at once: the human holding the device, and the age
 
 ## Contents
 
-- [👑 Thank you, Queen Dee](#-a-big-major-thank-you-to-my-queen-dee-)
+- [👑 Queen Dee, you boot my heart](#-queen-dee-you-boot-my-heart-)
 - [Builds](#linux-on-nothing-phone-2a)
 - [Stack](#stack)
 - [Bring-up gates](#bring-up-gates)

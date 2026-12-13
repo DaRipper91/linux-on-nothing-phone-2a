@@ -31,7 +31,7 @@ def spark(x, y, s, delay):
             f'd="M0-14Q2-2 14 0Q2 2 0 14Q-2 2 -14 0Q-2-2 0-14Z" fill="{GOLD}"/></g>')
 
 hearts = "".join(heart(*a) for a in [
-    (70, 470, .8, PINK, 0), (200, 505, .5, TEAL, 2), (395, 75, .45, PINK, 4), (1000, 505, .6, ROSE, 1),
+    (70, 470, .8, PINK, 0), (200, 505, .5, TEAL, 2), (330, 62, .45, PINK, 4), (1000, 505, .6, ROSE, 1),
     (905, 95, .5, TEAL, 3), (1130, 470, .9, PINK, 5), (1050, 150, .4, GOLD, 2.5), (170, 130, .4, ROSE, 3.5)])
 sparks = "".join(spark(*a) for a in [
     (300, 70, 1, 0), (880, 205, .7, .8), (300, 300, .6, 1.6), (1155, 70, 1.1, .4), (60, 270, .7, 1.2),
@@ -62,24 +62,25 @@ bandage = f"""<g transform="translate(286 108) rotate(-24)"><g class="bob" style
 pill = f"""<g transform="translate(920 108) rotate(36)"><g class="bob" style="animation-delay:-2.6s">
   <rect x="-44" y="-18" width="88" height="36" rx="18" fill="{WHITE}"/><path d="M0-18H26a18 18 0 0 1 0 36H0Z" fill="{ROSE}"/></g></g>"""
 
-banner = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-label="A big major thank you to Queen Dee, Deemer_Beamer">
-<title>A big major thank you to Queen Dee, Deemer_Beamer</title>
+banner = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-label="Queen Dee, Deemer_Beamer: you boot my heart">
+<title>Queen Dee, Deemer_Beamer: you boot my heart</title>
 <style>{CSS}</style>
 <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1245"/><stop offset=".55" stop-color="{INK}"/><stop offset="1" stop-color="#3d0f33"/></linearGradient></defs>
 <rect width="1200" height="560" rx="28" fill="url(#bg)"/>
 <rect x="10" y="10" width="1180" height="540" rx="22" fill="none" stroke="{PINK}" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
 {hearts}{sparks}{cap}{steth}{bandage}{pill}
 <g text-anchor="middle" {FONT} font-weight="bold">
-  <text x="600" y="112" font-size="30" letter-spacing="10" fill="{TEAL}">A BIG MAJOR</text>
-  <text class="shine" x="600" y="205" font-size="96" fill="{WHITE}">THANK YOU</text>
-  <text x="600" y="292" font-size="64" fill="{PINK}">QUEEN DEE</text>
-  <text x="600" y="342" font-size="30" fill="{GOLD}">&#8226; Deemer_Beamer &#8226;</text>
+  <text x="600" y="92" font-size="27" font-family="'DejaVu Sans Mono','Cascadia Mono',Consolas,monospace" fill="{TEAL}">$ sudo thank --forever dee</text>
+  <text class="shine" x="600" y="180" font-size="82" fill="{WHITE}">YOU BOOT</text>
+  <text class="shine" x="600" y="266" font-size="82" fill="{WHITE}">MY HEART</text>
+  <text x="600" y="330" font-size="46" fill="{PINK}">QUEEN DEE</text>
+  <text x="600" y="372" font-size="26" fill="{GOLD}">&#8226; Deemer_Beamer &#8226;</text>
 </g>
 <g transform="translate(0 438)">
   <path d="{ECG}" fill="none" stroke="{TEAL}" stroke-opacity=".22" stroke-width="4" stroke-linejoin="round"/>
   <path class="ecg" d="{ECG}" fill="none" stroke="{TEAL}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
-<text x="600" y="530" text-anchor="middle" {FONT} font-size="22" fill="{WHITE}">CHEER: 100% &#8226; PATIENCE: OFF THE CHARTS &#8226; VITALS: ROYAL</text>
+<text x="600" y="530" text-anchor="middle" {FONT} font-size="22" fill="{WHITE}">UPTIME: FOREVER &#8226; CHEER: 100% &#8226; BUGS IN YOU: 0</text>
 </svg>
 """
 
