@@ -1,15 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/.."
+REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+cd "$REPO_ROOT/docs/assets"
 mkdir -p src
 
 # Source SVGs live in src/. Copy distributables into docs/assets/.
-cp -f src/banner.svg banner.svg
-cp -f src/divider.svg divider.svg
-cp -f src/stack.svg stack.svg
-cp -f src/slots.svg slots.svg
-cp -f src/gates.svg gates.svg
-cp -f src/social-preview.svg social-preview.svg
+for svg in \
+  banner.svg \
+  divider.svg \
+  stack.svg \
+  slots.svg \
+  gates.svg \
+  pipeline.svg \
+  recovery-matrix.svg \
+  agent-lanes.svg \
+  config-merge.svg \
+  hardware-blueprint.svg \
+  social-preview.svg
+do
+  cp -f "src/$svg" "$svg"
+done
+
+# Branded Signal Amber section header strips (docs/assets/sec-*.svg)
+if command -v python3 >/dev/null 2>&1; then
+  python3 src/make_section_headers.py
+else
+  echo "python3 not found; keeping existing sec-*.svg headers" >&2
+fi
 
 # Social preview PNG (1280x640). social-preview.svg uses concrete hex colors so
 # every SVG rasterizer produces identical output.
@@ -24,14 +41,18 @@ else
   exit 1
 fi
 
-# Mascot transform GIF (antialiased vector SVG frames -> ffmpeg/Pillow)
+# Animated vector GIFs (antialiased SVG frames -> ffmpeg/Pillow)
 if command -v python3 >/dev/null 2>&1; then
   python3 src/make_mascot_gif.py
+  python3 src/make_fedora_gif.py
 else
-  echo "python3 not found; keeping existing mascot-transform.gif" >&2
+  echo "python3 not found; keeping existing mascot-transform.gif and fedora-stack.gif" >&2
 fi
 
-# Optional terminal demo (safe dry-run capture). Requires vhs + the repo scripts.
-# Produces docs/assets/demo-dry-run.gif when you record it later:
-#   cd docs/assets && vhs src/demo-dry-run.tape
+# Optional live terminal dry-run demo (safe read-only capture via vhs).
+# Run explicitly with RECORD_VHS=1 bash docs/assets/src/build.sh to re-record.
+if [[ "${RECORD_VHS:-0}" == "1" ]] && command -v vhs >/dev/null 2>&1; then
+  (cd "$REPO_ROOT" && vhs docs/assets/src/demo-dry-run.tape)
+fi
+
 echo "assets built"

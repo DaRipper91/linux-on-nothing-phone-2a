@@ -12,6 +12,10 @@ This is the dangerous part. Read it before touching `DRY_RUN=0`.
 
 ## Slot model
 
+<p align="center">
+  <img src="../assets/slots.svg" alt="A/B slot map showing Slot A for Droidian and Slot B preserving OrangeFox recovery" width="100%">
+</p>
+
 ```text
 SLOT A (example FLASH_SLOT)     -> Droidian boot/init_boot/vendor_boot/vbmeta
 SLOT B (example RECOVERY_SLOT)  -> OrangeFox lives in vendor_boot_b; keep it
@@ -54,6 +58,10 @@ DRY_RUN=0 ./scripts/40-flash.sh rootfs ~/droidian-pacman/adaptation/.../images/<
 ```
 
 ## Restore
+
+<p align="center">
+  <img src="../assets/recovery-matrix.svg" alt="Recovery and escape-hatch decision matrix" width="100%">
+</p>
 
 ```bash
 DRY_RUN=0 ./scripts/40-flash.sh restore <android14-backup-dir>

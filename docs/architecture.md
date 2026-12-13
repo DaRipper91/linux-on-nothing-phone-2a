@@ -4,6 +4,10 @@ This is the technical shape of the port. If a change breaks one of these invaria
 
 ## Layer model
 
+<p align="center">
+  <img src="assets/stack.svg" alt="Software stack diagram for Nothing Phone (2a) pacman" width="100%">
+</p>
+
 ```text
 Fedora (distrobox)          — user apps, phase 4, optional
 Droidian trixie + Phosh     — GNU/Linux userspace in userdata
@@ -33,6 +37,10 @@ MT6886 hardware             — Nothing Phone (2a), A/B slots, fastbootd
 | Droidian userdata image | `scripts/35-adaptation-rootfs.sh rootfs` | `scripts/40-flash.sh rootfs` |
 
 ## Config merge order (conceptual)
+
+<p align="center">
+  <img src="assets/config-merge.svg" alt="Kernel config merge cascade verified by check-fragments.py" width="100%">
+</p>
 
 Nothing GKI/MTK defconfig base + Droidian common fragments (`halium`, `droidian`) + device fragment (`kernel/droidian/pacman.config`) + module list (`kernel/droidian/modules.load`).
 

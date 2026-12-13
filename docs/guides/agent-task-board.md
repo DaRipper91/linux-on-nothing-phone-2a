@@ -1,5 +1,9 @@
 # Agent task board (template)
 
+<p align="center">
+  <img src="../assets/agent-lanes.svg" alt="Agent task lanes K, D, and A with human STOP gates" width="100%">
+</p>
+
 Copy this into a PR/issue comment or a working note. Keep it factual.
 
 ## Task
