@@ -4,4 +4,4 @@ Description=Droidian kernel build team (pacman)
 [Service]
 Type=oneshot
 TimeoutStartSec=infinity
-ExecStart=/usr/bin/bash %h/droidian-nothing-phone-2a/scripts/tools/team.sh
+ExecStart=/usr/bin/bash %h/linux-on-nothing-phone-2a/scripts/tools/team.sh

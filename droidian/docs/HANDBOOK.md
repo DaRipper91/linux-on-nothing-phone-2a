@@ -831,7 +831,7 @@ sudo lxc-attach -n android -- /system/bin/lshal
 
 ## 7.6 Related documents
 
-- [`../README.md`](../README.md): project overview and credits
+- [`../../README.md`](../../README.md): project overview and credits
 - [`../SETUP_GUIDE.md`](../SETUP_GUIDE.md): the original gated setup plan
 - [`DEVICE_NOTES.md`](DEVICE_NOTES.md): the running hardware record
 - [`MODULES.md`](MODULES.md): kernel module background

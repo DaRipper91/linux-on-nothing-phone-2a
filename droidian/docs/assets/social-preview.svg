@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="droidian-nothing-phone-2a social preview card">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="linux-on-nothing-phone-2a social preview card">
   <!-- Uses concrete hex colors (no CSS var()) so rsvg-convert, resvg, cairosvg, and browsers all render identically -->
   <defs>
     <linearGradient id="spGlow" x1="0" x2="0" y1="0" y2="1">
@@ -44,7 +44,7 @@
 
   <!-- Left Editorial Typography Column (strictly inside x=82..860) -->
   <text x="82" y="116" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" fill="#FFB020" letter-spacing="2.5">DROIDIAN PORT STARTER // NOTHING PHONE (2A)</text>
-  <text x="80" y="198" font-family="Inter Display, Inter, DejaVu Sans, sans-serif" font-size="54" font-weight="800" fill="#E6EBDD" letter-spacing="-1">droidian-nothing-phone-2a</text>
+  <text x="80" y="198" font-family="Inter Display, Inter, DejaVu Sans, sans-serif" font-size="54" font-weight="800" fill="#E6EBDD" letter-spacing="-1">linux-on-nothing-phone-2a</text>
 
   <text x="82" y="256" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="20" fill="#E6EBDD">Boot a real Nothing Phone (2a) into Droidian,</text>
   <text x="82" y="288" font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="20" fill="#A7B09A">then run Fedora on top. Dry-run first. Gated bring-up.</text>
