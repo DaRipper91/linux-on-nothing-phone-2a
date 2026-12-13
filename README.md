@@ -15,6 +15,8 @@
 **Boot a real Nothing Phone (2a) — codename `pacman`, MediaTek MT6886 — into Droidian, then run Fedora on top.**  
 This is a dry-run-first port kit: scripts, kernel packaging, adaptation/rootfs wiring, guarded fastboot flashing, and the paper trail required when the phone misbehaves mid-bring-up.
 
+> 📘 **Start here: the [Master Handbook](docs/HANDBOOK.md)** ([PDF](docs/HANDBOOK.pdf)). Installation step by step, troubleshooting by symptom (black screen, boot loops, no SSH, flashing and build errors), how the port works, and a command reference. Each procedure is marked proven, assembled or untested.
+
 It is built for two audiences at once: the human holding the device, and the agent executing kernel/adaptation work through PRs under [`AGENT_BRIEF.md`](AGENT_BRIEF.md).
 
 <p align="center">
@@ -292,6 +294,7 @@ Key knobs in [`config/pacman.env`](config/pacman.env): `KERNEL_FORK`, `KERNEL_BR
 │   └── droidian/                  # pacman.config, modules.load
 ├── docs/
 │   ├── README.md                  # docs index
+│   ├── HANDBOOK.md / .pdf         # install, troubleshooting, internals, reference
 │   ├── architecture.md            # stack + invariants
 │   ├── DEVICE_NOTES.md            # live bring-up record / hardware checklist
 │   ├── DOWNLOADS.md               # firmware / ROM inventory (not stored in repo)
@@ -322,6 +325,7 @@ The docs suite carries guardrails and templates for the humans and agents doing 
 - [Flash, backup & recovery](docs/guides/flash-and-recovery.md) — slot model, dry-run / YES flow, restore routes.
 - [Agent task board (template)](docs/guides/agent-task-board.md) — K/A/D task tracking with evidence fields.
 - [Debug log template](docs/guides/debug-log-template.md) — Gate 1 / boot failure capture without guesswork.
+- [Master Handbook](docs/HANDBOOK.md) — install, troubleshooting, internals and reference ([PDF](docs/HANDBOOK.pdf)).
 - [Docs index](docs/README.md) — map of the documentation tree.
 
 ## Hardware status

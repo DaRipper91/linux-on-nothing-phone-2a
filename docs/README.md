@@ -1,5 +1,7 @@
 # Docs index
 
+**Start with the [Master Handbook](HANDBOOK.md)** ([PDF](HANDBOOK.pdf)): installation, troubleshooting, internals and reference.
+
 This folder holds the operator notes, device record, and agent-facing templates for the Pacman Droidian port.
 
 ## Read first
