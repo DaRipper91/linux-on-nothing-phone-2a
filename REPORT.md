@@ -4,12 +4,12 @@
 
 | Build | State |
 |---|---|
-| Droidian with KDE Plasma Mobile | Boots, touch works, Wi-Fi connects. The daily system for now. |
-| Ubuntu Touch with Lomiri | Images built and published. **Never booted. Do not flash.** |
+| Droidian with KDE Plasma Mobile | Boots, touch works, Wi-Fi connects |
+| Ubuntu Touch with Lomiri | Boots with Droidian's boot images. Experimental. Its own boot images loop |
 
-## Done tonight
+## Done
 
-- **First home screen.** The black screen had several causes, each fixed:
+- **Droidian home screen.** The black screen had several causes, each fixed:
 
 | Cause | Fix |
 |---|---|
@@ -18,43 +18,41 @@
 | Vendor expects a newer display service | Composer 2.3 overlay |
 | No GPU driver | Mali r38p1 built for MT6886 |
 
-- **Wi-Fi and Bluetooth drivers** built. Wi-Fi now loads at boot (`pacman-wifi.service`) and connects.
-- **KDE Plasma Mobile** replaced Phosh. It needed three fixes:
-  - Two packages it does not depend on: `qml6-module-org-kde-kirigamiaddons-formcard` and `qt6-svg-plugins`.
-  - The bottom-bar buttons: KDE only sees KWin's windows, so they now talk to Wayfire (`droidian/device/plasma/`).
-  - A keyboard button running a build of `wvkbd` that no longer crashes under Wayfire.
-- **Ubuntu Touch kernel** (Droidian kernel plus AppArmor) and our changes to Nothing's source published.
-- **Ubuntu Touch device folder** written (`ubuntu-touch/port/`).
-- **Repository** reorganised into one directory per build, with a handbook.
+- **Wi-Fi and Bluetooth drivers** built. Wi-Fi loads at boot (`pacman-wifi.service`) and connects.
+- **KDE Plasma Mobile** in place of Phosh, with patches for the bottom-bar buttons and a keyboard button.
+- **Ubuntu Touch first boot.** Lomiri, touch, GPU, Wi-Fi, SSH over USB, OpenStore and `apt` work. Details in [`ubuntu-touch/README.md`](ubuntu-touch/README.md).
+  - The black logo was the unmounted `odm` partition. Fixed.
+  - Audio services and the MediaTek USB gadget service crash-looped. Switched off.
+  - Top bar fitted to the camera cutout and rounded corners.
+- **Repository** organised into one directory per build, with a handbook.
 
-## After the software update
+## Droidian: broken or untested
 
-A system update replaced the graphics bridge libraries (libhybris) and the phone restarted twice to apply it. It came back up with KDE running and the button patch intact. Two problems found and fixed, both there before the update:
+- `ofono` (calls and mobile data), `lxc-net`, `droidian-fpd` (fingerprint) and `iio-sensor-proxy` (rotation) failed.
+- The window manager crashed twice; cause unknown.
+- KDE's own keyboard does not open in the app drawer's search bar.
+- Bluetooth pairing, audio, camera and GPS.
+- `bluebinder` is masked: it restarted non-stop and used most of a processor core.
 
-- Wi-Fi was gone after any restart: nothing loaded its drivers.
-- `bluebinder`, Droidian's Bluetooth bridge, restarted non-stop and used most of a processor core. It is now masked (`systemctl unmask bluebinder` undoes it).
+## Ubuntu Touch: broken or untested
 
-## Still broken or untested
+- No sound. No AppArmor, so apps are not sandboxed.
+- Random reboots: the charger driver `aw32280_charger` panics the kernel.
+- Display lag: the vsync wait fails many times a second. Cause not proven.
+- Its own boot images boot-loop.
+- Waydroid needs software rendering and is slow.
+- Calls, mobile data, camera, Bluetooth and GPS are untested.
 
-- **Failed services:** `ofono` (calls and mobile data), `lxc-net`, `droidian-fpd` (fingerprint), and `iio-sensor-proxy` (rotation).
-- The window manager has crashed twice; cause unknown.
-- KDE's own keyboard does not open in the app drawer's search bar. Use the keyboard button.
-- Bluetooth pairing, calls, mobile data, audio, camera, GPS.
-- `droidian/device/install.sh`, `scripts/55-device-fixes.sh`, `scripts/33-build-connsys.sh` and the new boot-time Wi-Fi unit through a restart.
-- No full build has run since the files moved into `droidian/`.
+## Not yet verified
+
+- `droidian/device/install.sh`, `scripts/55-device-fixes.sh`, `scripts/33-build-connsys.sh`, and boot-time Wi-Fi through a restart.
+- No full Droidian build since the files moved into `droidian/`.
+- The Ubuntu Touch image has not been rebuilt with the current overlay.
 
 ## Next
 
-1. Restart the phone once and check that Wi-Fi comes back.
-2. Plan the first Ubuntu Touch boot.
-3. Before the first Ubuntu Touch flash: confirm the Droidian reinstall steps, since it erases the phone's data.
-4. Find out why `ofono` fails.
-
-## Update: Ubuntu Touch first boot (2026-12-13)
-
-This replaces the "never booted" lines above. Details are in [`ubuntu-touch/README.md`](ubuntu-touch/README.md).
-
-- Ubuntu Touch boots to Lomiri using Droidian's boot images. Its own boot images boot-loop.
-- A black logo on first boot was the unmounted `odm` partition. Fixed.
-- Top bar fitted to the camera cutout and corners; system image grown to 16 GB.
-- Open: sound, random reboots (charger driver panic), lag, no AppArmor.
+1. Fix the charger driver panic.
+2. Find the cause of the display lag.
+3. Rebuild the Ubuntu Touch image with the fixes and publish it.
+4. Find out why Ubuntu Touch's boot images loop.
+5. Find out why `ofono` fails.

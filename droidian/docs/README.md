@@ -4,6 +4,8 @@
 
 This folder holds the operator notes, device record, and agent-facing templates for the Pacman Droidian port.
 
+Ubuntu Touch has its own page: [`../../ubuntu-touch/README.md`](../../ubuntu-touch/README.md).
+
 ## Read first
 
 - [`../SETUP_GUIDE.md`](../SETUP_GUIDE.md) — the ordered bring-up sequence with the three gates.

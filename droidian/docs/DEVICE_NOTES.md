@@ -65,8 +65,8 @@ Also: `mtk_gpufreq_mt6835` auto-loads ahead of the mt6886 one and is blacklisted
 | Touch | 🟨 | works; setup was rough |
 | Brightness / backlight | ⬜ | |
 | Battery / charging | ⬜ | |
-| Wi-Fi | ⬜ | |
-| Bluetooth | ⬜ | |
+| Wi-Fi | 🟩 | connects; boot-time loading not yet checked through a restart |
+| Bluetooth | 🟨 | adapter appears; pairing untested |
 | Audio (speaker / mic / earpiece) | 🟥 | `mt6886-mt6368` load panicked the kernel |
 | Modem: data | ⬜ | |
 | Modem: calls / SMS | ⬜ | |
@@ -81,6 +81,18 @@ Also: `mtk_gpufreq_mt6835` auto-loads ahead of the mt6886 one and is blacklisted
 | Fedora distrobox | ⬜ | |
 
 States: ⬜ untested · 🟥 broken · 🟨 partial · 🟩 works
+
+## Ubuntu Touch observations (2026-12-13)
+
+Ubuntu Touch 24.04 on Droidian's boot images and kernel.
+
+| Observation | Note |
+|---|---|
+| `odm` not mounted gives a `/odm/etc` symlink loop and a NULL VINTF manifest | black logo until mounted |
+| `aw32280_is_chg_enabled` NULL pointer dereference in `aw32280_charger` | random panic about 17 to 47 seconds after boot |
+| `hwcomposer` logs `failed to waitNextVsync: -1` many times a second | suspected cause of lag, unproven |
+| Stock overlay values | rounded corner radius 132 px; centred camera cutout ending about 92 px down |
+| Some files copied to the data partition on first boot were all zeros | likely the panic above, unproven |
 
 ## Missing modules (task K4)
 

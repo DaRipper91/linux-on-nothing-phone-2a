@@ -60,6 +60,7 @@ It is built for two audiences at once: the human holding the device, and the age
 - [Stack](#stack)
 - [Bring-up gates](#bring-up-gates)
 - [Quickstart](#quickstart)
+- [Ubuntu Touch](#ubuntu-touch)
 - [The flash paths](#the-flash-paths)
 - [Scripts & config](#scripts--config)
 - [Repo map](#repo-map)
@@ -238,7 +239,19 @@ Flashing the kernel is not enough on its own: the phone boots but the screen sta
 
 ### 7) Wi-Fi and Bluetooth
 
-Build the drivers with `DRY_RUN=0 ./scripts/33-build-connsys.sh`, then load them on the phone with [`device/wifi-up.sh`](droidian/device/wifi-up.sh). The radio needs **both** drivers, even for Wi-Fi alone. They do not load at boot yet. See [SOP-14](droidian/docs/HANDBOOK.md#sop-14-wi-fi-and-bluetooth-).
+Build the drivers with `DRY_RUN=0 ./scripts/33-build-connsys.sh`. The radio needs **both** drivers, even for Wi-Fi alone. `pacman-wifi.service` loads them at boot (not yet checked through a restart), and [`device/wifi-up.sh`](droidian/device/wifi-up.sh) loads them by hand. See [SOP-14](droidian/docs/HANDBOOK.md#sop-14-wi-fi-and-bluetooth-).
+
+## Ubuntu Touch
+
+Ubuntu Touch boots to Lomiri on the 2a. It borrows Droidian's boot images, so **install Droidian first**:
+
+1. Move Droidian's `rootfs.img` on the data partition aside.
+2. Put the Ubuntu Touch system image from the [releases page](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases) there as `ubuntu.img`.
+3. Restart.
+
+> **Do not flash the boot images in `ubuntu-touch/images/`.** They boot-looped, and the cause is not known.
+
+The published image predates the current fixes, so read [`ubuntu-touch/README.md`](ubuntu-touch/README.md) before trying it: what works, what does not, and the fixes it needs. Optional extras (screen fit, writable system, an update picker) are in [`ubuntu-touch/tweaks/`](ubuntu-touch/tweaks/README.md).
 
 ## The flash paths
 
@@ -309,7 +322,10 @@ Key knobs in [`config/pacman.env`](droidian/config/pacman.env): `KERNEL_FORK`, `
 │   ├── docs/                  # HANDBOOK (.md/.pdf), guides, device notes, assets
 │   ├── team/                  # team service / timer
 │   └── third_party/           # reference material under its own licences
-└── ubuntu-touch/              # Ubuntu Touch: boot images, port, tweaks
+└── ubuntu-touch/              # Ubuntu Touch
+    ├── images/                # boot images (they loop, do not flash) and checksums
+    ├── port/                  # device settings, overlay fixes, build script
+    ├── tweaks/                # screen fit, writable system, update picker
     └── kernel/                # AppArmor fragment and build script
 ```
 
@@ -343,7 +359,7 @@ The docs suite carries guardrails and templates for the humans and agents doing 
   <img src="droidian/docs/assets/hardware-blueprint.svg" alt="Nothing Phone (2a) pacman X-ray chassis schematic and 18-subsystem bring-up telemetry console" width="100%">
 </p>
 
-Droidian boots to the Phosh home screen on a real 2a (first reached 2026-12-13). Everything marked untested has not been tried. Details and known problems are in [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md).
+This table is for **Droidian**; Ubuntu Touch has [its own list](ubuntu-touch/README.md). Droidian first reached its home screen on a real 2a on 2026-12-13. Everything marked untested has not been tried. Details and known problems are in [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md).
 
 | Subsystem | State | Notes |
 |---|---|---|
@@ -351,8 +367,8 @@ Droidian boots to the Phosh home screen on a real 2a (first reached 2026-12-13).
 | Touch | 🟨 partial | Detected and usable; first-boot setup was rough |
 | Brightness / backlight | ⬜ untested | |
 | Battery / charging | ⬜ untested | |
-| Wi-Fi | 🟨 sees networks | driver loaded by hand; not at boot; no connection tested |
-| Bluetooth | 🟨 adapter appears | driver loaded by hand; pairing untested |
+| Wi-Fi | 🟩 connects | `pacman-wifi.service` loads the drivers at boot; not yet checked through a restart |
+| Bluetooth | 🟨 adapter appears | pairing untested; `bluebinder` is masked because it restarted non-stop |
 | Audio (speaker / mic / earpiece) | 🟥 broken | Sound card driver panics the kernel, so it is not loaded |
 | Modem: data | ⬜ untested | |
 | Modem: calls / SMS | ⬜ untested | |

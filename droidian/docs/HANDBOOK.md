@@ -6,7 +6,7 @@
 ![Userspace](https://img.shields.io/badge/Droidian-trixie_%2B_Phosh-141814?style=flat-square)
 ![Status](https://img.shields.io/badge/screen_%2B_touch-working-7CFF6B?style=flat-square)
 
-Installation, operation, troubleshooting and internals of Droidian (Debian with the Phosh mobile interface) on the Nothing Phone (2a). The project reached a working home screen on real hardware on 2026-12-13.
+Installation, operation, troubleshooting and internals of Droidian (Debian with the Phosh mobile interface) on the Nothing Phone (2a). The project reached a working home screen on real hardware on 2026-12-13. Ubuntu Touch also boots on the phone: see [SOP-16](#sop-16-ubuntu-touch-).
 
 > ⚠️ **Watch Out:** this procedure erases the phone and replaces its operating system. A mistake can cost you the phone, or its IMEI and radio calibration. Read Part 2 to the end before you type anything.
 
@@ -53,7 +53,8 @@ It is not Android. Play Store apps do not run.
 | Sensors | ⬜ untested | The proximity driver loads |
 | Audio | 🟥 broken | The sound card driver crashes the kernel, so it stays unloaded |
 | Brightness, battery, charging | ⬜ untested | |
-| Wi-Fi, Bluetooth | 🟨 drivers work when loaded by hand | see SOP-14 |
+| Wi-Fi | 🟩 connects | Loads at boot, not yet checked through a restart. See SOP-14 |
+| Bluetooth | 🟨 adapter appears | Pairing untested |
 | GPS | ⬜ untested | |
 | Mobile data, calls, SMS | ⬜ untested | |
 | Camera, flashlight, vibration, fingerprint, Glyph | ⬜ untested | |
@@ -350,9 +351,11 @@ The phone's stock radio drivers refuse to load on this kernel (`disagrees about 
 2. Copy the `.ko` files and `device/wifi-up.sh` to the phone, then run `sudo sh wifi-up.sh <folder>`.
 3. Connect from **Settings → Wi-Fi** on the phone.
 
+After `scripts/55-device-fixes.sh`, `pacman-wifi.service` is meant to do step 2 at every boot.
+
 The radio chip is calibrated only after **both** the Wi-Fi and Bluetooth drivers have registered. With only the Wi-Fi driver, switching the radio on times out with `wlan_func_on_by_chrdev ... Timeout, pre_cal_flow: 0` and nothing mentions Bluetooth.
 
-> ⚠️ The commands in `wifi-up.sh` worked when typed by hand; the script and the build script have not been run as written. Nothing loads the drivers at boot, so repeat step 2 after a restart.
+> ⚠️ The commands in `wifi-up.sh` worked when typed by hand; the script and the build script have not been run as written. The boot service has not been checked through a restart: if Wi-Fi is gone, repeat step 2.
 
 ## SOP-15: KDE Plasma Mobile 🟨
 
@@ -370,6 +373,28 @@ Both extra packages are needed. Without `formcard` the home screen does not load
 > ⚠️ **Buttons need a patch:** stock, the bottom bar's buttons do nothing, because KDE cannot see Wayfire's windows. Apply [`device/plasma`](../device/plasma/README.md). The stock keyboard opens by itself in ordinary apps but not in the app drawer's search bar; the same folder adds a keyboard button for that.
 
 > ⚠️ Run `daemon-reload` before judging it: until then the service runs as the wrong user and fails in a loop.
+
+## SOP-16: Ubuntu Touch 🟨
+
+Ubuntu Touch runs on the phone with Droidian's boot images and its own system file. **Finish the Droidian install first** and keep a copy of Droidian's `boot`, `init_boot` and `vendor_boot`.
+
+1. Move Droidian's `rootfs.img` on the data partition aside. The startup image picks it before anything else.
+2. Download `ubuntu.img.zst` from the [releases page](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases), decompress it, and put it on the data partition as `ubuntu.img`.
+3. Restart. The first start is slow.
+4. The published image predates the fixes in `ubuntu-touch/port/overlay`, so expect a black logo until `odm` is mounted (see below).
+
+> ⚠️ **Watch Out:** do not flash the boot images in `ubuntu-touch/images/`. They boot-looped, and the cause is not known.
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Stuck on a black logo | Android's `odm` partition is not mounted, so every hardware service is rejected | [`mount-odm.conf`](../../ubuntu-touch/port/overlay/system/usr/lib/systemd/system/lxc-android-config.service.d/mount-odm.conf) in `/usr/lib/systemd/system/lxc-android-config.service.d/` |
+| OpenStore will not load | The clock is wrong, so certificates are refused | Set the time, then `sudo timedatectl set-ntp true` |
+| Restarts shortly after boot | The charger driver `aw32280_charger` panics the kernel | None yet |
+| No sound | The sound drivers are not loaded | None yet |
+
+> 🧠 **Architectural Note:** units placed in `/etc/systemd/system` do not run at boot on Ubuntu Touch, because that folder is mounted from the data partition after systemd has read its units. Put boot units in `/usr/lib/systemd/system`.
+
+The system file is read-only by default. Tweaks for that and for the screen fit are in [`ubuntu-touch/tweaks`](../../ubuntu-touch/tweaks/README.md). The current list of what works is in [`ubuntu-touch/README.md`](../../ubuntu-touch/README.md).
 
 ## 3.0 Find your symptom
 
@@ -726,6 +751,8 @@ Three drivers are blocked from auto-loading in `/etc/modprobe.d/pacman.conf`: `m
 | `team/` | Optional multi-agent build loop |
 | `third_party/` | Borrowed tools and their pinned versions |
 
+Ubuntu Touch lives beside this folder, in `../ubuntu-touch/`.
+
 ## 5.2 Script conventions
 
 - Source `lib.sh`. It sets strict mode and loads the configuration.
@@ -764,8 +791,9 @@ python3 scripts/tools/check-fragments.py --help
 2. Run `55-device-fixes.sh` against a clean install.
 3. Script the root filesystem install (SOP-7).
 4. Audio: find why the sound card driver panics.
-5. Wi-Fi and Bluetooth: make the drivers load at boot and test a real connection and pairing (SOP-14).
+5. Check Wi-Fi comes back after a restart, and test Bluetooth pairing (SOP-14).
 6. Test modem, sensors, camera and power management.
+7. Ubuntu Touch: find why its own boot images loop, fix the charger driver panic and the display lag, add AppArmor, and rebuild the image with the current fixes (SOP-16).
 
 ---
 
