@@ -1,0 +1,44 @@
+#!/usr/bin/python3 -I
+"""Plasma Mobile's bottom-bar buttons, done through Wayfire's own IPC.
+KDE only asks KWin for the window list, so under Wayfire it sees none. Usage: wf-nav home|close|switcher"""
+import json, os, socket, struct, sys
+
+s = socket.socket(socket.AF_UNIX)
+s.settimeout(3)
+s.connect(os.environ["WAYFIRE_SOCKET"])
+
+def read(n):
+    b = b""
+    while len(b) < n:
+        chunk = s.recv(n - len(b))
+        if not chunk:
+            raise SystemExit("wayfire closed the socket")
+        b += chunk
+    return b
+
+def call(method, data=None):
+    msg = json.dumps({"method": method, "data": data or {}}).encode()
+    s.sendall(struct.pack("<I", len(msg)) + msg)
+    return json.loads(read(struct.unpack("<I", read(4))[0]))
+
+def apps():
+    """Open app windows, most recently used first."""
+    views = [v for v in call("window-rules/list-views")
+             if v.get("role") == "toplevel" and v.get("mapped")]
+    return sorted(views, key=lambda v: v.get("last-focus-timestamp", 0), reverse=True)
+
+action = sys.argv[1] if len(sys.argv) > 1 else ""
+if action == "close":
+    shown = [v for v in apps() if not v.get("minimized")]
+    if shown:
+        call("window-rules/close-view", {"id": shown[0]["id"]})
+elif action == "home":
+    for v in apps():
+        call("wm-actions/set-minimized", {"view_id": v["id"], "state": True})
+elif action == "switcher":
+    for v in apps():
+        if v.get("minimized"):
+            call("wm-actions/set-minimized", {"view_id": v["id"], "state": False})
+    call("scale/toggle")
+else:
+    raise SystemExit(__doc__)
