@@ -586,6 +586,19 @@ To find which module panics, load them one at a time and record each name, with 
 | Signature errors in the container | The container lags Droidian's keys | The scripts mount the keys from `config/keys/` |
 | `aee_hangdet` modpost failure | `CONFIG_SCHED_AUTOGROUP` on | `10-prepare-kernel.sh` turns it off |
 
+## 3.9a "Out of storage" when installing apps
+
+The system is an 8 GB file (`/userdata/rootfs.img`) even though the data partition is much larger. Check with `df -h / /userdata`. Enlarge it while the phone runs; nothing is erased:
+
+```sh
+sudo apt install e2fsprogs            # resize2fs is not installed by default
+sudo truncate -s 64G /userdata/rootfs.img
+sudo losetup -c /dev/loop1            # check first: findmnt -no SOURCE /
+sudo resize2fs /dev/loop1
+```
+
+> ⚠️ **Watch Out:** pick a size smaller than the free space on `/userdata`, and never make the number smaller than the current one.
+
 ## 3.10 Collect evidence for a bug report
 
 ```bash
