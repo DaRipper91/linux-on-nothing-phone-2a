@@ -1,0 +1,39 @@
+{
+  "name": "Signal Amber",
+  "modes": {
+    "dark": {
+      "bg": "#0B0D0A",
+      "bg2": "#111511",
+      "panel": "#141814",
+      "panel2": "#1A201A",
+      "border": "#3A3F34",
+      "grid": "#1E261D",
+      "text": "#E6EBDD",
+      "muted": "#A7B09A",
+      "amber": "#FFB020",
+      "amberDim": "#8A5A10",
+      "green": "#7CFF6B",
+      "greenDim": "#2E6A2A",
+      "cyan": "#7FE7D6",
+      "red": "#FF5A3D",
+      "redDim": "#7A2E24"
+    },
+    "light": {
+      "bg": "#F6F4EC",
+      "bg2": "#ECE8DC",
+      "panel": "#FBF9F2",
+      "panel2": "#F0EBDF",
+      "border": "#CFC7B2",
+      "grid": "#DDD6C6",
+      "text": "#2B2F28",
+      "muted": "#5E6658",
+      "amber": "#B56A00",
+      "amberDim": "#E6C88A",
+      "green": "#1F7A3A",
+      "greenDim": "#B9D9C2",
+      "cyan": "#1F7A74",
+      "red": "#C43D2A",
+      "redDim": "#E8C4BE"
+    }
+  }
+}

@@ -1,35 +1,330 @@
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="pacman-droidian-starter — boot trace console banner for Nothing Phone 2a Droidian bring-up" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/DaRipper91/pacman-droidian-starter"><img alt="Device: Nothing Phone (2a) pacman" src="https://img.shields.io/badge/device-Nothing_Phone_(2a)__%7C__pacman-141814?style=flat-square&labelColor=0B0D0A&color=FFB020"></a>
+  <a href="kernel/debian/kernel-info.mk"><img alt="Kernel: 5.15 GKI mt6886" src="https://img.shields.io/badge/kernel-5.15__GKI__mt6886-141814?style=flat-square&labelColor=0B0D0A&color=7FE7D6"></a>
+  <a href="config/pacman.env"><img alt="Vendor: NothingOS 2.6 API 33" src="https://img.shields.io/badge/vendor-NothingOS_2.6__API33-141814?style=flat-square&labelColor=0B0D0A&color=7CFF6B"></a>
+  <a href="scripts/lib.sh"><img alt="Safety: DRY_RUN default" src="https://img.shields.io/badge/safety-DRY__RUN%3D1__default-141814?style=flat-square&labelColor=0B0D0A&color=FF5A3D"></a>
+  <a href="SETUP_GUIDE.md"><img alt="Bring-up: 3 gates" src="https://img.shields.io/badge/bring--up-3__gates-141814?style=flat-square&labelColor=0B0D0A&color=FFB020"></a>
+</p>
+
 # pacman-droidian-starter
 
-A starter kit for porting **Droidian** to the **Nothing Phone (2a)** (codename `pacman`), with **Fedora** in a distrobox container on top.
+**Boot a real Nothing Phone (2a) — codename `pacman`, MediaTek MT6886 — into Droidian, then run Fedora on top.**  
+This is a dry-run-first port kit: scripts, kernel packaging, adaptation/rootfs wiring, guarded fastboot flashing, and the paper trail required when the phone misbehaves mid-bring-up.
 
-## What runs where
+It is built for two audiences at once: the human holding the device, and the agent executing kernel/adaptation work through PRs under [`AGENT_BRIEF.md`](AGENT_BRIEF.md).
 
+<p align="center">
+  <img src="docs/assets/mascot-transform.gif" alt="Animated mascot transform: Android-style bot morphs into a Linux penguin on a Nothing Phone 2a frame" width="900">
+</p>
+
+> Demo note: the mascot GIF is original generated art in the Signal Amber theme. A real-device boot / telnet / Phosh capture belongs here when a phone is available; until then, `docs/assets/src/demo-dry-run.tape` is the safe terminal-recording template (no device writes).
+
+<p align="center">
+  <img src="docs/assets/divider.svg" alt="section divider" width="100%">
+</p>
+
+## What this is NOT
+
+- **Not a one-click ROM.** Every destructive step is manual, dry-run by default, and gated behind an explicit `YES` confirmation. Nothing flashes automatically.
+- **Not a generic Droidian device tree.** Values are pinned to Nothing Phone (2a) / `pacman` / MT6886 / Nothing OS 2.6: an Android 14 system on an Android 13 vendor (API 33, VNDK 33). A real device check in [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md) must confirm or correct each `[VERIFY]` before trusting it.
+- **Not a bootloader gamble.** [`scripts/45-flash-stock.sh`](scripts/45-flash-stock.sh) hard-refuses `preloader` and `lk`. mtkclient is treated as broken for this device (its download agent is rejected with `DAA_SIG_VERIFY_FAILED`); Nothing's signed download path is the documented escape hatch.
+- **Not "flash and pray".** Backups (`scripts/05-backup-partitions.sh`), A/B slot discipline, and Gate 1/2/3 evidence precede every write to the phone.
+
+## Core pillars
+
+- **Real device stack, no fantasy layers.** Stock Nothing OS 2.6 vendor (API 33) stays underneath; the Nothing 5.15 GKI kernel carries Halium/Droidian config; Debian trixie + Phosh runs from `userdata`; Fedora lands in a distrobox container. See [the stack](#stack).
+- **Dry-run is the default runtime mode.** [`config/pacman.env`](config/pacman.env) sets `DRY_RUN="${DRY_RUN:-1}"`; [`scripts/lib.sh`](scripts/lib.sh) makes every `run()` print before it acts, and `confirm()` requires typing `YES` for real destructive actions. Set `DRY_RUN=0` only when you mean it.
+- **Only two scripts flash the phone.** [`scripts/40-flash.sh`](scripts/40-flash.sh) and [`scripts/45-flash-stock.sh`](scripts/45-flash-stock.sh) are the sole flash paths. [`scripts/50-fedora-distrobox.sh`](scripts/50-fedora-distrobox.sh) runs on the phone and installs packages there; the other scripts are read-only or host-side.
+- **A/B slots treated as a safety system.** Droidian targets `FLASH_SLOT`; OrangeFox recovery (inside `vendor_boot`) stays on `RECOVERY_SLOT`. The kernel flash aborts when `FLASH_SLOT == RECOVERY_SLOT`.
+- **Agent-ready, evidence-first.** [`AGENT_BRIEF.md`](AGENT_BRIEF.md) defines K/A/D task lanes, STOP gates, and a no-guessing rule; live device facts accumulate in [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md).
+
+## Contents
+
+- [Stack](#stack)
+- [Bring-up gates](#bring-up-gates)
+- [Quickstart](#quickstart)
+- [The flash paths](#the-flash-paths)
+- [Scripts & config](#scripts--config)
+- [Repo map](#repo-map)
+- [Agent / build-debug docs](#agent--build-debug-docs)
+- [Hardware status](#hardware-status)
+- [Recovery & restore](#recovery--restore)
+- [Contributing / local checks](#contributing--local-checks)
+
+<p align="center">
+  <img src="docs/assets/divider.svg" alt="section divider" width="100%">
+</p>
+
+## Stack
+
+<p align="center">
+  <img src="docs/assets/stack.svg" alt="Software stack: Fedora distrobox over Droidian trixie/Phosh/libhybris over custom 5.15 kernel over stock Nothing Android 13 vendor on Pacman hardware" width="100%">
+</p>
+
+| Layer | What lives here | Where it lands | Source of truth |
+|---|---|---|---|
+| Fedora (phase 4) | `dnf`, user apps, exported desktop entries | distrobox container on the phone | [`scripts/50-fedora-distrobox.sh`](scripts/50-fedora-distrobox.sh) |
+| Droidian userspace | Debian trixie + Phosh + adaptation package | `userdata` | [`scripts/35-adaptation-rootfs.sh`](scripts/35-adaptation-rootfs.sh) |
+| Halium / libhybris | Android HAL bridge | Droidian side + vendor blobs | [`AGENT_BRIEF.md`](AGENT_BRIEF.md), [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md) |
+| Kernel (ours) | Nothing 5.15 GKI + Halium/Droidian config | `boot` / `init_boot` / `vendor_boot` / `vbmeta` | [`kernel/debian/kernel-info.mk`](kernel/debian/kernel-info.mk), [`kernel/droidian/pacman.config`](kernel/droidian/pacman.config) |
+| Stock vendor (untouched) | Nothing OS 2.6 vendor, VNDK 33, firmware bits | `vendor*`, `dtbo`, firmware partitions | [`config/pacman.env`](config/pacman.env), [`docs/DOWNLOADS.md`](docs/DOWNLOADS.md) |
+| Hardware | MT6886 / Dimensity 7200 Pro, A/B slots, fastbootd | physical device | [`scripts/00-preflight.sh`](scripts/00-preflight.sh) |
+
+## Bring-up gates
+
+<p align="center">
+  <img src="docs/assets/gates.svg" alt="Bring-up gates: Gate 1 kernel boots with telnet, Gate 2 Droidian SSH works, Gate 3 Phosh touch works" width="100%">
+</p>
+
+| Gate | Pass means | Required evidence |
+|---|---|---|
+| **Gate 1** — kernel boots | Our kernel boots and USB debug networking comes up | host `dmesg -w` / `ip -br link`, telnet shell at `192.168.2.15`, saved `dmesg` under `docs/logs/` |
+| **Gate 2** — Droidian boots | Droidian rootfs boots and SSH answers | `ssh droidian@10.15.19.82` (verify address via `ip neigh` if needed); change default password `1234` immediately |
+| **Gate 3** — UI usable | Phosh renders on screen and touch responds | screen + touch confirmation; then proceed through [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md) hardware checklist |
+
+Do not advance past a failed gate. The fix path is: restore, capture logs, record evidence, then execute the matching agent task (`D1` covers boot failures). Gate 2 and Gate 3 are unreachable until the rootfs image has been flashed; Gate 1 is intentionally reachable before rootfs because userdata still holds Android data at that point.
+
+<p align="center">
+  <img src="docs/assets/divider.svg" alt="section divider" width="100%">
+</p>
+
+## Quickstart
+
+### 0) Requirements
+
+| Need | Why | Notes |
+|---|---|---|
+| x86_64 Linux build host | Droidian build / rootfs containers are amd64 | ~60 GB free; kit was written around CachyOS |
+| `git`, `docker` / container engine, `adb`, `fastboot`, `python3`, `sha256sum` | preflight / build / flash checks | [`scripts/00-preflight.sh`](scripts/00-preflight.sh) verifies tool presence |
+| Unlocked Nothing Phone (2a) | fastboot flashing required | unlocking wipes all user data |
+| Nothing OS 2.6 firmware (`U2.6-241021-2253`) | vendor API 33 matches `DROIDIAN_API=33` | keep `SHA256SUMS` alongside images |
+| Backup target (second disk / cloud) | `nvram`, `nvdata`, `nvcfg`, `protect1`, `protect2` are irreplaceable | IMEI and radio calibration have no restore image |
+
+### 1) Configure
+
+```bash
+git clone https://github.com/DaRipper91/pacman-droidian-starter.git
+cd pacman-droidian-starter
+$EDITOR config/pacman.env
 ```
-┌──────────────────────────────────────────────┐
-│  Fedora (distrobox, dnf, your apps)          │  phase 4
-├──────────────────────────────────────────────┤
-│  Droidian: Debian trixie + Phosh             │  rootfs in userdata
-│  libhybris ↔ Halium container (Android HALs) │
-├──────────────────────────────────────────────┤
-│  Our kernel: Nothing 5.15 GKI + Halium cfg   │  boot / init_boot / vendor_boot
-├──────────────────────────────────────────────┤
-│  Stock Android 14 vendor (Nothing OS 2.6)    │  vendor, vendor_dlkm, dtbo (untouched)
-└──────────────────────────────────────────────┘
+
+Minimum values to complete before the matching step:
+
+```bash
+# config/pacman.env
+KERNEL_FORK="git@github.com:<you>/android_kernel_5.15_nothing_mt6886.git"
+STOCK_FIRMWARE_DIR="$HOME/droidian-pacman/stock/U2.6"
+FLASH_SLOT="a"        # Droidian target slot
+RECOVERY_SLOT="b"     # OrangeFox slot — must differ from FLASH_SLOT
+# Leave the DRY_RUN line in the file as it is; set DRY_RUN=0 on the command line to act.
 ```
 
-## Phases
+### 2) Preflight (read-only, run anytime)
 
-1. **Kernel:** build Nothing's kernel with Halium options and boot it (Gate 1).
-2. **Rootfs:** adaptation package plus a Droidian image, then boot to ssh and Phosh (Gates 2–3).
-3. **Hardware:** modules and adaptation files, one subsystem at a time.
-4. **Fedora:** distrobox on the phone.
+```bash
+./scripts/00-preflight.sh
+```
 
-Start with **SETUP_GUIDE.md**. **FILE_GUIDE.md** says what every file is for. **AGENT_BRIEF.md** is what you give opencode or Claude Code.
+If a required tool is missing, preflight stops at once. Example from a host without Docker:
 
-## Known facts this kit is built on (checked Dec 2026)
+```text
+[info] Host checks
+[fail] missing tools: docker
+```
 
-- Nothing publishes the 2a kernel at `NothingOSS/android_kernel_5.15_nothing_mt6886`. Branch `mt6886/Pacman/t` is the Android 14 line (5.15.104, android13-5.15, clang r450784e). The out-of-tree modules repo uses the same branch names.
-- Droidian's `adaptation-hybris` stops at `api34`. Nothing OS 2.6 (Android 14 system, Android 13 vendor, VNDK 33) sits underneath, so this kit targets `api33`.
-- `droidian-devices/common_fragments` has no 5.15 branch. This kit starts from `5.10-android-common` and checks the merge (task K2).
-- `linux-packaging-snippets` supports header v4, `init_boot` (`DEVICE_HAS_INIT_BOOT`) and generated `vendor_boot` images with a module list.
-- The mkbootimg values come from the LineageOS `Nothing-2A/android_device_nothing_Aerodactyl` tree (lineage-22.2). They're marked `[VERIFY]` until checked against your stock images.
+With a phone attached over adb, preflight prints Android release, build, vendor manufacturer/model/device, active slot, verified-boot state, and vendor API level — and warns when `vendor API != DROIDIAN_API`.
+
+### 3) Backup before anything risky
+
+```bash
+./scripts/05-backup-partitions.sh            # dry run — prints what it would copy
+DRY_RUN=0 ./scripts/05-backup-partitions.sh  # real copy of every partition except userdata
+```
+
+Copy the backup folder to a second location. Repeat after the Android 14 downgrade; that second backup is your restore point for every later step.
+
+### 4) Kernel prep / inspect / build
+
+```bash
+./scripts/10-prepare-kernel.sh               # dry run
+DRY_RUN=0 ./scripts/10-prepare-kernel.sh     # clone Nothing kernel/modules, lay down Droidian packaging + fragments
+
+DRY_RUN=0 ./scripts/20-inspect-stock.sh       # pulls /proc/config.gz + cmdline + module lists; unpacks stock images
+DRY_RUN=0 ./scripts/30-build-kernel.sh        # releng-build-package inside quay.io/droidian/build-essential
+```
+
+Build outputs land in `$PACKAGES_DIR/*.deb` and `$WORK_ROOT/images/{boot,init_boot,vendor_boot,vbmeta}.img`, plus `$WORK_ROOT/images/kernel.config` for diffing against stock.
+
+### 5) Flash (manual, deliberate)
+
+```bash
+adb reboot bootloader
+./scripts/40-flash.sh kernel             # review every line; validates slot + fastboot product
+DRY_RUN=0 ./scripts/40-flash.sh kernel   # type YES to confirm
+fastboot reboot
+```
+
+For the complete sequence — stock downgrade, adaptation / rootfs, Gate 2 / Gate 3, Fedora — follow [`SETUP_GUIDE.md`](SETUP_GUIDE.md). It defines the exact order and every stop condition.
+
+<p align="center">
+  <img src="docs/assets/divider.svg" alt="section divider" width="100%">
+</p>
+
+## The flash paths
+
+<p align="center">
+  <img src="docs/assets/slots.svg" alt="A/B slot map showing Droidian flashed to slot A and OrangeFox recovery kept on slot B, with protected partitions marked" width="100%">
+</p>
+
+```text
+$ ./scripts/40-flash.sh
+[fail] usage: scripts/40-flash.sh kernel | rootfs <image> | restore <dir> | restore-recovery <dir>
+
+$ ./scripts/45-flash-stock.sh
+[fail] usage: scripts/45-flash-stock.sh os | firmware | undo <backup-dir>
+```
+
+| Command | What it does | Risk class |
+|---|---|---|
+| `./scripts/40-flash.sh kernel` | Flashes `boot`/`init_boot`/`vendor_boot`/`vbmeta` to `FLASH_SLOT`, then sets that slot active | **Yes** — phone write. Aborts if `FLASH_SLOT == RECOVERY_SLOT`; aborts on wrong fastboot product. |
+| `./scripts/40-flash.sh rootfs <image>` | Flashes the Droidian userdata image | **Yes** — wipes `userdata`. |
+| `./scripts/40-flash.sh restore <dir>` | Restores backed-up boot set to `FLASH_SLOT` over fastboot | **Yes** — phone write, but this is the escape hatch. |
+| `./scripts/40-flash.sh restore-recovery <dir>` | Restores over adb from OrangeFox recovery | **Yes** — phone write; verifies sha256 after every `dd`. |
+| `./scripts/45-flash-stock.sh os` | Downgrades slot A to Nothing OS 2.6 (boot set + logical partitions) | **Yes** — wipes data. Never touches `preloader`/`lk`. |
+| `./scripts/45-flash-stock.sh firmware` | Optional firmware partitions (modem, tee, wifi, gz, ...) | **Riskier / untested mix.** Run only after stage 1 proves insufficient. |
+| `./scripts/45-flash-stock.sh undo <backup>` | Replays stock backup images | **Yes** — recovery path. |
+
+**Hard rules, enforced in code:**
+
+- `DRY_RUN` defaults to `1` in [`config/pacman.env`](config/pacman.env).
+- `run()` prints `[dry]` and skips execution unless `DRY_RUN=0` ([`scripts/lib.sh`](scripts/lib.sh)).
+- `confirm()` requires the literal word `YES` for real destructive actions.
+- `fb()` in [`scripts/45-flash-stock.sh`](scripts/45-flash-stock.sh) refuses `preloader*` / `lk*`.
+- Kernel flash refuses when `FLASH_SLOT == RECOVERY_SLOT`.
+
+## Scripts & config
+
+| Script | Role | Writes to phone? |
+|---|---|---:|
+| [`scripts/00-preflight.sh`](scripts/00-preflight.sh) | Host tools, disk, docker, adb device identity / API / slot / root | no |
+| [`scripts/05-backup-partitions.sh`](scripts/05-backup-partitions.sh) | Raw partition backup over adb root shell; sha256 verification | no (reads only) |
+| [`scripts/10-prepare-kernel.sh`](scripts/10-prepare-kernel.sh) | Clones Nothing kernel + modules; applies Droidian packaging / fragments | no |
+| [`scripts/20-inspect-stock.sh`](scripts/20-inspect-stock.sh) | Pulls stock config / cmdline / modules; unpacks boot images; writes report | no |
+| [`scripts/30-build-kernel.sh`](scripts/30-build-kernel.sh) | Runs `releng-build-package` in the Droidian container; collects images | no |
+| [`scripts/35-adaptation-rootfs.sh`](scripts/35-adaptation-rootfs.sh) | `init` / `package` / `add-kernel` / `index` / `rootfs` adaptation flow | no |
+| [`scripts/40-flash.sh`](scripts/40-flash.sh) | kernel / rootfs / restore / restore-recovery | **YES** |
+| [`scripts/45-flash-stock.sh`](scripts/45-flash-stock.sh) | stock `os` / `firmware` / `undo` | **YES** |
+| [`scripts/50-fedora-distrobox.sh`](scripts/50-fedora-distrobox.sh) | podman + distrobox + Fedora on the phone | no flashing, but installs packages on the phone |
+
+Key knobs in [`config/pacman.env`](config/pacman.env): `KERNEL_FORK`, `KERNEL_BRANCH`, `DROIDIAN_API`, `FASTBOOT_PRODUCT`, `FLASH_SLOT`, `RECOVERY_SLOT`, `STOCK_FIRMWARE_DIR`, `DRY_RUN`.
+
+## Repo map
+
+```text
+.
+├── README.md                      # this file
+├── SETUP_GUIDE.md                 # ordered operator guide (gates + restore)
+├── AGENT_BRIEF.md                 # agent rules + K/A/D task lanes + acceptance criteria
+├── FILE_GUIDE.md                  # per-file purpose table
+├── config/
+│   └── pacman.env                 # single config sourced by every script
+├── scripts/
+│   ├── lib.sh                     # dry-run runner, confirm(YES), guards
+│   ├── 00-preflight.sh ... 50-fedora-distrobox.sh
+│   └── tools/                     # check-fragments.py, team.sh
+├── kernel/
+│   ├── debian/                    # kernel-info.mk, rules, source format
+│   └── droidian/                  # pacman.config, modules.load
+├── docs/
+│   ├── README.md                  # docs index
+│   ├── architecture.md            # stack + invariants
+│   ├── DEVICE_NOTES.md            # live bring-up record / hardware checklist
+│   ├── DOWNLOADS.md               # firmware / ROM inventory (not stored in repo)
+│   ├── MODULES.md                 # module / vendor / kernel notes
+│   ├── guides/
+│   │   ├── build-kernel.md        # host build path, artifacts, config diff
+│   │   ├── flash-and-recovery.md  # slot model, dry-run / YES flow, restore routes
+│   │   ├── agent-task-board.md    # K/A/D task template with evidence fields
+│   │   └── debug-log-template.md  # Gate 1 / boot failure capture without guesswork
+│   └── assets/                    # Signal Amber visuals + build script
+└── team/                          # team service / timer / readme
+```
+
+## Agent / build-debug docs
+
+The docs suite carries guardrails and templates for the humans and agents doing the porting work:
+
+- [Architecture & invariants](docs/architecture.md) — what must remain true while porting.
+- [Build & inspect kernel](docs/guides/build-kernel.md) — host build path, artifacts, config diff procedure.
+- [Flash, backup & recovery](docs/guides/flash-and-recovery.md) — slot model, dry-run / YES flow, restore routes.
+- [Agent task board (template)](docs/guides/agent-task-board.md) — K/A/D task tracking with evidence fields.
+- [Debug log template](docs/guides/debug-log-template.md) — Gate 1 / boot failure capture without guesswork.
+- [Docs index](docs/README.md) — map of the documentation tree.
+
+## Hardware status
+
+Record real device state in [`docs/DEVICE_NOTES.md`](docs/DEVICE_NOTES.md). Values are intentionally unfilled until a physical device pass records them.
+
+| Subsystem | State | Notes |
+|---|---|---|
+| Display / GPU (hybris) | ⬜ untested | |
+| Touch | ⬜ untested | Gate 3 |
+| Brightness / backlight | ⬜ untested | |
+| Battery / charging | ⬜ untested | |
+| Wi-Fi | ⬜ untested | |
+| Bluetooth | ⬜ untested | |
+| Audio (speaker / mic / earpiece) | ⬜ untested | |
+| Modem: data | ⬜ untested | |
+| Modem: calls / SMS | ⬜ untested | |
+| GPS | ⬜ untested | |
+| Sensors (accel, prox, light) | ⬜ untested | |
+| Vibration | ⬜ untested | |
+| Flashlight | ⬜ untested | |
+| Camera (back / front) | ⬜ untested | |
+| Fingerprint | ⬜ untested | |
+| Glyph lights | ⬜ untested | |
+| Suspend / resume | ⬜ untested | |
+| Fedora distrobox | ⬜ untested | phase 4, after stable Droidian base |
+
+## Recovery & restore
+
+- **Kernel bad, userdata intact:** `DRY_RUN=0 ./scripts/40-flash.sh restore <android14-backup-dir>`.
+- **Rescue slot needed:** `fastboot set_active <recovery slot>` then `fastboot reboot recovery`, or use `restore-recovery` over adb from OrangeFox.
+- **After userdata flash:** restore with the Nothing OS 2.6 fastboot ROM flow (`45-flash-stock.sh os` / official images). Android setup starts over.
+- **Never rely on:** mtkclient preloader bypass on this device, or blind `preloader` / `lk` downgrades.
+
+## Contributing / local checks
+
+This is a hardware port kit, not a unit-test-heavy application. The useful checks are static and safety-oriented:
+
+```bash
+for f in scripts/*.sh scripts/tools/team.sh; do bash -n "$f"; done   # shell syntax
+./scripts/00-preflight.sh                                   # host / tool sanity (read-only)
+./scripts/40-flash.sh                                       # prints guarded usage
+python3 scripts/tools/check-fragments.py --help             # fragment checker entry
+bash docs/assets/src/build.sh                               # regenerate visual assets
+```
+
+## Theming & assets
+
+This README uses **Direction A — Boot Trace Console**, the **Signal Amber** palette defined in [`docs/assets/palette.json`](docs/assets/palette.json) (dark bg `#0B0D0A`, accent `#FFB020`, signal green `#7CFF6B`, cyan `#7FE7D6`, with light-mode overrides). All assets are reproducible from source:
+
+```bash
+bash docs/assets/src/build.sh
+```
+
+Sources live in `docs/assets/src/` (SVGs, `make_mascot_gif.py`, `demo-dry-run.tape`). Animated SVGs respect `prefers-reduced-motion: reduce` and carry inline dark/light CSS so they render correctly on GitHub without external fonts or scripts.
+
+Keep future edits evidence-based: if a value carries `[VERIFY]`, treat it as unproven until a real device check records it.
+
+<p align="center">
+  <img src="docs/assets/divider.svg" alt="section divider" width="100%">
+</p>
+
+<p align="center">
+  <sub>Signal Amber / Boot Trace Console · assets reproducible from <code>docs/assets/src/</code> · no preloader/lk writes</sub>
+</p>

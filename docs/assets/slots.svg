@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-label="A/B slot map showing Droidian on slot A and OrangeFox recovery kept on slot B">
+  <defs>
+    <style>
+      :root { --bg:#0B0D0A; --panel:#141814; --panel2:#1A201A; --border:#3A3F34; --text:#E6EBDD; --muted:#A7B09A; --amber:#FFB020; --green:#7CFF6B; --cyan:#7FE7D6; --red:#FF5A3D; --grid:#1E261D; }
+      @media (prefers-color-scheme: light) { :root { --bg:#F6F4EC; --panel:#FBF9F2; --panel2:#F0EBDF; --border:#CFC7B2; --text:#2B2F28; --muted:#5E6658; --amber:#B56A00; --green:#1F7A3A; --cyan:#1F7A74; --red:#C43D2A; --grid:#DDD6C6; } }
+      .mono{font-family:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",monospace;}
+      .sans{font-family:"Saira Condensed","Arial Narrow","DejaVu Sans",sans-serif;}
+      .h{font:700 30px "Saira Condensed","Arial Narrow","DejaVu Sans",sans-serif; fill:var(--text);}
+      .sub{font:600 15px ui-monospace,"DejaVu Sans Mono",monospace; fill:var(--muted); letter-spacing:1px;}
+      .pt{font:600 17px ui-monospace,"DejaVu Sans Mono",monospace; fill:var(--text);}
+      .pd{font:500 13px ui-monospace,"DejaVu Sans Mono",monospace; fill:var(--muted);}
+      .safe { animation: safe 3s ease-in-out infinite; }
+      @keyframes safe { 0%,100%{opacity:.55} 50%{opacity:1} }
+      @media (prefers-reduced-motion: reduce) { .safe { animation:none; opacity:1; } }
+    </style>
+    <pattern id="g2" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="var(--grid)"/></pattern>
+  </defs>
+  <rect width="1200" height="560" fill="var(--bg)"/>
+  <rect width="1200" height="560" fill="url(#g2)" opacity=".7"/>
+  <text x="60" y="58" class="h">A/B SLOT MAP / KEEP A RESCUE ROUTE</text>
+  <text x="60" y="84" class="sub">ORANGEFOX LIVES INSIDE vendor_boot · FLASH_SLOT MUST NOT EQUAL RECOVERY_SLOT</text>
+
+  <!-- slot A -->
+  <rect x="80" y="130" width="470" height="330" rx="10" fill="var(--panel)" stroke="var(--green)" stroke-width="2"/>
+  <rect x="80" y="130" width="470" height="44" rx="10" fill="#162016" stroke="var(--green)" stroke-width="2"/>
+  <rect x="80" y="160" width="470" height="14" fill="#162016"/>
+  <text x="104" y="159" class="sans" font-size="28" font-weight="700" fill="var(--green)">SLOT A — FLASH_SLOT (Droidian)</text>
+
+  <g>
+    <rect x="110" y="200" width="190" height="54" rx="6" fill="var(--panel2)" stroke="var(--green)"/>
+    <text x="126" y="224" class="pt">boot_a</text><text x="126" y="244" class="pd">Droidian boot.img</text>
+    <rect x="320" y="200" width="200" height="54" rx="6" fill="var(--panel2)" stroke="var(--green)"/>
+    <text x="336" y="224" class="pt">init_boot_a</text><text x="336" y="244" class="pd">Droidian init_boot</text>
+
+    <rect x="110" y="270" width="190" height="54" rx="6" fill="var(--panel2)" stroke="var(--green)"/>
+    <text x="126" y="294" class="pt">vendor_boot_a</text><text x="126" y="314" class="pd">Droidian vendor_boot</text>
+    <rect x="320" y="270" width="200" height="54" rx="6" fill="var(--panel2)" stroke="var(--amber)"/>
+    <text x="336" y="294" class="pt">vbmeta_a</text><text x="336" y="314" class="pd">verity/verification off</text>
+
+    <rect x="110" y="340" width="410" height="54" rx="6" fill="var(--panel2)" stroke="var(--muted)"/>
+    <text x="126" y="364" class="pt">dtbo / super / userdata</text>
+    <text x="126" y="384" class="pd">dtbo left stock · super untouched by kernel flash · userdata = Droidian rootfs</text>
+  </g>
+  <text x="110" y="430" class="mono" font-size="13" fill="var(--green)">40-flash.sh kernel  → writes these four, sets active</text>
+
+  <!-- slot B -->
+  <rect x="650" y="130" width="470" height="330" rx="10" fill="var(--panel)" stroke="var(--amber)" stroke-width="2"/>
+  <rect x="650" y="130" width="470" height="44" rx="10" fill="#241D14" stroke="var(--amber)" stroke-width="2"/>
+  <rect x="650" y="160" width="470" height="14" fill="#241D14"/>
+  <text x="674" y="159" class="sans" font-size="28" font-weight="700" fill="var(--amber)">SLOT B — RECOVERY_SLOT (keep)</text>
+
+  <g>
+    <rect x="680" y="200" width="190" height="54" rx="6" fill="var(--panel2)" stroke="var(--border)"/>
+    <text x="696" y="224" class="pt">boot_b</text><text x="696" y="244" class="pd">stock / known-good</text>
+    <rect x="890" y="200" width="200" height="54" rx="6" fill="var(--panel2)" stroke="var(--border)"/>
+    <text x="906" y="224" class="pt">init_boot_b</text><text x="906" y="244" class="pd">stock / Magisk-patched</text>
+
+    <rect x="680" y="270" width="190" height="54" rx="6" fill="#2A2416" stroke="var(--amber)" stroke-width="2"/>
+    <text x="696" y="294" class="pt" fill="var(--amber)">vendor_boot_b</text><text x="696" y="314" class="pd" fill="var(--amber)">ORANGEFOX RECOVERY</text>
+    <rect x="890" y="270" width="200" height="54" rx="6" fill="var(--panel2)" stroke="var(--border)"/>
+    <text x="906" y="294" class="pt">vbmeta_b</text><text x="906" y="314" class="pd">stock</text>
+
+    <rect x="680" y="340" width="410" height="54" rx="6" fill="var(--panel2)" stroke="var(--border)"/>
+    <text x="696" y="364" class="pt">rescue route</text>
+    <text x="696" y="384" class="pd">fastboot set_active b → fastboot reboot recovery → restore-recovery</text>
+  </g>
+  <text x="680" y="430" class="mono" font-size="13" fill="var(--amber)">do not flash kernel here — it overwrites OrangeFox</text>
+
+  <!-- middle shield -->
+  <g class="safe">
+    <path d="M600 250 L630 262 L630 302 Q630 340 600 356 Q570 340 570 302 L570 262 Z" fill="none" stroke="var(--amber)" stroke-width="2"/>
+    <path d="M590 300 L598 310 L614 286" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <text x="600" y="388" text-anchor="middle" class="mono" font-size="12" fill="var(--muted)">SLOT A ≠ SLOT B</text>
+
+  <!-- bottom notes -->
+  <rect x="80" y="490" width="1040" height="44" rx="6" fill="var(--panel2)" stroke="var(--red)"/>
+  <text x="104" y="517" class="mono" font-size="15" fill="var(--red)">NEVER TOUCH: preloader · lk · nvram/nvdata/nvcfg/protect1/protect2 (IMEI/calibration) — no Nothing image restores them</text>
+</svg>

@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640" role="img" aria-label="pacman-droidian-starter boot trace console banner showing Nothing Phone 2a Android to Linux transformation and gate flow">
+  <defs>
+    <style>
+      :root {
+        --bg:#0B0D0A; --bg2:#111511; --panel:#141814; --panel2:#1A201A; --border:#3A3F34; --grid:#1E261D;
+        --text:#E6EBDD; --muted:#A7B09A; --amber:#FFB020; --amberDim:#8A5A10; --green:#7CFF6B; --greenDim:#2E6A2A;
+        --cyan:#7FE7D6; --red:#FF5A3D; --redDim:#7A2E24;
+        --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+        --sans: "Saira Condensed", "Arial Narrow", "Liberation Sans Narrow", "DejaVu Sans", sans-serif;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg:#F6F4EC; --bg2:#ECE8DC; --panel:#FBF9F2; --panel2:#F0EBDF; --border:#CFC7B2; --grid:#DDD6C6;
+          --text:#2B2F28; --muted:#5E6658; --amber:#B56A00; --amberDim:#E6C88A; --green:#1F7A3A; --greenDim:#B9D9C2;
+          --cyan:#1F7A74; --red:#C43D2A; --redDim:#E8C4BE;
+        }
+      }
+      .mono { font-family: var(--mono); }
+      .sans { font-family: var(--sans); }
+      .title { font: 700 72px var(--sans); fill: var(--text); letter-spacing: 1px; }
+      .sub { font: 600 28px var(--sans); fill: var(--amber); letter-spacing: 3px; }
+      .label { font: 600 18px var(--mono); fill: var(--muted); letter-spacing: 1px; }
+      .small { font: 500 16px var(--mono); fill: var(--muted); }
+      .trace { font: 500 20px var(--mono); fill: var(--muted); }
+      .trace-hi { fill: var(--text); }
+      .trace-ok { fill: var(--green); }
+      .trace-amber { fill: var(--amber); }
+      .trace-red { fill: var(--red); }
+      .panel { fill: var(--panel); stroke: var(--border); stroke-width: 2; }
+      .panel2 { fill: var(--panel2); stroke: var(--border); stroke-width: 1.5; }
+      .grid line { stroke: var(--grid); stroke-width: 1; }
+      .phone-shell { fill:#0E100E; stroke:#6F7668; stroke-width:3; }
+      @media (prefers-color-scheme: light) { .phone-shell { fill:#ECE8DD; stroke:#8D8778; } }
+      .screen { fill:#050705; }
+      @media (prefers-color-scheme: light) { .screen { fill:#1A1E19; } }
+      .glyph { fill:none; stroke:#DCE2D2; stroke-width:4; stroke-linecap:round; }
+      @media (prefers-color-scheme: light) { .glyph { stroke:#5E6658; } }
+      .port { fill:#8A8F84; }
+      .amber-stroke { stroke: var(--amber); fill:none; }
+      .green-stroke { stroke: var(--green); fill:none; }
+      .muted-stroke { stroke: var(--muted); fill:none; }
+
+      /* mascot morph: android fades out, tux fades in */
+      .android-mascot { animation: androidMorph 8s ease-in-out infinite; transform-origin: 290px 360px; }
+      .linux-mascot { animation: linuxMorph 8s ease-in-out infinite; transform-origin: 290px 360px; }
+      .morph-ring { animation: ringPulse 8s ease-in-out infinite; transform-origin: 290px 360px; }
+      .scanline { animation: scan 6s linear infinite; }
+      .cursor { animation: blink 1s steps(1,end) infinite; }
+      .g1 { animation: gate1 8s steps(1,end) infinite; }
+      .g2 { animation: gate2 8s steps(1,end) infinite; }
+      .g3 { animation: gate3 8s steps(1,end) infinite; }
+      .trace-line-1 { opacity:0; animation: show1 8s steps(1,end) infinite; }
+      .trace-line-2 { opacity:0; animation: show2 8s steps(1,end) infinite; }
+      .trace-line-3 { opacity:0; animation: show3 8s steps(1,end) infinite; }
+      .trace-line-4 { opacity:0; animation: show4 8s steps(1,end) infinite; }
+      .trace-line-5 { opacity:0; animation: show5 8s steps(1,end) infinite; }
+      .trace-line-6 { opacity:0; animation: show6 8s steps(1,end) infinite; }
+      .usb-pulse { animation: usb 8s ease-in-out infinite; }
+      .slot-a { animation: slotA 8s ease-in-out infinite; }
+      .slot-b { animation: slotB 8s ease-in-out infinite; }
+
+      @keyframes androidMorph {
+        0%,35% { opacity:1; transform: scale(1) translateY(0); filter: blur(0px); }
+        45% { opacity:0.2; transform: scale(0.96) translateY(4px); filter: blur(1px); }
+        55%,100% { opacity:0; transform: scale(0.92) translateY(8px); filter: blur(2px); }
+      }
+      @keyframes linuxMorph {
+        0%,40% { opacity:0; transform: scale(0.92) translateY(8px); filter: blur(2px); }
+        55% { opacity:0.35; transform: scale(0.98) translateY(2px); filter: blur(0.5px); }
+        65%,100% { opacity:1; transform: scale(1) translateY(0); filter: blur(0px); }
+      }
+      @keyframes ringPulse {
+        0%,35% { stroke: #7CFF6B; opacity:0.3; }
+        45%,55% { stroke: #FFB020; opacity:0.9; }
+        65%,100% { stroke: #FFB020; opacity:0.45; }
+      }
+      @keyframes scan { 0% { transform: translateY(-640px); } 100% { transform: translateY(640px); } }
+      @keyframes blink { 0%,49% { opacity:1; } 50%,100% { opacity:0; } }
+      @keyframes gate1 { 0%,24% { fill: #3A3F34; } 25%,100% { fill: var(--green); } }
+      @keyframes gate2 { 0%,59% { fill: #3A3F34; } 60%,100% { fill: var(--green); } }
+      @keyframes gate3 { 0%,79% { fill: #3A3F34; } 80%,100% { fill: var(--green); } }
+      @keyframes show1 { 0%,5% {opacity:0;} 6%,100% {opacity:1;} }
+      @keyframes show2 { 0%,20% {opacity:0;} 21%,100% {opacity:1;} }
+      @keyframes show3 { 0%,35% {opacity:0;} 36%,100% {opacity:1;} }
+      @keyframes show4 { 0%,50% {opacity:0;} 51%,100% {opacity:1;} }
+      @keyframes show5 { 0%,65% {opacity:0;} 66%,100% {opacity:1;} }
+      @keyframes show6 { 0%,80% {opacity:0;} 81%,100% {opacity:1;} }
+      @keyframes usb { 0%,20% { stroke: var(--muted); } 25%,55% { stroke: var(--amber); } 60%,100% { stroke: var(--green); } }
+      @keyframes slotA { 0%,30% { fill: var(--panel2); stroke: var(--border);} 35%,100% { fill: #1E2A18; stroke: var(--green);} }
+      @keyframes slotB { 0%,100% { fill: #2A1F18; stroke: var(--amber);} }
+
+      @media (prefers-reduced-motion: reduce) {
+        .android-mascot, .linux-mascot, .morph-ring, .scanline, .cursor, .g1,.g2,.g3,
+        .trace-line-1,.trace-line-2,.trace-line-3,.trace-line-4,.trace-line-5,.trace-line-6,
+        .usb-pulse,.slot-a,.slot-b { animation: none !important; }
+        .android-mascot { opacity:0.18; }
+        .linux-mascot { opacity:1; }
+        .trace-line-1,.trace-line-2,.trace-line-3,.trace-line-4,.trace-line-5,.trace-line-6 { opacity:1; }
+        .g1,.g2,.g3 { fill: var(--green); }
+      }
+    </style>
+    <linearGradient id="amberGlow" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#FFB020" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFB020" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="gridp" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="var(--grid)" stroke-width="1"/>
+    </pattern>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- background -->
+  <rect width="1600" height="640" fill="var(--bg)"/>
+  <rect width="1600" height="640" fill="url(#gridp)" opacity="0.75"/>
+  <rect width="1600" height="180" fill="url(#amberGlow)"/>
+  <g class="scanline" opacity="0.12">
+    <rect x="0" y="0" width="1600" height="120" fill="url(#amberGlow)"/>
+    <line x1="0" y1="120" x2="1600" y2="120" stroke="var(--amber)" stroke-width="1"/>
+  </g>
+
+  <!-- frame corners -->
+  <g stroke="var(--amber)" stroke-width="2" fill="none" opacity="0.8">
+    <path d="M30 70 L30 30 L70 30"/><path d="M1530 30 L1570 30 L1570 70"/>
+    <path d="M30 570 L30 610 L70 610"/><path d="M1530 610 L1570 610 L1570 570"/>
+  </g>
+
+  <!-- header -->
+  <text x="70" y="92" class="sub sans">DROIDIAN PORT STARTER / NOTHING PHONE (2A) / PACMAN</text>
+  <text x="68" y="160" class="title">pacman-droidian-starter</text>
+  <text x="70" y="200" class="label">BOOT TRACE CONSOLE — DRY-RUN FIRST · GATED BRING-UP · REAL HARDWARE</text>
+  <g font-family="var(--mono)" font-size="16" font-weight="600">
+    <rect x="70" y="224" rx="4" ry="4" width="140" height="30" fill="none" stroke="var(--amber)" />
+    <text x="84" y="244" fill="var(--amber)">MT6886 / 5.15</text>
+    <rect x="220" y="224" rx="4" ry="4" width="124" height="30" fill="none" stroke="var(--green)" />
+    <text x="234" y="244" fill="var(--green)">API33 VNDK</text>
+    <rect x="354" y="224" rx="4" ry="4" width="128" height="30" fill="none" stroke="var(--cyan)" />
+    <text x="368" y="244" fill="var(--cyan)">A/B SLOTS</text>
+    <rect x="492" y="224" rx="4" ry="4" width="154" height="30" fill="none" stroke="var(--muted)" />
+    <text x="506" y="244" fill="var(--muted)">DRY_RUN=1</text>
+  </g>
+
+  <!-- left panel: phone + mascot morph -->
+  <rect x="70" y="290" width="430" height="290" rx="8" class="panel"/>
+  <text x="92" y="322" class="label">DEVICE / BOOT TARGET</text>
+  <text x="372" y="322" class="small" text-anchor="end">PACMAN</text>
+
+  <!-- Nothing Phone 2a stylized -->
+  <g transform="translate(0,10)">
+    <rect x="170" y="320" width="240" height="300" rx="34" class="phone-shell"/>
+    <rect x="182" y="332" width="216" height="276" rx="26" class="screen"/>
+    <!-- glyph hints -->
+    <path class="glyph" d="M220 380 q70 -55 140 0" opacity="0.5"/>
+    <path class="glyph" d="M235 555 q55 35 110 0" opacity="0.35"/>
+    <circle cx="290" cy="470" r="34" fill="none" stroke="#DCE2D2" stroke-width="3" opacity="0.25"/>
+    <circle cx="290" cy="346" r="8" fill="#2A2D28"/>
+    <rect x="270" y="610" width="40" height="5" rx="2" class="port"/>
+
+    <!-- morph ring -->
+    <circle class="morph-ring" cx="290" cy="470" r="72" fill="none" stroke="var(--green)" stroke-width="2" opacity="0.45"/>
+    <circle cx="290" cy="470" r="72" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 6" opacity="0.6"/>
+
+    <!-- Android mascot (simplified, original shape) -->
+    <g class="android-mascot">
+      <rect x="250" y="430" width="80" height="62" rx="10" fill="#7CFF6B" opacity="0.9"/>
+      <rect x="250" y="405" width="80" height="32" rx="16" fill="#7CFF6B" opacity="0.9"/>
+      <circle cx="272" cy="420" r="4" fill="#0B0D0A"/>
+      <circle cx="308" cy="420" r="4" fill="#0B0D0A"/>
+      <line x1="268" y1="405" x2="258" y2="390" stroke="#7CFF6B" stroke-width="3" stroke-linecap="round"/>
+      <line x1="312" y1="405" x2="322" y2="390" stroke="#7CFF6B" stroke-width="3" stroke-linecap="round"/>
+      <rect x="236" y="442" width="10" height="34" rx="5" fill="#7CFF6B" opacity="0.9"/>
+      <rect x="334" y="442" width="10" height="34" rx="5" fill="#7CFF6B" opacity="0.9"/>
+      <rect x="266" y="492" width="12" height="24" rx="6" fill="#7CFF6B" opacity="0.9"/>
+      <rect x="302" y="492" width="12" height="24" rx="6" fill="#7CFF6B" opacity="0.9"/>
+      <text x="290" y="548" text-anchor="middle" font-family="var(--mono)" font-size="13" fill="#7CFF6B" letter-spacing="2">ANDROID 14</text>
+    </g>
+
+    <!-- Linux/Tux mascot (simplified, original shape) -->
+    <g class="linux-mascot">
+      <!-- body -->
+      <ellipse cx="290" cy="474" rx="34" ry="42" fill="#1A1D1A" stroke="#D8DCCF" stroke-width="2"/>
+      <ellipse cx="290" cy="482" rx="22" ry="30" fill="#F0EEE6"/>
+      <!-- head -->
+      <circle cx="290" cy="430" r="24" fill="#1A1D1A" stroke="#D8DCCF" stroke-width="2"/>
+      <!-- eyes -->
+      <ellipse cx="282" cy="426" rx="6" ry="7" fill="#F0EEE6"/>
+      <ellipse cx="298" cy="426" rx="6" ry="7" fill="#F0EEE6"/>
+      <circle cx="284" cy="428" r="2.5" fill="#111"/>
+      <circle cx="300" cy="428" r="2.5" fill="#111"/>
+      <!-- beak -->
+      <path d="M282 436 L290 448 L298 436 Q290 440 282 436 Z" fill="#FFB020"/>
+      <!-- feet -->
+      <ellipse cx="276" cy="516" rx="16" ry="7" fill="#FFB020"/>
+      <ellipse cx="304" cy="516" rx="16" ry="7" fill="#FFB020"/>
+      <!-- flippers -->
+      <path d="M256 462 Q240 482 252 502" fill="none" stroke="#D8DCCF" stroke-width="3" stroke-linecap="round"/>
+      <path d="M324 462 Q340 482 328 502" fill="none" stroke="#D8DCCF" stroke-width="3" stroke-linecap="round"/>
+      <text x="290" y="548" text-anchor="middle" font-family="var(--mono)" font-size="13" fill="#FFB020" letter-spacing="2">DROIDIAN + FEDORA</text>
+    </g>
+  </g>
+
+  <!-- A/B slot indicator -->
+  <g font-family="var(--mono)" font-size="14">
+    <rect class="slot-a" x="92" y="520" width="86" height="34" rx="5" fill="var(--panel2)" stroke="var(--border)"/>
+    <text x="105" y="542" fill="var(--green)">SLOT A</text>
+    <text x="105" y="572" fill="var(--muted)" font-size="11">flash target</text>
+    <rect class="slot-b" x="402" y="520" width="86" height="34" rx="5" fill="var(--panel2)" stroke="var(--border)"/>
+    <text x="415" y="542" fill="var(--amber)">SLOT B</text>
+    <text x="398" y="572" fill="var(--muted)" font-size="11">keep recovery</text>
+  </g>
+
+  <!-- center panel: boot trace -->
+  <rect x="530" y="290" width="700" height="290" rx="8" class="panel"/>
+  <rect x="530" y="290" width="700" height="42" rx="8" fill="var(--panel2)" stroke="var(--border)"/>
+  <rect x="530" y="320" width="700" height="12" fill="var(--panel2)"/>
+  <circle cx="556" cy="311" r="6" fill="#FF5A3D" opacity="0.8"/>
+  <circle cx="576" cy="311" r="6" fill="#FFB020" opacity="0.8"/>
+  <circle cx="596" cy="311" r="6" fill="#7CFF6B" opacity="0.8"/>
+  <text x="630" y="317" class="label">BOOT TRACE / FASTBOOT + HALIUM INITRAMFS</text>
+  <text x="1198" y="317" class="small" text-anchor="end">DRY_RUN=1</text>
+
+  <g class="mono" font-size="20">
+    <text x="560" y="372" class="trace trace-line-1"><tspan class="trace-amber">$</tspan> <tspan class="trace-hi">./scripts/00-preflight.sh</tspan> <tspan fill="var(--muted)">  # host + adb checks</tspan></text>
+    <text x="560" y="404" class="trace trace-line-2"><tspan class="trace-ok">[ok]</tspan> <tspan class="trace-hi">product=k6886v1_64  slot=_a  vendor_api=33  unlocked=orange</tspan></text>
+    <text x="560" y="436" class="trace trace-line-3"><tspan class="trace-amber">[dry]</tspan> <tspan class="trace-hi">fastboot flash boot_a</tspan> <tspan fill="var(--muted)">boot.img</tspan> <tspan class="trace-hi"> + init_boot_a + vendor_boot_a</tspan></text>
+    <text x="560" y="468" class="trace trace-line-4"><tspan class="trace-amber">[dry]</tspan> <tspan class="trace-hi">fastboot --disable-verity flash vbmeta_a</tspan> <tspan fill="var(--muted)">  (keep dtbo stock)</tspan></text>
+    <text x="560" y="500" class="trace trace-line-5"><tspan class="trace-ok">[usb]</tspan> <tspan class="trace-hi">rndis link up</tspan> <tspan fill="var(--muted)">→</tspan> <tspan class="trace-amber">telnet 192.168.2.15</tspan> <tspan fill="var(--muted)">  # Gate 1 debug shell</tspan></text>
+    <text x="560" y="532" class="trace trace-line-6"><tspan class="trace-ok">[gate]</tspan> <tspan class="trace-hi">ssh droidian@10.15.19.82</tspan> <tspan fill="var(--muted)">→ Phosh on screen</tspan> <tspan class="trace-ok">GATES PASS</tspan></text>
+    <text x="560" y="564" class="trace" fill="var(--muted)"># only 40-flash.sh / 45-flash-stock.sh write to the phone · type YES<tspan class="cursor" fill="var(--amber)">_</tspan></text>
+  </g>
+
+  <!-- USB / network pulse line -->
+  <path class="usb-pulse" d="M1230 470 C1280 470, 1290 430, 1330 430 C1370 430, 1375 470, 1420 470" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-dasharray="6 4"/>
+
+  <!-- right panel: gates -->
+  <rect x="1260" y="290" width="270" height="290" rx="8" class="panel"/>
+  <text x="1282" y="322" class="label">BRING-UP GATES</text>
+
+  <g font-family="var(--mono)">
+    <circle class="g1" cx="1296" cy="372" r="11" fill="#3A3F34"/>
+    <text x="1322" y="378" font-size="22" fill="var(--text)" font-weight="600">GATE 1</text>
+    <text x="1322" y="400" font-size="14" fill="var(--muted)">kernel boots</text>
+    <text x="1322" y="418" font-size="14" fill="var(--muted)">USB telnet shell</text>
+    <line x1="1296" y1="389" x2="1296" y2="438" stroke="var(--border)" stroke-width="2"/>
+
+    <circle class="g2" cx="1296" cy="454" r="11" fill="#3A3F34"/>
+    <text x="1322" y="460" font-size="22" fill="var(--text)" font-weight="600">GATE 2</text>
+    <text x="1322" y="482" font-size="14" fill="var(--muted)">Droidian boots</text>
+    <text x="1322" y="500" font-size="14" fill="var(--muted)">SSH answers</text>
+    <line x1="1296" y1="471" x2="1296" y2="520" stroke="var(--border)" stroke-width="2"/>
+
+    <circle class="g3" cx="1296" cy="536" r="11" fill="#3A3F34"/>
+    <text x="1322" y="542" font-size="22" fill="var(--text)" font-weight="600">GATE 3</text>
+    <text x="1322" y="564" font-size="14" fill="var(--muted)">Phosh on screen</text>
+  </g>
+
+  <!-- footer -->
+  <text x="70" y="614" class="small">NothingOS 2.6 vendor (API 33) · Halium/libhybris · Droidian trixie + Phosh · Fedora distrobox</text>
+  <text x="1530" y="614" class="small" text-anchor="end">no preloader/lk writes · backup first</text>
+</svg>
