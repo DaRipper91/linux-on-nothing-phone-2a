@@ -70,6 +70,13 @@ install_once "$frag_tmp/container.config" "$KERNEL_DIR/droidian/container.config
 # longer matches what stock vendor modules were built against.
 run sed -i 's/^CONFIG_SCHED_AUTOGROUP=y$/# CONFIG_SCHED_AUTOGROUP is not set/' "$KERNEL_DIR/droidian/container.config"
 
+# Nothing's tree does not list the 2a's device tree, so vendor_boot gets none.
+# -@ keeps the symbols the stock dtbo needs to overlay onto it.
+dtmk="$KERNEL_DIR/arch/arm64/boot/dts/mediatek/Makefile"
+if ! grep -q 'mt6886\.dtb' "$dtmk" 2>/dev/null; then
+  run bash -c 'printf "%s\n" "dtb-\$(CONFIG_ARCH_MEDIATEK) += mt6886.dtb" "DTC_FLAGS_mt6886 += -@" >>"$1"' _ "$dtmk"
+fi
+
 # 5. Pin KERNEL_BASE_VERSION to the tree's Makefile ---------------------------
 if [[ "$DRY_RUN" == "0" ]]; then
   v=$(awk -F' = ' '/^VERSION =/{a=$2} /^PATCHLEVEL =/{b=$2} /^SUBLEVEL =/{c=$2} END{print a"."b"."c}' "$KERNEL_DIR/Makefile")
