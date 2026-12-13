@@ -367,6 +367,8 @@ sudo systemctl restart plasma-mobile-wf
 
 Both extra packages are needed. Without `formcard` the home screen does not load and the first-run screen is blank; without `qt6-svg-plugins` most icons are missing.
 
+> ⚠️ **Known broken (2026-12-13):** the bottom bar's buttons do nothing and the close button stays greyed out. KDE's task library only speaks KWin's `org_kde_plasma_window_management` protocol, which Wayfire 0.9 does not offer, so KDE sees no open windows. The on-screen keyboard is told when a text field is selected but does not appear.
+
 > ⚠️ Run `daemon-reload` before judging it: until then the service runs as the wrong user and fails in a loop.
 
 ## 3.0 Find your symptom

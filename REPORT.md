@@ -26,6 +26,7 @@
   - `bluebinder.service`, Droidian's Bluetooth bridge, restarts in a loop: it cannot read the Bluetooth address.
 - **Ubuntu Touch kernel** built (Droidian kernel plus AppArmor) and uploaded to `ubuntu-touch/images/`. Never booted.
 - Plasma Mobile, open: it crashed once right after a Power button press and restarted itself; the on-screen keyboard did not open in text fields.
+- Plasma Mobile is not usable as shipped: KDE's task library needs `org_kde_plasma_window_management`, Wayfire 0.9 only offers `zwlr_foreign_toplevel_manager_v1`, so the panel buttons have no windows to act on.
 
 ## Not tested
 
