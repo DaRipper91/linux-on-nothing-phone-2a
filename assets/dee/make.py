@@ -55,20 +55,13 @@ steth = f"""<g transform="translate(1030 225)"><g class="bob" style="animation-d
   <g transform="translate(96 33) scale(.9)"><path class="beat" d="{HEART}" fill="{ROSE}"/></g>
 </g></g>"""
 
-bandage = f"""<g transform="translate(286 108) rotate(-24)"><g class="bob" style="animation-delay:-.9s">
-  <rect x="-52" y="-18" width="104" height="36" rx="18" fill="#f6c99f"/><rect x="-18" y="-18" width="36" height="36" fill="#eab68a"/>
-  <g fill="#c98f62"><circle cx="-6" cy="-6" r="2.5"/><circle cx="6" cy="-6" r="2.5"/><circle cx="-6" cy="6" r="2.5"/><circle cx="6" cy="6" r="2.5"/></g></g></g>"""
-
-pill = f"""<g transform="translate(920 108) rotate(36)"><g class="bob" style="animation-delay:-2.6s">
-  <rect x="-44" y="-18" width="88" height="36" rx="18" fill="{WHITE}"/><path d="M0-18H26a18 18 0 0 1 0 36H0Z" fill="{ROSE}"/></g></g>"""
-
 banner = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-label="Queen Dee, Deemer_Beamer: you boot my heart">
 <title>Queen Dee, Deemer_Beamer: you boot my heart</title>
 <style>{CSS}</style>
 <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1245"/><stop offset=".55" stop-color="{INK}"/><stop offset="1" stop-color="#3d0f33"/></linearGradient></defs>
 <rect width="1200" height="560" rx="28" fill="url(#bg)"/>
 <rect x="10" y="10" width="1180" height="540" rx="22" fill="none" stroke="{PINK}" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
-{hearts}{sparks}{cap}{steth}{bandage}{pill}
+{hearts}{sparks}{cap}{steth}
 <g text-anchor="middle" {FONT} font-weight="bold">
   <text x="600" y="92" font-size="27" font-family="'DejaVu Sans Mono','Cascadia Mono',Consolas,monospace" fill="{TEAL}">$ sudo thank --forever dee</text>
   <text class="shine" x="600" y="180" font-size="82" fill="{WHITE}">YOU BOOT</text>

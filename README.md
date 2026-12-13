@@ -27,12 +27,12 @@ Droidian boots to a working touchscreen today. Ubuntu Touch, for the Lomiri inte
 ## 👑 Queen Dee, you boot my heart 💖
 
 <p align="center">
-  <img src="assets/dee/thank-you-dee.svg" alt="Animated banner for Queen Dee, Deemer_Beamer, "you boot my heart": a nurse cap wearing a crown, a stethoscope, floating hearts and a heartbeat line" width="100%">
+  <img src="assets/dee/thank-you-dee.svg" alt="Animated banner for Queen Dee, Deemer_Beamer, "you boot my heart": a crowned cap, a stethoscope, floating hearts and a heartbeat line" width="100%">
 </p>
 
 **Dear Dee (Deemer_Beamer),**
 
-You have no idea why there is always another phone on the table, why a cable is stretched across the room, or why a black screen can completely take over my brain. You have never needed to know what a kernel is.
+You have no idea why there is always another phone on the table, why a cable is stretched across the room, or why a black screen can completely take over my brain. Kernels, bootloaders and flashing might as well be another language, and you still always know the right thing to say.
 
 And still, you stay cheerful. When I hold up a phone and say "**look, it works!**", you do your very best to be excited, even when the thing that "works" is a clock on a purple background. Trust me: it counts. Every bit of it.
 
@@ -40,9 +40,11 @@ That smile is the one part of this project nobody can download, build or flash. 
 
 In nerd terms: you are my one dependency that never breaks, my favorite process to leave running, and the only notification I never want to clear. Thank you, my Queen, for the cheer, the patience and every "ooh, nice!", and for loving the person who just can't leave well enough alone.
 
-> 🩺 **Patient chart:** chronic tinkering, no known cure.  
-> 💊 **Prescription:** one Deemer_Beamer smile, taken as often as possible.  
-> 💗 **Prognosis:** excellent. Uptime: forever.
+```console
+$ systemctl status queen-dee
+● queen-dee.service - Cheerful, patient, irreplaceable
+     Active: active (cheering) since forever
+```
 
 *With all my love,*  
 **DaRipper91**
