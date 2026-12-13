@@ -354,6 +354,21 @@ The radio chip is calibrated only after **both** the Wi-Fi and Bluetooth drivers
 
 > ⚠️ The commands in `wifi-up.sh` worked when typed by hand; the script and the build script have not been run as written. Nothing loads the drivers at boot, so repeat step 2 after a restart.
 
+## SOP-15: KDE Plasma Mobile 🟨
+
+Replaces Phosh with Plasma Mobile on Wayfire. It removes the five Phosh packages, so download those first if you want to switch back offline.
+
+```bash
+sudo apt-get install plasma-mobile-wf plasma-mobile-wf-config-hwcomposer \
+  qml6-module-org-kde-kirigamiaddons-formcard qt6-svg-plugins
+sudo systemctl daemon-reload
+sudo systemctl restart plasma-mobile-wf
+```
+
+Both extra packages are needed. Without `formcard` the home screen does not load and the first-run screen is blank; without `qt6-svg-plugins` most icons are missing.
+
+> ⚠️ Run `daemon-reload` before judging it: until then the service runs as the wrong user and fails in a loop.
+
 ## 3.0 Find your symptom
 
 | You see | Section |

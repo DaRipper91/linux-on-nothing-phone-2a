@@ -20,7 +20,7 @@
 
 ## In progress when written
 
-- **KDE Plasma Mobile** installed (349 packages, replacing the five Phosh packages). The service runs with the display on; look and touch not yet confirmed.
+- **KDE Plasma Mobile** installed (349 packages, replacing the five Phosh packages). Home and lock screens draw after adding two packages the KDE package does not require: `qml6-module-org-kde-kirigamiaddons-formcard` and `qt6-svg-plugins`. Touch not yet confirmed.
   - The installer was frozen partway by a cgroup freeze of unknown cause; unfreezing it let it finish.
   - A `systemctl daemon-reload` was needed before the service picked up its hardware settings.
   - `bluebinder.service`, Droidian's Bluetooth bridge, restarts in a loop: it cannot read the Bluetooth address.
