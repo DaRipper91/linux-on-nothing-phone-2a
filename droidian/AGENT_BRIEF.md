@@ -16,13 +16,13 @@
 
 ## Hard rules
 
-1. **Never write to the phone.** Don't run `scripts/40-flash.sh`, `scripts/45-flash-stock.sh`, `fastboot flash`, `fastboot erase`, `dd` against block devices, or `05-backup-partitions.sh` with `DRY_RUN=0`. DaRipper91 flashes. You prepare and explain.
+1. **Never write to the phone.** Don't run `scripts/40-flash.sh`, `scripts/45-flash-stock.sh`, `fastboot flash`, `fastboot erase`, `dd` against block devices, or `05-backup-partitions.sh` with `DRY_RUN=0`. the owner flashes. You prepare and explain.
 2. **PRs only.** Work on a topic branch off `droidian`, push to the `fork` remote, and open a PR (GitHub) or MR (GitLab). Never push to `droidian` or the default branch directly.
 3. **Dry-run first.** Run any script you change with `DRY_RUN=1` first and paste the output in the PR.
 4. **No secrets in git.** Never commit `adaptation/**/private/` (the apt signing key).
 5. **No comments in `droidian/modules.load`.** The snippet turns each line into a `find -name` argument.
 6. **Cite evidence.** Every value you change in `kernel-info.mk` names its source in the PR description: a `REPORT.md` line, the snippet source, or a stock file.
-7. **Stop at gates.** When a task says STOP, finish the PR, summarize, and wait for DaRipper91.
+7. **Stop at gates.** When a task says STOP, finish the PR, summarize, and wait for the owner.
 
 ---
 
@@ -65,11 +65,11 @@ Restore group (b) in `pacman.config`.
 ### K5: First full build. STOP at Gate 1.
 **Do:** `DRY_RUN=0 scripts/30-build-kernel.sh`. Fix build errors in the kernel tree. Common ones on self-built GKI trees: `-Werror`, missing generated headers, and module signing (already handled in `pacman.config`). Don't silence errors with `override_dh_*` without a note in the PR.
 **Done when:** `boot.img`, `init_boot.img`, `vendor_boot.img` and `vbmeta.img` exist in `~/droidian-pacman/images/`. Run `unpack_bootimg` on each in the container and paste the headers in the PR.
-**STOP.** DaRipper91 flashes and tests Gate 1.
+**STOP.** The owner flashes and tests Gate 1.
 
 ### D1: Debug a failed boot [full-trust]
-**Input:** DaRipper91's description of what the phone did, any `dmesg` from the host, telnet output, and `/sys/fs/pstore/*` if Android boots again afterward.
-**Do:** form one hypothesis, make the smallest change that tests it, and explain what DaRipper91 should observe if it's right. One variable per flash. The usual suspects, in order:
+**Input:** the owner's description of what the phone did, any `dmesg` from the host, telnet output, and `/sys/fs/pstore/*` if Android boots again afterward.
+**Do:** form one hypothesis, make the smallest change that tests it, and explain what the owner should observe if it's right. One variable per flash. The usual suspects, in order:
 1. bad cmdline or `console=`
 2. initramfs can't find userdata (add `datapart=/dev/disk/by-partlabel/userdata`, or build UFS in)
 3. DTB mismatch (diff the decompiled built `mt6886.dtb` against `stock/unpacked/vendor_boot/dtb.dts`)
@@ -104,7 +104,7 @@ CHANGED: <files>
 EVIDENCE: <where each value came from>
 RAN: <commands, dry-run output pasted or linked>
 RISK: <what could brick or break, or "none: build-only">
-NEXT: <the next task, or STOP + what DaRipper91 should test>
+NEXT: <the next task, or STOP + what the owner should test>
 ```
 
 ## opencode notes

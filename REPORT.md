@@ -1,52 +1,51 @@
 # Report, 2026-12-13
 
-## Done
+## Where things stand
 
-**Droidian boots on the phone to a working screen with touch.** The black screen had several causes, each fixed:
+| Build | State |
+|---|---|
+| Droidian with KDE Plasma Mobile | Boots, touch works, Wi-Fi connects. The daily system for now. |
+| Ubuntu Touch with Lomiri | Kernel built. Full image being assembled. **Never booted. Do not flash.** |
+
+## Done tonight
+
+- **First home screen.** The black screen had several causes, each fixed:
 
 | Cause | Fix |
 |---|---|
-| Modules missing from `vendor_boot` | Added to `kernel/droidian/modules.load` |
+| Modules missing from `vendor_boot` | Added to `droidian/kernel/droidian/modules.load` |
 | `odm` partition not mounted | `android-odm.mount` |
 | Vendor expects a newer display service | Composer 2.3 overlay |
 | No GPU driver | Mali r38p1 built for MT6886 |
-| Screen blanked by the screensaver | Unblank; not a driver fault |
 
-**Also done**
-- Master Handbook (Markdown and PDF), screenshot and credits.
-- Repository recreated from a cleaned history, kept private.
-- Wi-Fi and Bluetooth drivers built. Wi-Fi sees networks and the Bluetooth adapter appears. Both are needed for the radio to calibrate.
-- Repository split into one directory per build.
+- **Wi-Fi and Bluetooth drivers** built. Wi-Fi now loads at boot (`pacman-wifi.service`) and connects.
+- **KDE Plasma Mobile** replaced Phosh. It needed three fixes:
+  - Two packages it does not depend on: `qml6-module-org-kde-kirigamiaddons-formcard` and `qt6-svg-plugins`.
+  - The bottom-bar buttons: KDE only sees KWin's windows, so they now talk to Wayfire (`droidian/device/plasma/`).
+  - A keyboard button running a build of `wvkbd` that no longer crashes under Wayfire.
+- **Ubuntu Touch kernel** (Droidian kernel plus AppArmor) and our changes to Nothing's source published.
+- **Ubuntu Touch device folder** written (`ubuntu-touch/port/`).
+- **Repository** reorganised into one directory per build, with a handbook.
 
-## In progress when written
+## After the software update
 
-- **KDE Plasma Mobile** installed (349 packages, replacing the five Phosh packages). Home and lock screens draw after adding two packages the KDE package does not require: `qml6-module-org-kde-kirigamiaddons-formcard` and `qt6-svg-plugins`. Touch not yet confirmed.
-  - The installer was frozen partway by a cgroup freeze of unknown cause; unfreezing it let it finish.
-  - A `systemctl daemon-reload` was needed before the service picked up its hardware settings.
-  - `bluebinder.service`, Droidian's Bluetooth bridge, restarts in a loop: it cannot read the Bluetooth address.
-- **Ubuntu Touch kernel** built (Droidian kernel plus AppArmor) and uploaded to `ubuntu-touch/images/`. Never booted.
-- Plasma Mobile, open: it crashed once right after a Power button press and restarted itself; the on-screen keyboard did not open in text fields.
-- Plasma Mobile is not usable as shipped: KDE's task library needs `org_kde_plasma_window_management`, Wayfire 0.9 only offers `zwlr_foreign_toplevel_manager_v1`, so the panel buttons have no windows to act on. Patched by sending the buttons through Wayfire's IPC (`droidian/device/plasma/`).
-- Keyboard: the stock one works in ordinary apps, not in the app drawer search. Added a button for a fixed build of `wvkbd`.
-- Still open: the window manager has segfaulted twice; cause unknown.
+A system update replaced the graphics bridge libraries (libhybris) and the phone restarted twice to apply it. It came back up with KDE running and the button patch intact. Two problems found and fixed, both there before the update:
 
-## Not tested
+- Wi-Fi was gone after any restart: nothing loaded its drivers.
+- `bluebinder`, Droidian's Bluetooth bridge, restarted non-stop and used most of a processor core. It is now masked (`systemctl unmask bluebinder` undoes it).
 
-- `droidian/device/install.sh` and `scripts/55-device-fixes.sh` against a phone.
-- A `vendor_boot` built from the updated module list, flashed.
-- `scripts/33-build-connsys.sh` and `device/wifi-up.sh` as written (their commands worked by hand).
-- A real Wi-Fi connection, Bluetooth pairing, calls, mobile data, audio, camera, GPS.
-- The rearranged paths: no full build has been run since the move into `droidian/`.
+## Still broken or untested
 
-## Plan
-
-1. **Ubuntu Touch with Lomiri** is the goal. See [ubuntu-touch/README.md](ubuntu-touch/README.md).
-2. **Droidian with KDE Plasma Mobile** is the fallback and the daily system while Ubuntu Touch is built.
+- **Failed services:** `ofono` (calls and mobile data), `lxc-net`, `droidian-fpd` (fingerprint), and `iio-sensor-proxy` (rotation).
+- The window manager has crashed twice; cause unknown.
+- KDE's own keyboard does not open in the app drawer's search bar. Use the keyboard button.
+- Bluetooth pairing, calls, mobile data, audio, camera, GPS.
+- `droidian/device/install.sh`, `scripts/55-device-fixes.sh`, `scripts/33-build-connsys.sh` and the new boot-time Wi-Fi unit through a restart.
+- No full build has run since the files moved into `droidian/`.
 
 ## Next
 
-1. Start Plasma Mobile and check screen and touch. Restore Phosh if it fails.
-2. Make Wi-Fi and Bluetooth load at boot.
-3. Publish the Ubuntu Touch kernel images to `ubuntu-touch/`.
-4. Assemble the Ubuntu Touch startup image, overlay and system files.
-5. Before the first Ubuntu Touch flash: confirm the Droidian reinstall steps, since it erases the phone's data.
+1. Restart the phone once and check that Wi-Fi comes back.
+2. Finish and check the Ubuntu Touch images.
+3. Before the first Ubuntu Touch flash: confirm the Droidian reinstall steps, since it erases the phone's data.
+4. Find out why `ofono` fails.

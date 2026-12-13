@@ -10,6 +10,7 @@ chmod 755 /usr/local/sbin/pacman-modules.sh
 sed 's/\.ko$//' /android/vendor_dlkm/lib/modules/modules.load > /etc/pacman-modules.list
 depmod "$V"
 systemctl daemon-reload
-systemctl enable android-odm.mount pacman-modules.service
+chmod 755 /usr/local/sbin/pacman-wifi.sh
+systemctl enable android-odm.mount pacman-modules.service pacman-wifi.service
 sync
 echo "installed for kernel $V; reboot the phone"

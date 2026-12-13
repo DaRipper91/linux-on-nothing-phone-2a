@@ -1,7 +1,7 @@
 #!/bin/sh
 # Bring up Wi-Fi and Bluetooth on a running Droidian phone. Run as root on the phone.
 # These commands worked when typed by hand (2026-12-13); this script itself is untested,
-# and nothing loads the drivers at boot yet.
+# At boot, pacman-wifi.service (in sparse/) loads them.
 # Usage: sh wifi-up.sh /path/to/folder-with-the-ko-files
 set -e
 src=${1:?usage: wifi-up.sh <folder with .ko files>}

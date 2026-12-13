@@ -1,0 +1,5 @@
+#!/bin/sh
+# Wi-Fi and Bluetooth drivers. The radio only calibrates once both have registered.
+for m in conninfra connfem wmt_chrdev_wifi_connac2 wlan_drv_gen4m_6886 bt_drv_6886; do modprobe "$m" || echo "FAILED: $m"; sleep 2; done
+sleep 15
+[ -c /dev/wmtWifi ] && echo 1 > /dev/wmtWifi

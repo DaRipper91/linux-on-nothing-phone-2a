@@ -1,0 +1,5 @@
+ro.product.vendor.device=pacman
+ro.product.model=Nothing Phone (2a)
+ro.product.vendor.model=Nothing Phone (2a)
+ro.product.vendor.manufacturer=Nothing
+ro.hardware.egl=mali

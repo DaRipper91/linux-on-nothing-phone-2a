@@ -1,0 +1,11 @@
+# Ubuntu Touch (Halium 13) on the Nothing Phone (2a) "pacman", MediaTek MT6886.
+deviceinfo_name="Nothing Phone (2a)"
+deviceinfo_manufacturer="Nothing"
+deviceinfo_codename="pacman"
+deviceinfo_arch="aarch64"
+deviceinfo_ubuntu_touch_release="24.04-1.x"
+deviceinfo_halium_version="13"
+deviceinfo_bootimg_header_version="4"
+deviceinfo_ramdisk_compression="lz4"
+deviceinfo_rootfs_image_sector_size="4096"
+deviceinfo_system_partition_size="4500M"

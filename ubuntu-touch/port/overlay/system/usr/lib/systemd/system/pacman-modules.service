@@ -1,0 +1,13 @@
+[Unit]
+Description=Nothing Phone (2a) kernel modules (GPU, touch and more)
+Before=lxc@android.service lightdm.service
+After=local-fs.target systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/pacman-modules.sh
+TimeoutStartSec=180
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Nothing Phone (2a) Wi-Fi and Bluetooth drivers
+After=pacman-modules.service lxc@android.service NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/pacman-wifi.sh
+
+[Install]
+WantedBy=multi-user.target

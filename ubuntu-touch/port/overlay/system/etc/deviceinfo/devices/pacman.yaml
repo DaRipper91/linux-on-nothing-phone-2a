@@ -1,0 +1,8 @@
+pacman:
+  Vendor: Nothing
+  PrettyName: Nothing Phone (2a)
+  DeviceType: phone
+  GridUnit: 23
+  OfonoPlugin: binder
+  OfonoImplementsIms: true
+  VibrateDurationExtraMs: 30
