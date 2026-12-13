@@ -204,6 +204,8 @@ For the complete sequence — stock downgrade, adaptation / rootfs, Gate 2 / Gat
 
 ### 6) From a booted Droidian to a working screen
 
+The full step-by-step, with troubleshooting, is in the **[Master Handbook](docs/HANDBOOK.md)**.
+
 Flashing the kernel is not enough on its own: the phone boots but the screen stays black until the steps below are done.
 
 1. **Install the Droidian root filesystem.** The tested route used the official API 33 `rootfs.img` and devtools from Droidian's nightlies, copied to `userdata` by hand. No script here does that step yet.
@@ -401,3 +403,27 @@ Keep future edits evidence-based: if a value carries `[VERIFY]`, treat it as unp
 <p align="center">
   <sub>Signal Amber / Boot Trace Console · assets reproducible from <code>docs/assets/src/</code> · no preloader/lk writes</sub>
 </p>
+
+## Credits
+
+This project is mostly other people's work, put together for one phone.
+
+| Project | What it gives this port |
+|---|---|
+| [Droidian](https://droidian.org) ([GitHub](https://github.com/droidian)) | The Debian-based system, root filesystem, devtools, kernel packaging and build containers |
+| [Halium](https://halium.org) and [libhybris](https://github.com/libhybris/libhybris) | The layer that lets Linux use Android's hardware drivers |
+| [Debian](https://www.debian.org) | The distribution underneath |
+| [Phosh](https://phosh.mobi) and phoc | The mobile interface and compositor |
+| [LineageOS](https://lineageos.org) | The base of Halium 13's Android container |
+| [Nothing (NothingOSS)](https://github.com/NothingOSS) | Kernel and out-of-tree module sources for the 2a |
+| MediaTek and Arm | The SoC drivers and the Mali GPU driver in those sources |
+| [droidian-devices/common_fragments](https://github.com/droidian-devices/common_fragments) | Kernel configuration fragments |
+| [mer-hybris/mer-kernel-check](https://github.com/mer-hybris/mer-kernel-check) | Kernel configuration checker |
+| `aosp-kernel` notes in [`third_party/aosp-kernel`](third_party/aosp-kernel) | GKI kernel reference, under its own GPL-3.0 licence |
+| [spike0en/nothing_archive](https://github.com/spike0en/nothing_archive) | Archived stock firmware |
+| [OrangeFox Recovery](https://orangefox.download) and [Magisk](https://github.com/topjohnwu/Magisk) | Recovery and root used for backups |
+| [Fedora](https://fedoraproject.org) and [distrobox](https://distrobox.it) | The optional container on top |
+
+**Built by** [DaRipper91](https://github.com/DaRipper91), with AI coding agents doing much of the build work and debugging: Claude Code (Anthropic), Codex (OpenAI) and opencode.
+
+The trademarks belong to their owners. This project is not affiliated with or endorsed by Nothing, Droidian, MediaTek or Arm.
