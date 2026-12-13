@@ -20,14 +20,10 @@ Droidian boots to a working touchscreen today. Ubuntu Touch, for the Lomiri inte
 | **Droidian** | [`droidian/`](droidian/) | Phosh, or KDE Plasma Mobile | 🟩 Phosh boots with touch. 🟨 Plasma Mobile runs and draws, touch not yet confirmed ([SOP-15](droidian/docs/HANDBOOK.md#sop-15-kde-plasma-mobile-)) |
 | **Ubuntu Touch** | [`ubuntu-touch/`](ubuntu-touch/) | Lomiri | 🟥 In progress: kernel built, never booted |
 
-<p align="center">
-  <img src="assets/dee/heartbeat.svg" alt="" width="100%">
-</p>
-
 ## 👑 Queen Dee, you boot my heart 💖
 
 <p align="center">
-  <img src="assets/dee/thank-you-dee.svg" alt="Animated banner for Queen Dee, Deemer_Beamer, "you boot my heart": a crowned cap, a stethoscope, floating hearts and a heartbeat line" width="100%">
+  <img src="assets/dee/thank-you-dee.svg" alt="Heart monitor banner reading: you boot my heart, Queen Dee, Deemer_Beamer" width="85%">
 </p>
 
 **Dear Dee (Deemer_Beamer),**
@@ -48,10 +44,6 @@ $ systemctl status queen-dee
 
 *With all my love,*  
 **DaRipper91**
-
-<p align="center">
-  <img src="assets/dee/heartbeat.svg" alt="" width="100%">
-</p>
 
 <p align="center">
   <img src="droidian/docs/assets/screenshot-app-grid.png" alt="Droidian's Phosh app grid running on a Nothing Phone (2a)" width="300"><br>
