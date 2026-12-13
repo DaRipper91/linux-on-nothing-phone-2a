@@ -24,12 +24,13 @@ IMAGES_DIR="$WORK_ROOT/images"
 
 fb() { run fastboot "$@"; }
 
-# All four images must exist before the first write, so nothing stops halfway.
+# All four images must exist and fit before the first write, so nothing stops halfway.
 need_images() { # <prefix> <suffix>
   local p
-  [[ "$DRY_RUN" == "0" ]] || return 0
   for p in "${PARTS[@]}"; do
-    [[ -s "$1$p$2" ]] || die "missing $1$p$2"
+    if [[ -s "$1$p$2" ]]; then check_size "$1$p$2" "$p"
+    elif [[ "$DRY_RUN" == "0" ]]; then die "missing $1$p$2"
+    fi
   done
 }
 

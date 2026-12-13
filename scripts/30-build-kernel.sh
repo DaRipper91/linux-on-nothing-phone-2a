@@ -65,7 +65,12 @@ if (( ! found )); then
   rm -rf "$tmp"
 fi
 
+if [[ -s "$IMAGES_DIR/init_boot.img" && -s "$IMAGES_DIR/vendor_boot.img" ]]; then
+  python3 -I "$STARTER_ROOT/scripts/tools/fit-init-boot.py" "$IMAGES_DIR" "$PART_SIZE_init_boot" "$PART_SIZE_vendor_boot"
+fi
+
 for img in boot init_boot vendor_boot vbmeta; do
-  if [[ -s "$IMAGES_DIR/$img.img" ]]; then ok "$img.img ready"; else warn "$img.img missing or empty"; fi
+  if [[ -s "$IMAGES_DIR/$img.img" ]]; then check_size "$IMAGES_DIR/$img.img" "$img"; ok "$img.img ready"
+  else warn "$img.img missing or empty"; fi
 done
 info "Next: AGENT_BRIEF task K3 (diff kernel.config vs stock.config), then scripts/40-flash.sh kernel"

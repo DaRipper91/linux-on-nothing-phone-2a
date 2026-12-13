@@ -41,6 +41,13 @@ placeholder_check() {
   ((${#bad[@]} == 0)) || die "fill these in config/pacman.env first: ${bad[*]}"
 }
 
+# check_size <image> <partition> — refuse an image its partition cannot hold.
+check_size() {
+  local var="PART_SIZE_$2" size
+  size=$(stat -c %s "$1")
+  ((size <= ${!var})) || die "$1 is $size bytes; the $2 partition holds ${!var}"
+}
+
 confirm() {
   # confirm "question" — require typing the word YES. Skipped in dry-run.
   [[ "$DRY_RUN" != "0" ]] && return 0

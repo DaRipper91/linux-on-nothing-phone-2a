@@ -20,6 +20,7 @@
 | `scripts/40-flash.sh` | stays here | Flashes Droidian; with `45`, the only scripts that write to the phone. `kernel`, `rootfs <img>`, `restore <backup>`, `restore-recovery <backup>`. Keeps the recovery slot intact. Checks the product is Pacman, asks for YES | none. You run it, never an agent |
 | `scripts/50-fedora-distrobox.sh` | copy to the phone (`~`) | Installs podman and distrobox, creates the Fedora box, upgrades it, exports apps | `EXPORT_APPS`, `EXTRA_PACKAGES`, `FEDORA_IMAGE` (env vars) |
 | `scripts/tools/check-fragments.py` | stays here | Checks that each requested kernel option survived the merge; diffs against stock config | none |
+| `scripts/tools/fit-init-boot.py` | Moves the initramfs from the oversized `init_boot.img` into `vendor_boot.img` and drops the duplicate in `boot.img`; run by `30-build-kernel.sh`. |
 | `kernel/debian/kernel-info.mk` | `$KERNEL_DIR/debian/` | Droidian kernel packaging settings: GKI header v4, init_boot, vendor_boot, DTB, toolchain, flash info | values tagged `[VERIFY]` (task K1) |
 | `kernel/debian/rules` | `$KERNEL_DIR/debian/` | Standard Droidian rules (includes `kernel-snippet.mk`) | none |
 | `kernel/debian/source/format` | `$KERNEL_DIR/debian/source/` | `3.0 (native)` | none |
