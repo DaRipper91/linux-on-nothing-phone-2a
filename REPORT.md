@@ -49,3 +49,12 @@ A system update replaced the graphics bridge libraries (libhybris) and the phone
 2. Plan the first Ubuntu Touch boot.
 3. Before the first Ubuntu Touch flash: confirm the Droidian reinstall steps, since it erases the phone's data.
 4. Find out why `ofono` fails.
+
+## Update: Ubuntu Touch first boot (2026-12-13)
+
+This replaces the "never booted" lines above. Details are in [`ubuntu-touch/README.md`](ubuntu-touch/README.md).
+
+- Ubuntu Touch boots to Lomiri using Droidian's boot images. Its own boot images boot-loop.
+- A black logo on first boot was the unmounted `odm` partition. Fixed.
+- Top bar fitted to the camera cutout and corners; system image grown to 16 GB.
+- Open: sound, random reboots (charger driver panic), lag, no AppArmor.

@@ -13,12 +13,12 @@
 # Linux on Nothing Phone (2a)
 
 **Linux on a real Nothing Phone (2a): codename `pacman`, MediaTek MT6886.**  
-Droidian boots to a working touchscreen today. Ubuntu Touch, for the Lomiri interface, is being built. This is a dry-run-first port kit: scripts, kernel packaging, drivers, guarded fastboot flashing, and the paper trail required when the phone misbehaves mid-bring-up.
+Droidian boots to a working touchscreen today. Ubuntu Touch, for the Lomiri interface, now boots too, experimentally. This is a dry-run-first port kit: scripts, kernel packaging, drivers, guarded fastboot flashing, and the paper trail required when the phone misbehaves mid-bring-up.
 
 | Build | Folder | Interface | State |
 |---|---|---|---|
 | **Droidian** | [`droidian/`](droidian/) | Phosh, or KDE Plasma Mobile | 🟩 Phosh boots with touch. 🟨 Plasma Mobile runs with patched buttons and keyboard; the window manager has crashed twice ([SOP-15](droidian/docs/HANDBOOK.md#sop-15-kde-plasma-mobile-)) |
-| **Ubuntu Touch** | [`ubuntu-touch/`](ubuntu-touch/) | Lomiri | 🟥 Images built, never booted: do not flash |
+| **Ubuntu Touch** | [`ubuntu-touch/`](ubuntu-touch/) | Lomiri | 🟨 Boots to Lomiri with Droidian's boot images. Experimental |
 
 <p align="center">
   <img src="droidian/docs/assets/screenshot-app-grid.png" alt="Droidian's Phosh app grid running on a Nothing Phone (2a)" width="300"><br>
@@ -309,7 +309,7 @@ Key knobs in [`config/pacman.env`](droidian/config/pacman.env): `KERNEL_FORK`, `
 │   ├── docs/                  # HANDBOOK (.md/.pdf), guides, device notes, assets
 │   ├── team/                  # team service / timer
 │   └── third_party/           # reference material under its own licences
-└── ubuntu-touch/              # Ubuntu Touch build (in progress)
+└── ubuntu-touch/              # Ubuntu Touch: boot images, port, tweaks
     └── kernel/                # AppArmor fragment and build script
 ```
 

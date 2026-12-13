@@ -1,0 +1,13 @@
+# Keeps the system image writable, like a desktop install.
+# Install: copy to /usr/lib/systemd/system/, then `sudo systemctl enable writable-root`.
+[Unit]
+Description=Remount the system image read-write
+After=local-fs.target systemd-remount-fs.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/mount -o remount,rw /
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

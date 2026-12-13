@@ -1,6 +1,6 @@
 # Ubuntu Touch device folder for the Nothing Phone (2a)
 
-**Experimental. Nothing built from this has booted.**
+**Experimental.** The system image built from this boots with Droidian's boot images; the boot images it builds boot-loop. Newer fixes in `overlay/` have not been through `build.sh` yet. See [`../README.md`](../README.md).
 
 `build.sh` assembles the images from the kernel packages and the Mali and Wi-Fi modules; the comment at its top shows how to run it. `overlay/` holds this phone's settings and `deviceinfo` its description.
 

@@ -1,6 +1,6 @@
 # Ubuntu Touch images (2026-12-13, experimental)
 
-> **These have never booted on a phone. Flashing them can leave your phone unusable, and switching to Ubuntu Touch erases what is on it.** Use them only if you know how to recover a MediaTek device.
+> **The boot images here boot-looped on the phone. Do not flash them.** The system image (`ubuntu.img`) does boot when used with Droidian's boot images: see [`../README.md`](../README.md). Know how to recover a MediaTek device first.
 
 | File | Goes to | What it is |
 |---|---|---|
