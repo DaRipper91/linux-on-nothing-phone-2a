@@ -6,14 +6,12 @@ Ubuntu Touch is where Lomiri runs. Droidian's packages have no plugin that lets 
 
 ## What is here
 
-- [`images/`](images/): the built kernel, not yet bootable as Ubuntu Touch.
-- `kernel/ubuntu-touch.config`: the one change on top of the Droidian kernel, AppArmor.
-- `kernel/build.sh`: builds that kernel in its own copy of the source on the build host.
+- [`images/`](images/): the boot images. The system image is on the [releases page](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases).
+- [`port/`](port/): this phone's settings and the script that builds the images.
+- `kernel/`: the AppArmor kernel setting and the kernel build script.
 
 ## Still to do
 
-1. Ubuntu Touch startup image (`initramfs-tools-halium`) in place of Droidian's.
-2. Device overlay (display, modules, USB), based on the UBports Halium 13 MediaTek reference port.
-3. System files (UBports 24.04 root filesystem and Android system image).
-4. Check whether 5.15 needs extra AppArmor patches.
-5. First boot, with Droidian ready to reinstall.
+1. First boot, with Droidian ready to reinstall.
+2. Check whether 5.15 needs extra AppArmor patches.
+3. Display, touch, Wi-Fi and modem on a real boot.

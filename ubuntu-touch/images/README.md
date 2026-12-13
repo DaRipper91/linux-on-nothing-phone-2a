@@ -1,16 +1,16 @@
-# Ubuntu Touch kernel images (2026-12-13)
+# Ubuntu Touch images (2026-12-13, experimental)
 
-**Do not flash these as they are. This is only the kernel part of Ubuntu Touch, and it has never booted.**
+> **These have never booted on a phone. Flashing them can leave your phone unusable, and switching to Ubuntu Touch erases what is on it.** Use them only if you know how to recover a MediaTek device.
 
-| File | What it is |
-|---|---|
-| `boot.img.xz` | Kernel 5.15.104-nothing-pacman with AppArmor |
-| `vendor_boot.img.xz` | Early modules and device tree from the same build |
-| `vbmeta.img.xz` | Verification off |
-| `kernel.config` | The full configuration used |
+| File | Goes to | What it is |
+|---|---|---|
+| `boot.img.xz` | `boot` | Kernel 5.15.104-nothing-pacman with AppArmor |
+| `init_boot.img.xz` | `init_boot` | Halium startup image |
+| `vendor_boot.img.xz` | `vendor_boot` | Early modules and device tree |
+| `vbmeta.img.xz` | `vbmeta` | Verification off |
+| `ubuntu.img.zst` ([release download](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases)) | the data partition, as `ubuntu.img` | Ubuntu Touch 24.04-1.x with Lomiri, the Halium 13 Android system and this phone's settings |
 
-`init_boot` is left out on purpose: this build's copy holds Droidian's startup image, and Ubuntu Touch needs its own.
+- **If Droidian is installed**, its `rootfs.img` on the data partition is picked first. It has to be moved or removed before Ubuntu Touch can start.
+- **This is a debugging build:** USB debugging (ADB) accepts any computer without asking. Do not use it as an everyday system.
 
-The `module_layout` fingerprint matches the Droidian kernel, so the drivers in `../../droidian/drivers/` are expected to load. Not tested.
-
-Source: Nothing's kernel tree plus [`../../droidian/kernel/patches`](../../droidian/kernel/patches) and [`../kernel/ubuntu-touch.config`](../kernel/ubuntu-touch.config). Check the files with `sha256sum -c SHA256SUMS`.
+Built by [`../port/build.sh`](../port/build.sh). Kernel source: Nothing's tree plus [`../../droidian/kernel/patches`](../../droidian/kernel/patches) and [`../kernel/ubuntu-touch.config`](../kernel/ubuntu-touch.config). Check files with `sha256sum -c SHA256SUMS`.

@@ -5,7 +5,7 @@
 | Build | State |
 |---|---|
 | Droidian with KDE Plasma Mobile | Boots, touch works, Wi-Fi connects. The daily system for now. |
-| Ubuntu Touch with Lomiri | Kernel built. Full image being assembled. **Never booted. Do not flash.** |
+| Ubuntu Touch with Lomiri | Images built and published. **Never booted. Do not flash.** |
 
 ## Done tonight
 
@@ -46,6 +46,6 @@ A system update replaced the graphics bridge libraries (libhybris) and the phone
 ## Next
 
 1. Restart the phone once and check that Wi-Fi comes back.
-2. Finish and check the Ubuntu Touch images.
+2. Plan the first Ubuntu Touch boot.
 3. Before the first Ubuntu Touch flash: confirm the Droidian reinstall steps, since it erases the phone's data.
 4. Find out why `ofono` fails.
