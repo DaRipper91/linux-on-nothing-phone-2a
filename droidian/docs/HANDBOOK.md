@@ -53,7 +53,8 @@ It is not Android. Play Store apps do not run.
 | Sensors | ⬜ untested | The proximity driver loads |
 | Audio | 🟥 broken | The sound card driver crashes the kernel, so it stays unloaded |
 | Brightness, battery, charging | ⬜ untested | |
-| Wi-Fi, Bluetooth, GPS | ⬜ untested | |
+| Wi-Fi, Bluetooth | 🟨 drivers work when loaded by hand | see SOP-14 |
+| GPS | ⬜ untested | |
 | Mobile data, calls, SMS | ⬜ untested | |
 | Camera, flashlight, vibration, fingerprint, Glyph | ⬜ untested | |
 | Fedora container | ⬜ untested | |
@@ -123,7 +124,7 @@ configure → back up → stock 2.6 → back up again → build kernel → flash
 1. Clone the project:
    ```bash
    git clone https://github.com/DaRipper91/droidian-nothing-phone-2a.git
-   cd droidian-nothing-phone-2a
+   cd droidian-nothing-phone-2a/droidian
    ```
 2. Edit `config/pacman.env`. Set at least:
    ```bash
@@ -326,7 +327,7 @@ ssh -t droidian@10.15.19.82 'bash ~/50-fedora-distrobox.sh'              # dry r
 ssh -t droidian@10.15.19.82 'DRY_RUN=0 bash ~/50-fedora-distrobox.sh'
 ```
 
-Then `distrobox enter fedora`. The phone needs internet access, and Wi-Fi is untested.
+Then `distrobox enter fedora`. The phone needs internet access (see SOP-14 for Wi-Fi).
 
 ## SOP-13: Return to Android ⬜
 
@@ -340,6 +341,18 @@ Then `distrobox enter fedora`. The phone needs internet access, and Wi-Fi is unt
 ---
 
 # 🦄 Part 3: Troubleshooting
+
+## SOP-14: Wi-Fi and Bluetooth 🟨
+
+The phone's stock radio drivers refuse to load on this kernel (`disagrees about version of symbol module_layout`), so they are rebuilt.
+
+1. Build them: `DRY_RUN=0 scripts/33-build-connsys.sh`, or use the prebuilt files in `drivers/wifi-bt/` if your kernel is `5.15.104-nothing-pacman`.
+2. Copy the `.ko` files and `device/wifi-up.sh` to the phone, then run `sudo sh wifi-up.sh <folder>`.
+3. Connect from **Settings → Wi-Fi** on the phone.
+
+The radio chip is calibrated only after **both** the Wi-Fi and Bluetooth drivers have registered. With only the Wi-Fi driver, switching the radio on times out with `wlan_func_on_by_chrdev ... Timeout, pre_cal_flow: 0` and nothing mentions Bluetooth.
+
+> ⚠️ The commands in `wifi-up.sh` worked when typed by hand; the script and the build script have not been run as written. Nothing loads the drivers at boot, so repeat step 2 after a restart.
 
 ## 3.0 Find your symptom
 
@@ -721,7 +734,7 @@ python3 scripts/tools/check-fragments.py --help
 2. Run `55-device-fixes.sh` against a clean install.
 3. Script the root filesystem install (SOP-7).
 4. Audio: find why the sound card driver panics.
-5. Wi-Fi and Bluetooth: build Nothing's out-of-tree `connectivity` modules.
+5. Wi-Fi and Bluetooth: make the drivers load at boot and test a real connection and pairing (SOP-14).
 6. Test modem, sensors, camera and power management.
 
 ---

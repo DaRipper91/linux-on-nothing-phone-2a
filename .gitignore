@@ -3,5 +3,5 @@
 *.7z
 __pycache__/
 .audit/
-third_party/frag61/
-third_party/mer-kernel-check/
+droidian/third_party/frag61/
+droidian/third_party/mer-kernel-check/

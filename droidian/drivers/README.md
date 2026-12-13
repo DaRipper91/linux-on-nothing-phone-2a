@@ -1,0 +1,13 @@
+# Prebuilt drivers (Droidian, kernel 5.15.104-nothing-pacman)
+
+Built from Nothing's published out-of-tree module sources (see `MODULES_UPSTREAM` and
+`MODULES_BRANCH` in [`../config/pacman.env`](../config/pacman.env)), debug symbols stripped.
+They only load into the kernel built by this kit. Check with `uname -r`.
+
+| Folder | Modules | Rebuild with | State |
+|---|---|---|---|
+| `mali/` | GPU (`/dev/mali0`) | `scripts/32-build-mali.sh` | Proven: the home screen needs it |
+| `wifi-bt/` | Wi-Fi and Bluetooth | `scripts/33-build-connsys.sh` | Wi-Fi sees networks, Bluetooth adapter appears. Pairing and a real connection untested |
+
+Wi-Fi only works with the Bluetooth driver also loaded. Load them with
+[`../device/wifi-up.sh`](../device/wifi-up.sh); they do not load at boot yet.
