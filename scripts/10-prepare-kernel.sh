@@ -65,6 +65,10 @@ fi
 install_once "$frag_tmp/halium.config"    "$KERNEL_DIR/droidian/common_fragments/halium.config"
 install_once "$frag_tmp/droidian.config"  "$KERNEL_DIR/droidian/common_fragments/droidian.config"
 install_once "$frag_tmp/container.config" "$KERNEL_DIR/droidian/container.config"
+# Autogroup off, as on the stock 2a kernel. With it on, MediaTek's aee_hangdet
+# module fails to link (autogroup_path is not exported) and signal_struct no
+# longer matches what stock vendor modules were built against.
+run sed -i 's/^CONFIG_SCHED_AUTOGROUP=y$/# CONFIG_SCHED_AUTOGROUP is not set/' "$KERNEL_DIR/droidian/container.config"
 
 # 5. Pin KERNEL_BASE_VERSION to the tree's Makefile ---------------------------
 if [[ "$DRY_RUN" == "0" ]]; then
