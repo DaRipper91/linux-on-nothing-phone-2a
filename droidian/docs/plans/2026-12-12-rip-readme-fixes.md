@@ -1,5 +1,7 @@
 # rip-readme fix plan — droidian-nothing-phone-2a
 
+**Historical plan, preserved as written.** Repository name, visibility, paths, empty checklists and pre-boot coverage gaps below describe 2026-12-12. They are not current instructions or status. See [REPORT.md](../../../REPORT.md) and the [docs index](../README.md) for the present builds and evidence.
+
 Source audit: `.audit/rip-readme/SCRATCH.md` (2026-12-12, `readme_check.py` exit 0, 11 findings, 0 HIGH, clean pass: Yes)
 Repo: ~/droidian-nothing-phone-2a
 Branch: docs/readme-forge (PR #1 open against main)

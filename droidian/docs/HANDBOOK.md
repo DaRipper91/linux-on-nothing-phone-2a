@@ -8,6 +8,8 @@
 
 Installation, operation, troubleshooting and internals of Droidian (Debian with the Phosh mobile interface) on the Nothing Phone (2a). The project reached a working home screen on real hardware on 2026-12-13. Ubuntu Touch also boots on the phone: see [SOP-16](#sop-16-ubuntu-touch-).
 
+**Documentation reconciled 2026-12-14.** This handbook covers Droidian and its shared boot stack. The [development report](../../REPORT.md) records all five distros and release contents. [Sailfish](../../sailfish/README.md) and [FuriOS](../../furios/README.md) reached working mobile interfaces; [Arch](../../arch/README.md) boots and draws a panel test pattern, but no desktop/login screen has appeared and development is paused. No new hardware test or complete rebuild was performed for this documentation update. The PDF is generated from this Markdown; see [PDF generation](#pdf-generation).
+
 > ⚠️ **Watch Out:** this procedure erases the phone and replaces its operating system. A mistake can cost you the phone, or its IMEI and radio calibration. Read Part 2 to the end before you type anything.
 
 ## Contents
@@ -50,17 +52,19 @@ It is not Android. Play Store apps do not run.
 | Touch | 🟨 partial | Detected and usable; first-run setup was rough |
 | Screen off and on (Power) | 🟨 partial | Works; deep sleep untested |
 | USB networking and SSH | 🟩 works | `droidian@10.15.19.82` |
-| Sensors | ⬜ untested | The proximity driver loads |
+| Sensors | 🟥 / ⬜ | `iio-sensor-proxy` failed; auto-rotation unavailable, individual sensor behavior untested |
 | Audio | 🟥 broken | The sound card driver crashes the kernel, so it stays unloaded |
 | Brightness, battery, charging | ⬜ untested | |
 | Wi-Fi | 🟩 connects | Loads at boot, not yet checked through a restart. See SOP-14 |
 | Bluetooth | 🟨 adapter appears | Pairing untested |
 | GPS | ⬜ untested | |
-| Mobile data, calls, SMS | ⬜ untested | |
-| Camera, flashlight, vibration, fingerprint, Glyph | ⬜ untested | |
+| Mobile data, calls | 🟥 unavailable | `ofono` failed; no working telephony demonstrated |
+| SMS | ⬜ untested | Failed telephony service is not a successful SMS test |
+| Fingerprint | 🟥 unavailable | `droidian-fpd` failed |
+| Camera, flashlight, vibration, Glyph | ⬜ untested | |
 | Fedora container | ⬜ untested | |
 
-> ⚠️ **Watch Out:** do not rely on this phone for calls or emergencies. Calls are untested and audio is off.
+> ⚠️ **Watch Out:** do not rely on this phone for calls or emergencies. The telephony service failed and audio is off.
 
 ## 1.3 First five minutes
 
@@ -108,7 +112,7 @@ It is not Android. Play Store apps do not run.
 
 1. **Never write `preloader` or `lk`.** They keep fastboot reachable. The project's stock flasher refuses them.
 2. **Back up first.** `nvram`, `nvdata`, `nvcfg`, `protect1` and `protect2` hold your IMEI and radio calibration. No downloadable image restores them.
-3. **Dry-run first.** Every script prints what it would do until you set `DRY_RUN=0`.
+3. **Dry-run within its scope.** The numbered Droidian host scripts have dry-run guards; direct device installers and sibling distro preparation/build scripts act directly. Setting `DRY_RUN=1` does not guard arbitrary phone commands.
 4. **Keep the backup private.** It contains your IMEI and app tokens. Never put it on shared storage unencrypted.
 5. **Do not count on mtkclient.** Its download agent is rejected on this phone (`DAA_SIG_VERIFY_FAILED`).
 
@@ -148,10 +152,12 @@ Needs root over `adb` (Magisk, or a custom recovery such as OrangeFox).
 
 ```bash
 ./scripts/05-backup-partitions.sh              # lists what it would copy
-DRY_RUN=0 ./scripts/05-backup-partitions.sh    # copies and checksums
+INCLUDE_SUPER=1 DRY_RUN=0 ./scripts/05-backup-partitions.sh    # copies and checksums
 ```
 
-The script copies every partition except `userdata` (and `super`, unless `INCLUDE_SUPER=1`). It verifies each copy by SHA-256 and writes `MISMATCHES` if any differs. Copy the finished folder to a second drive.
+The script copies named partitions while skipping `userdata`, `otp`, and whole-device block aliases (`sda`, `sdb`, `sdc`, `mmcblk0`). Its default also skips `super`; the full stock-undo example above explicitly includes it with `INCLUDE_SUPER=1`. It verifies each copy by SHA-256 and writes `MISMATCHES` if any differs. Copy the finished folder to a second drive.
+
+**Full stock-undo prerequisite:** `45-flash-stock.sh undo` requires `super.img`; the default backup omits it. Before relying on that recovery route, use `INCLUDE_SUPER=1 DRY_RUN=0 ./scripts/05-backup-partitions.sh` and confirm a verified `super.img` exists. Allow roughly 9 GB extra storage for that partition. A boot-set-only restore is a different operation and cannot restore a replaced system partition.
 
 ## SOP-3: Put Nothing OS 2.6 underneath ⬜
 
@@ -171,7 +177,7 @@ Droidian needs an Android 13 vendor image (API 33). Nothing OS 2.6 ships one. Ne
 
 > ⚠️ **Data Not Provided in Source Document.** The cause of the "data corrupt" screen was never found.
 
-## SOP-4: Build the kernel ✅
+## SOP-4: Build the kernel 🟨
 
 ```bash
 DRY_RUN=0 ./scripts/10-prepare-kernel.sh    # clone Nothing's kernel, add Droidian packaging
@@ -189,7 +195,7 @@ Results:
 | `~/droidian-pacman/images/vendor_boot.img` | First-stage modules and the Halium initramfs |
 | `~/droidian-pacman/images/vbmeta.img` | Verification disabled |
 
-> 🟨 The module list in this repository now includes the four display modules the first build omitted. No image built from the new list has been flashed. The tested image had those four appended by hand.
+> 🟨 The original kernel build worked, but no complete build has been verified since the directory move. The module list now includes the four display modules the first build omitted. No image built from the new list has been flashed. The tested image had those four appended by hand.
 
 ## SOP-5: Flash the kernel ✅
 
@@ -295,6 +301,8 @@ It builds `mali_kbase_mt6886.ko`, `mali_mgm_mt6886.ko` and `mali_prot_alloc_mt68
 
 ## SOP-10: Install the device fixes 🟨
 
+The underlying fixes worked when applied manually. `55-device-fixes.sh` and `device/install.sh` have not been run against a clean phone in their present form. A copied module or active unit alone is not proof of a working feature.
+
 ```bash
 ./scripts/55-device-fixes.sh               # shows what it would send
 DRY_RUN=0 ./scripts/55-device-fixes.sh     # type YES, then the phone's sudo password
@@ -328,7 +336,7 @@ ssh -t droidian@10.15.19.82 'bash ~/50-fedora-distrobox.sh'              # dry r
 ssh -t droidian@10.15.19.82 'DRY_RUN=0 bash ~/50-fedora-distrobox.sh'
 ```
 
-Then `distrobox enter fedora`. The phone needs internet access (see SOP-14 for Wi-Fi).
+Then `distrobox enter fedora`. The phone needs internet access (see SOP-14 for Wi-Fi). This is an untested recipe: Fedora container startup and exported GUI applications have not been demonstrated on the phone.
 
 ## SOP-13: Return to Android ⬜
 
@@ -370,7 +378,7 @@ sudo systemctl restart plasma-mobile-wf
 
 Both extra packages are needed. Without `formcard` the home screen does not load and the first-run screen is blank; without `qt6-svg-plugins` most icons are missing.
 
-> ⚠️ **Buttons need a patch:** stock, the bottom bar's buttons do nothing, because KDE cannot see Wayfire's windows. Apply [`device/plasma`](../device/plasma/README.md). The stock keyboard opens by itself in ordinary apps but not in the app drawer's search bar; the same folder adds a keyboard button for that.
+> ⚠️ **Buttons need a patch:** stock, the bottom bar's buttons do nothing, because KDE cannot see Wayfire's windows. Apply [`device/plasma`](../device/plasma/README.md). The stock keyboard opens by itself in ordinary apps but not in the app drawer's search bar; the same folder adds a keyboard button for that. The window manager crashed twice in the recorded session, so this is not a stability claim.
 
 > ⚠️ Run `daemon-reload` before judging it: until then the service runs as the wrong user and fails in a loop.
 
@@ -580,7 +588,7 @@ ping 10.15.19.82
 
 ## 3.7 The phone restarts on its own
 
-A kernel panic. The known trigger is loading the sound card driver (`mt6886-mt6368`). The loader skips every audio module for this reason.
+A restart may be a kernel panic, a distro fallback timer, a power-key action, or a normal reboot: inspect logs before assigning a cause. The known Droidian panic trigger is loading the sound card driver (`mt6886-mt6368`); the loader skips audio modules for this reason. Ubuntu Touch separately recorded an `aw32280_charger` panic. Arch had a panic with no confirmed cause; do not assume it is the same fault.
 
 ```bash
 sudo ls /sys/fs/pstore
@@ -645,8 +653,8 @@ sudo cat /sys/kernel/debug/devices_deferred
 ## 4.1 The stack
 
 ```text
-Fedora (distrobox, optional)
-Phosh on phoc (compositor)
+Fedora (distrobox, optional and untested)
+Phosh on phoc, or patched Plasma Mobile on Wayfire
 Droidian trixie                                    ← userdata
 libhybris / Halium 13  ⇄  Android container (lxc)
 Linux 5.15.104 GKI + MediaTek modules              ← boot, vendor_boot, vbmeta
@@ -740,7 +748,7 @@ Three drivers are blocked from auto-loading in `/etc/modprobe.d/pacman.conf`: `m
 
 | Path | Content |
 |---|---|
-| `config/pacman.env` | The one configuration file every script reads |
+| `config/pacman.env` | Shared configuration for numbered Droidian host scripts; the standalone Fedora helper has its own defaults |
 | `config/keys/` | Public signing keys for the build containers |
 | `scripts/` | Numbered steps; `lib.sh` holds the shared safety helpers |
 | `scripts/tools/` | Config checker, `init_boot` fitter, build team, third-party fetcher |
@@ -751,9 +759,11 @@ Three drivers are blocked from auto-loading in `/etc/modprobe.d/pacman.conf`: `m
 | `team/` | Optional multi-agent build loop |
 | `third_party/` | Borrowed tools and their pinned versions |
 
-Ubuntu Touch lives beside this folder, in `../ubuntu-touch/`.
+Ubuntu Touch, Sailfish, FuriOS and Arch live beside `droidian/`. Their READMEs describe different preparation requirements and boot-selection behavior. The kernel/boot stack is shared; a working Droidian screen does not validate the sibling distro builders.
 
 ## 5.2 Script conventions
+
+These conventions describe numbered Droidian host scripts. They are not implemented by every script in the repository: direct device helpers, Ubuntu Touch build scripts and sibling distro preparations act directly.
 
 - Source `lib.sh`. It sets strict mode and loads the configuration.
 - Wrap every change in `run`, so the default dry run only prints.
@@ -782,7 +792,7 @@ python3 scripts/tools/check-fragments.py --help
 - Never commit firmware images, partition dumps, signing keys or passwords.
 - Attach evidence: a log, a command's output or a photo.
 - Mark unproven values `[VERIFY]` and leave them marked until a device confirms them.
-- Only `40-flash.sh` and `45-flash-stock.sh` write partitions.
+- The numbered Droidian partition flash paths are `40-flash.sh` and `45-flash-stock.sh`. Direct commands and upstream FuriOS/Sailfish payloads can also write partitions; their preparation protections and explicit instructions must be reviewed separately.
 - Record results in [`DEVICE_NOTES.md`](DEVICE_NOTES.md).
 
 ## 5.7 Open work
@@ -834,6 +844,7 @@ python3 scripts/tools/check-fragments.py --help
 | `20-inspect-stock.sh` | computer | no |
 | `30-build-kernel.sh` | computer | no |
 | `32-build-mali.sh` | computer | no |
+| `33-build-connsys.sh` 🟨 | computer | no |
 | `35-adaptation-rootfs.sh` ⬜ | computer | no |
 | `40-flash.sh kernel \| rootfs <img> \| restore <dir> \| restore-recovery <dir>` | computer | **yes** |
 | `45-flash-stock.sh os \| firmware \| undo <dir>` | computer | **yes** |
@@ -894,3 +905,13 @@ sudo lxc-attach -n android -- /system/bin/lshal
 - [`DEVICE_NOTES.md`](DEVICE_NOTES.md): the running hardware record
 - [`MODULES.md`](MODULES.md): kernel module background
 - [`DOWNLOADS.md`](DOWNLOADS.md): firmware sources
+
+## PDF generation
+
+The Markdown is the editable source of truth. From the repository root, run:
+
+```bash
+python3 droidian/docs/build_handbook_pdf.py
+```
+
+The generator requires Python `markdown`, `reportlab`, and fontconfig with Noto or DejaVu Sans/Mono fonts. It renders the full text, tables, code examples and links into `HANDBOOK.pdf`; unsupported decorative emoji are replaced with plain labels in the PDF. Regenerating documentation does not validate the commands against a phone.

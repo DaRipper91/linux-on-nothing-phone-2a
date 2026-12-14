@@ -6,4 +6,5 @@ Droidian on the Nothing Phone (2a). Run the commands in the docs from this folde
 - [Master Handbook](docs/HANDBOOK.md) ([PDF](docs/HANDBOOK.pdf)): install, troubleshoot, reference
 - [SETUP_GUIDE.md](SETUP_GUIDE.md): the ordered operator guide
 - [drivers/](drivers/): prebuilt GPU, Wi-Fi and Bluetooth modules
-- [Ubuntu Touch](../ubuntu-touch/README.md): the other build, which reuses this one's boot images
+- [Development report](../REPORT.md): all five distros, releases, evidence and reproduction gaps
+- [Ubuntu Touch](../ubuntu-touch/README.md), [Sailfish OS](../sailfish/README.md), [FuriOS](../furios/README.md), [Arch Linux ARM](../arch/README.md): sibling builds using the existing boot stack; Arch desktop support is paused

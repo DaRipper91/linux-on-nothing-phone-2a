@@ -6,6 +6,8 @@
 
 ## Prereqs
 
+Run host commands from `droidian/`. The configured containers are amd64 and cross-target arm64: use an x86_64 build host. The ARM64 Asahi MacBook used for USB control is not a demonstrated native host for this container build. No complete rebuild has been verified since the directory move.
+
 - `config/pacman.env` filled (`KERNEL_FORK` before push).
 - Docker/engine usable by your user.
 - Enough disk (~60 GB free is comfortable).

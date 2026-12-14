@@ -3,14 +3,15 @@
 
 import os
 from xml.sax.saxutils import escape
+from svg_portability import portable_svg
 
 SECTIONS = [
-    ("sec-stack", "01", "SOFTWARE STACK", "FEDORA DISTROBOX · DROIDIAN TRIXIE · 5.15 GKI · API 33 VENDOR", "#FFB020", "#B56A00"),
+    ("sec-stack", "01", "SOFTWARE STACK", "FIVE ROOTFS CHOICES · SHARED 5.15.104 BOOT STACK · FEDORA UNTESTED", "#FFB020", "#B56A00"),
     ("sec-gates", "02", "BRING-UP GATES", "EVIDENCE-GATED PROGRESSION · TELNET -> SSH -> PHOSH TOUCH", "#7CFF6B", "#1F7A3A"),
     ("sec-quickstart", "03", "QUICKSTART & PIPELINE", "DRY-RUN FIRST · BACKUP -> BUILD -> ADAPTATION -> FLASH", "#7FE7D6", "#1F7A74"),
-    ("sec-flash", "04", "FLASH PATHS & A/B SLOTS", "ONLY 40-flash.sh & 45-flash-stock.sh WRITE · SLOT A != SLOT B", "#FF5A3D", "#C43D2A"),
+    ("sec-flash", "04", "FLASH PATHS & A/B SLOTS", "DROIDIAN FLASH GUARDS · OTHER DISTRO SCRIPTS MODIFY IMAGES DIRECTLY", "#FF5A3D", "#C43D2A"),
     ("sec-agents", "05", "AGENT LANES & DOCS SUITE", "K / D / A TASK LANES · HUMAN STOP GATES · ZERO GUESSWORK", "#FFB020", "#B56A00"),
-    ("sec-hardware", "06", "HARDWARE TELEMETRY", "NOTHING PHONE (2A) PACMAN · MT6886 · 18 SUBSYSTEMS", "#7FE7D6", "#1F7A74"),
+    ("sec-hardware", "06", "HARDWARE STATUS", "DROIDIAN SNAPSHOT · 2026-12-14 · KNOWN FAILURES AND UNTESTED HARDWARE", "#7FE7D6", "#1F7A74"),
     ("sec-recovery", "07", "RECOVERY & ESCAPE ROUTES", "FASTBOOT RESTORE · ORANGEFOX SLOT B · STOCK U2.6 ROLLBACK", "#7CFF6B", "#1F7A3A"),
 ]
 
@@ -57,7 +58,7 @@ def main() -> None:
     out_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     src_dir = os.path.abspath(os.path.dirname(__file__))
     for slug, idx, title, sub, da, la in SECTIONS:
-        svg = render_header(idx, title, sub, da, la)
+        svg = portable_svg(render_header(idx, title, sub, da, la))
         for target in (os.path.join(src_dir, f"{slug}.svg"), os.path.join(out_dir, f"{slug}.svg")):
             with open(target, "w", encoding="utf-8") as f:
                 f.write(svg)

@@ -4,7 +4,7 @@
 
 This folder holds the operator notes, device record, and agent-facing templates for the Pacman Droidian port.
 
-Ubuntu Touch has its own page: [`../../ubuntu-touch/README.md`](../../ubuntu-touch/README.md).
+The [development report](../../REPORT.md) covers release artifacts and reproduction gaps across all builds. Sibling build notes: [Ubuntu Touch](../../ubuntu-touch/README.md), [Sailfish OS](../../sailfish/README.md), [FuriOS](../../furios/README.md), [Arch Linux ARM](../../arch/README.md). The handbook covers Droidian; it is not a complete installer for the other distros.
 
 ## Read first
 
@@ -28,5 +28,5 @@ Ubuntu Touch has its own page: [`../../ubuntu-touch/README.md`](../../ubuntu-tou
 
 ## Visual assets
 
-- [`assets/`](assets/) — Signal Amber theme assets used by the README.
+- [`assets/`](assets/) — diagrams, animations and selected real-device captures used by the README. Captions distinguish observed results from planned or untested work.
 - [`assets/src/build.sh`](assets/src/build.sh) — regenerates distributable assets.

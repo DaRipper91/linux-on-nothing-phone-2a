@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640" role="img" aria-label="linux-on-nothing-phone-2a boot trace console banner showing Nothing Phone 2a hardware flash transformation from Android 14 to Droidian Linux">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640" role="img" aria-label="Linux on Nothing Phone 2a: documented boot results for five experimental distributions, snapshot 2026-12-14; decorative phone illustration">
   <defs>
     <style>
       :root {
@@ -19,25 +19,25 @@
           --phone-bezel:#232823; --phone-rim:#7E8377; --phone-hi:#B2B7AA; --phone-screen:#0B0E0B;
         }
       }
-      .mono { font-family: var(--mono); }
-      .sans { font-family: var(--sans); }
-      .eyebrow { font: 700 15px var(--mono); fill: var(--amber); letter-spacing: 2.5px; }
-      .title { font: 800 62px var(--sans); fill: var(--text); letter-spacing: -1px; }
-      .subtitle { font: 500 15px var(--mono); fill: var(--muted); letter-spacing: 1.2px; }
-      .phead { font: 700 13px var(--mono); fill: var(--muted); letter-spacing: 1.4px; }
-      .phead-amber { fill: var(--amber); }
-      .phead-cyan { fill: var(--cyan); }
-      .small { font: 500 13px var(--mono); fill: var(--muted); }
-      .trace { font: 500 14.5px var(--mono); fill: var(--muted); }
-      .trace-hi { fill: var(--text); }
-      .trace-ok { fill: var(--green); }
-      .trace-amber { fill: var(--amber); }
-      .trace-cyan { fill: var(--cyan); }
-      .panel { fill: var(--panel); stroke: var(--border); stroke-width: 1.5; }
-      .panel-head { fill: var(--panel2); stroke: var(--border); stroke-width: 1.5; }
+      .mono { font-family: DejaVu Sans Mono, monospace; }
+      .sans { font-family: DejaVu Sans, sans-serif; }
+      .eyebrow { font-weight:700;font-size:15px;font-family:DejaVu Sans Mono, monospace; fill: #FFB020; letter-spacing: 2.5px; }
+      .title { font-weight:800;font-size:62px;font-family:DejaVu Sans, sans-serif; fill: #E6EBDD; letter-spacing: -1px; }
+      .subtitle { font-weight:500;font-size:15px;font-family:DejaVu Sans Mono, monospace; fill: #A7B09A; letter-spacing: 1.2px; }
+      .phead { font-weight:700;font-size:13px;font-family:DejaVu Sans Mono, monospace; fill: #A7B09A; letter-spacing: 1.4px; }
+      .phead-amber { fill: #FFB020; }
+      .phead-cyan { fill: #7FE7D6; }
+      .small { font-weight:500;font-size:13px;font-family:DejaVu Sans Mono, monospace; fill: #A7B09A; }
+      .trace { font-weight:500;font-size:14.5px;font-family:DejaVu Sans Mono, monospace; fill: #A7B09A; }
+      .trace-hi { fill: #E6EBDD; }
+      .trace-ok { fill: #7CFF6B; }
+      .trace-amber { fill: #FFB020; }
+      .trace-cyan { fill: #7FE7D6; }
+      .panel { fill: #141814; stroke: #3A3F34; stroke-width: 1.5; }
+      .panel-head { fill: #1A201A; stroke: #3A3F34; stroke-width: 1.5; }
 
       /* Kinetic scanline wipe morph (10s seamless hardware-flash cycle) */
-      .android-wipe-rect { animation: androidWipe 10s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+      .android-wipe-rect { transform:translateY(205px); animation: androidWipe 10s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
       .tux-wipe-rect { animation: tuxWipe 10s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
       .scan-beam { animation: scanBeam 10s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
       .wire-band-rect { animation: wireBand 10s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
@@ -54,12 +54,12 @@
       /* Boot trace and gate progression synchronized to 10s loop */
       .bg-scan { animation: bgScan 7s linear infinite; }
       .cursor { animation: blink 1s steps(1, end) infinite; }
-      .t1 { opacity: 0; animation: show1 10s steps(1, end) infinite; }
-      .t2 { opacity: 0; animation: show2 10s steps(1, end) infinite; }
-      .t3 { opacity: 0; animation: show3 10s steps(1, end) infinite; }
-      .t4 { opacity: 0; animation: show4 10s steps(1, end) infinite; }
-      .t5 { opacity: 0; animation: show5 10s steps(1, end) infinite; }
-      .t6 { opacity: 0; animation: show6 10s steps(1, end) infinite; }
+      .t1 { opacity: 1; animation: show1 10s steps(1, end) infinite; }
+      .t2 { opacity: 1; animation: show2 10s steps(1, end) infinite; }
+      .t3 { opacity: 1; animation: show3 10s steps(1, end) infinite; }
+      .t4 { opacity: 1; animation: show4 10s steps(1, end) infinite; }
+      .t5 { opacity: 1; animation: show5 10s steps(1, end) infinite; }
+      .t6 { opacity: 1; animation: show6 10s steps(1, end) infinite; }
       .g1-led { animation: gate1 10s steps(1, end) infinite; }
       .g2-led { animation: gate2 10s steps(1, end) infinite; }
       .g3-led { animation: gate3 10s steps(1, end) infinite; }
@@ -128,15 +128,15 @@
       @keyframes show4 { 0%, 40% { opacity: 0; } 41%, 94% { opacity: 1; } 95%, 100% { opacity: 0; } }
       @keyframes show5 { 0%, 54% { opacity: 0; } 55%, 94% { opacity: 1; } 95%, 100% { opacity: 0; } }
       @keyframes show6 { 0%, 70% { opacity: 0; } 71%, 94% { opacity: 1; } 95%, 100% { opacity: 0; } }
-      @keyframes gate1 { 0%, 53% { fill: var(--border); } 54%, 94% { fill: var(--green); } 95%, 100% { fill: var(--border); } }
-      @keyframes gate2 { 0%, 67% { fill: var(--border); } 68%, 94% { fill: var(--amber); } 95%, 100% { fill: var(--border); } }
-      @keyframes gate3 { 0%, 75% { fill: var(--border); } 76%, 94% { fill: var(--cyan); } 95%, 100% { fill: var(--border); } }
+      @keyframes gate1 { 0%, 53% { fill: #3A3F34; } 54%, 94% { fill: #7CFF6B; } 95%, 100% { fill: #3A3F34; } }
+      @keyframes gate2 { 0%, 67% { fill: #3A3F34; } 68%, 94% { fill: #FFB020; } 95%, 100% { fill: #3A3F34; } }
+      @keyframes gate3 { 0%, 75% { fill: #3A3F34; } 76%, 94% { fill: #7FE7D6; } 95%, 100% { fill: #3A3F34; } }
       @keyframes bridgeFlow { to { stroke-dashoffset: -22; } }
       @keyframes slotAPulse {
-        0%, 27% { stroke: var(--border); }
-        30%, 54% { stroke: var(--amber); }
-        56%, 88% { stroke: var(--green); }
-        90%, 100% { stroke: var(--border); }
+        0%, 27% { stroke: #3A3F34; }
+        30%, 54% { stroke: #FFB020; }
+        56%, 88% { stroke: #7CFF6B; }
+        90%, 100% { stroke: #3A3F34; }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -152,9 +152,9 @@
         .status-linux { opacity: 1; }
         .glyph-led { stroke: #7FE7D6; opacity: 0.72; }
         .t1, .t2, .t3, .t4, .t5, .t6 { opacity: 1; }
-        .g1-led { fill: var(--green); }
-        .g2-led { fill: var(--amber); }
-        .g3-led { fill: var(--cyan); }
+        .g1-led { fill: #7CFF6B; }
+        .g2-led { fill: #FFB020; }
+        .g3-led { fill: #7FE7D6; }
       }
     </style>
 
@@ -197,7 +197,7 @@
       <stop offset="100%" stop-color="#060806" stop-opacity="1"/>
     </radialGradient>
     <pattern id="gridp" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M32 0H0V32" fill="none" stroke="var(--grid)" stroke-width="1"/>
+      <path d="M32 0H0V32" fill="none" stroke="#1E261D" stroke-width="1"/>
     </pattern>
 
     <!-- Local 200x200 mascot clip paths for razor-clean scanline wipe -->
@@ -216,16 +216,16 @@
   </defs>
 
   <!-- Canvas & grid -->
-  <rect width="1600" height="640" fill="var(--bg)"/>
+  <rect width="1600" height="640" fill="#0B0D0A"/>
   <rect width="1600" height="640" fill="url(#gridp)" opacity="0.72"/>
   <rect width="1600" height="190" fill="url(#amberHeaderGlow)"/>
   <g class="bg-scan" opacity="0.10">
     <rect x="0" y="0" width="1600" height="90" fill="url(#amberHeaderGlow)"/>
-    <line x1="0" y1="90" x2="1600" y2="90" stroke="var(--amber)" stroke-width="1"/>
+    <line x1="0" y1="90" x2="1600" y2="90" stroke="#FFB020" stroke-width="1"/>
   </g>
 
   <!-- Precision corner registration marks -->
-  <g stroke="var(--amber)" stroke-width="2" fill="none" opacity="0.82">
+  <g stroke="#FFB020" stroke-width="2" fill="none" opacity="0.82">
     <path d="M28 62 L28 24 L66 24"/>
     <path d="M1534 24 L1572 24 L1572 62"/>
     <path d="M28 578 L28 616 L66 616"/>
@@ -233,59 +233,59 @@
   </g>
 
   <!-- Header -->
-  <text x="60" y="66" class="eyebrow">DROIDIAN PORT STARTER // NOTHING PHONE (2A) · PACMAN</text>
+  <text x="60" y="66" class="eyebrow">LINUX BRING-UP // NOTHING PHONE (2A) · PACMAN</text>
   <text x="58" y="130" class="title">linux-on-nothing-phone-2a</text>
-  <text x="60" y="164" class="subtitle">BOOT TRACE CONSOLE — DRY-RUN FIRST · GATED BRING-UP · REAL HARDWARE</text>
+  <text x="60" y="164" class="subtitle">DEVICE EVIDENCE — FIVE DISTROS BOOT · PATCHES RECORDED · BUILDS EXPERIMENTAL</text>
 
   <!-- Telemetry chips (sized with generous internal padding) -->
   <g class="mono" font-size="13" font-weight="600">
-    <rect x="60" y="184" width="168" height="30" rx="5" fill="var(--panel)" stroke="var(--amber)" stroke-width="1.3"/>
-    <text x="144" y="203.5" text-anchor="middle" fill="var(--amber)">MT6886 · 5.15 GKI</text>
+    <rect x="60" y="184" width="168" height="30" rx="5" fill="#141814" stroke="#FFB020" stroke-width="1.3"/>
+    <text x="144" y="203.5" text-anchor="middle" fill="#FFB020">MT6886 · 5.15 GKI</text>
 
-    <rect x="240" y="184" width="142" height="30" rx="5" fill="var(--panel)" stroke="var(--green)" stroke-width="1.3"/>
-    <text x="311" y="203.5" text-anchor="middle" fill="var(--green)">API 33 · VNDK 33</text>
+    <rect x="240" y="184" width="142" height="30" rx="5" fill="#141814" stroke="#7CFF6B" stroke-width="1.3"/>
+    <text x="311" y="203.5" text-anchor="middle" fill="#7CFF6B">API 33 · VNDK 33</text>
 
-    <rect x="394" y="184" width="118" height="30" rx="5" fill="var(--panel)" stroke="var(--cyan)" stroke-width="1.3"/>
-    <text x="453" y="203.5" text-anchor="middle" fill="var(--cyan)">A/B SLOTS</text>
+    <rect x="394" y="184" width="118" height="30" rx="5" fill="#141814" stroke="#7FE7D6" stroke-width="1.3"/>
+    <text x="453" y="203.5" text-anchor="middle" fill="#7FE7D6">A/B SLOTS</text>
 
-    <rect x="524" y="184" width="122" height="30" rx="5" fill="var(--panel)" stroke="var(--border)" stroke-width="1.3"/>
-    <text x="585" y="203.5" text-anchor="middle" fill="var(--muted)">DRY_RUN=1</text>
+    <rect x="524" y="184" width="122" height="30" rx="5" fill="#141814" stroke="#3A3F34" stroke-width="1.3"/>
+    <text x="585" y="203.5" text-anchor="middle" fill="#A7B09A">SNAPSHOT</text>
   </g>
 
   <!-- LEFT PANEL: Nothing Phone (2a) Hardware + Kinetic Mascot Transformation -->
   <rect x="60" y="236" width="410" height="348" rx="10" class="panel"/>
   <path d="M70 236 H460 Q470 236 470 246 V270 H60 V246 Q60 236 70 236 Z" class="panel-head"/>
-  <text x="78" y="258" class="phead">TARGET / PACMAN</text>
-  <text x="452" y="258" class="phead phead-amber" text-anchor="end">SLOT A FLASH</text>
+  <text x="78" y="258" class="phead">PACMAN / SLOT EXAMPLE</text>
+  <text x="452" y="258" class="phead phead-amber" text-anchor="end">ILLUSTRATION</text>
 
   <!-- Left Slot A indicator card (cleanly clear of phone) -->
   <g class="mono">
-    <rect class="slot-a-box" x="76" y="370" width="86" height="68" rx="7" fill="var(--slotA-bg)" stroke="var(--green)" stroke-width="1.5"/>
-    <text x="119" y="395" text-anchor="middle" font-size="13" font-weight="700" fill="var(--green)">SLOT A</text>
-    <text x="119" y="413" text-anchor="middle" font-size="10.5" fill="var(--text)">Droidian</text>
-    <text x="119" y="428" text-anchor="middle" font-size="9.5" fill="var(--muted)">flash target</text>
-    <line x1="162" y1="404" x2="176" y2="404" stroke="var(--green)" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.7"/>
+    <rect class="slot-a-box" x="76" y="370" width="86" height="68" rx="7" fill="#142214" stroke="#7CFF6B" stroke-width="1.5"/>
+    <text x="119" y="395" text-anchor="middle" font-size="13" font-weight="700" fill="#7CFF6B">SLOT A</text>
+    <text x="119" y="413" text-anchor="middle" font-size="10.5" fill="#E6EBDD">Droidian</text>
+    <text x="119" y="428" text-anchor="middle" font-size="9.5" fill="#A7B09A">example target</text>
+    <line x1="162" y1="404" x2="176" y2="404" stroke="#7CFF6B" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.7"/>
   </g>
 
   <!-- Right Slot B indicator card (cleanly clear of phone) -->
   <g class="mono">
-    <rect x="368" y="370" width="86" height="68" rx="7" fill="var(--slotB-bg)" stroke="var(--amber)" stroke-width="1.5"/>
-    <text x="411" y="395" text-anchor="middle" font-size="13" font-weight="700" fill="var(--amber)">SLOT B</text>
-    <text x="411" y="413" text-anchor="middle" font-size="10.5" fill="var(--text)">OrangeFox</text>
-    <text x="411" y="428" text-anchor="middle" font-size="9.5" fill="var(--muted)">keep safe</text>
-    <line x1="354" y1="404" x2="368" y2="404" stroke="var(--amber)" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.7"/>
+    <rect x="368" y="370" width="86" height="68" rx="7" fill="#241C11" stroke="#FFB020" stroke-width="1.5"/>
+    <text x="411" y="395" text-anchor="middle" font-size="13" font-weight="700" fill="#FFB020">SLOT B</text>
+    <text x="411" y="413" text-anchor="middle" font-size="10.5" fill="#E6EBDD">OrangeFox</text>
+    <text x="411" y="428" text-anchor="middle" font-size="9.5" fill="#A7B09A">example rescue</text>
+    <line x1="354" y1="404" x2="368" y2="404" stroke="#FFB020" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.7"/>
   </g>
 
   <!-- Nothing Phone (2a) Hardware Frame (strictly contained inside y=282..570) -->
   <g>
     <!-- Side hardware buttons (volume left, power right) -->
-    <rect x="174" y="346" width="4" height="24" rx="2" fill="var(--phone-rim)"/>
-    <rect x="174" y="378" width="4" height="24" rx="2" fill="var(--phone-rim)"/>
-    <rect x="352" y="362" width="4" height="32" rx="2" fill="var(--amber)" opacity="0.8"/>
+    <rect x="174" y="346" width="4" height="24" rx="2" fill="#6E7668"/>
+    <rect x="174" y="378" width="4" height="24" rx="2" fill="#6E7668"/>
+    <rect x="352" y="362" width="4" height="32" rx="2" fill="#FFB020" opacity="0.8"/>
 
     <!-- Phone chassis + rim highlight -->
-    <rect x="178" y="282" width="174" height="288" rx="30" fill="var(--phone-bezel)" stroke="var(--phone-rim)" stroke-width="2.2"/>
-    <rect x="181" y="285" width="168" height="282" rx="27" fill="none" stroke="var(--phone-hi)" stroke-width="0.75" opacity="0.35"/>
+    <rect x="178" y="282" width="174" height="288" rx="30" fill="#191D19" stroke="#6E7668" stroke-width="2.2"/>
+    <rect x="181" y="285" width="168" height="282" rx="27" fill="none" stroke="#9BA494" stroke-width="0.75" opacity="0.35"/>
 
     <!-- OLED display surface -->
     <rect x="187" y="292" width="156" height="266" rx="22" fill="url(#screenRadial)"/>
@@ -349,7 +349,7 @@
             <path d="M 66 90 H 134" stroke="#B8FFAC" stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
             <!-- Subtle chest telemetry badge -->
             <rect x="82" y="102" width="36" height="18" rx="4" fill="#1A421A" opacity="0.45"/>
-            <text x="100" y="114.5" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="700" fill="#D2FFCC">API33</text>
+            <text x="100" y="114.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" fill="#D2FFCC">API33</text>
             <!-- Articulated arms -->
             <rect x="41" y="83" width="13" height="44" rx="6.5" fill="url(#androidGrad)"/>
             <rect x="146" y="83" width="13" height="44" rx="6.5" fill="url(#androidGrad)"/>
@@ -416,15 +416,15 @@
 
       <!-- Clean OLED Status Pill (y=504..528 — 24px BELOW mascot feet, ZERO overlap!) -->
       <g class="mono" font-size="11" font-weight="700" letter-spacing="1.2">
-        <g class="status-android">
+        <g class="status-android" opacity="0">
           <rect x="206" y="504" width="118" height="24" rx="12" fill="#102210" stroke="#7CFF6B" stroke-width="1.2"/>
           <circle cx="220" cy="516" r="3" fill="#7CFF6B"/>
           <text x="272" y="520" text-anchor="middle" fill="#7CFF6B">ANDROID 14</text>
         </g>
-        <g class="status-flash">
+        <g class="status-flash" opacity="0">
           <rect x="202" y="504" width="126" height="24" rx="12" fill="#261A08" stroke="#FFB020" stroke-width="1.2"/>
           <circle cx="216" cy="516" r="3" fill="#FFB020"/>
-          <text x="270" y="520" text-anchor="middle" fill="#FFB020">FLASHING...</text>
+          <text x="270" y="520" text-anchor="middle" fill="#FFB020">PATCHES</text>
         </g>
         <g class="status-linux">
           <rect x="200" y="504" width="130" height="24" rx="12" fill="#102220" stroke="#7FE7D6" stroke-width="1.2"/>
@@ -444,61 +444,61 @@
   <circle cx="516" cy="254" r="5.5" fill="#FF5A3D" opacity="0.85"/>
   <circle cx="534" cy="254" r="5.5" fill="#FFB020" opacity="0.85"/>
   <circle cx="552" cy="254" r="5.5" fill="#7CFF6B" opacity="0.85"/>
-  <text x="574" y="258.5" class="phead">BOOT TRACE / FASTBOOT + HALIUM INITRAMFS</text>
-  <text x="1206" y="258.5" class="phead phead-amber" text-anchor="end">DRY_RUN=1</text>
+  <text x="574" y="258.5" class="phead">DOCUMENTED RESULTS / 2026-12-14</text>
+  <text x="1206" y="258.5" class="phead phead-amber" text-anchor="end">SNAPSHOT</text>
 
   <g>
-    <text x="518" y="308" class="trace t1"><tspan class="trace-amber">$</tspan> <tspan class="trace-hi">./scripts/00-preflight.sh</tspan>  # host + adb sanity</text>
-    <text x="518" y="342" class="trace t2"><tspan class="trace-ok">[ok ]</tspan> <tspan class="trace-hi">product=k6886v1_64  slot=_a  vendor_api=33  unlocked</tspan></text>
-    <text x="518" y="376" class="trace t3"><tspan class="trace-amber">[dry]</tspan> <tspan class="trace-hi">fastboot flash boot_a + init_boot_a + vendor_boot_a</tspan></text>
-    <text x="518" y="410" class="trace t4"><tspan class="trace-amber">[dry]</tspan> <tspan class="trace-hi">fastboot --disable-verity flash vbmeta_a</tspan>  (dtbo kept)</text>
-    <text x="518" y="444" class="trace t5"><tspan class="trace-cyan">[usb]</tspan> <tspan class="trace-hi">rndis link up</tspan> -&gt; <tspan class="trace-amber">telnet 192.168.2.15</tspan>  # Gate 1</text>
-    <text x="518" y="478" class="trace t6"><tspan class="trace-ok">[ok ]</tspan> <tspan class="trace-hi">ssh droidian@10.15.19.82</tspan> -&gt; <tspan class="trace-cyan">Phosh UI</tspan>   # Gates 2-3</text>
+    <text x="518" y="308" class="trace t1"><tspan class="trace-amber">Droidian:</tspan> <tspan class="trace-hi">Phosh + touch; Plasma patched, compositor crashes</tspan></text>
+    <text x="518" y="342" class="trace t2"><tspan class="trace-amber">Ubuntu Touch:</tspan> <tspan class="trace-hi">Lomiri works after manual odm / service fixes</tspan></text>
+    <text x="518" y="376" class="trace t3"><tspan class="trace-amber">Sailfish OS:</tspan> <tspan class="trace-hi">Display + Wi-Fi after restart; sound / sensors off</tspan></text>
+    <text x="518" y="410" class="trace t4"><tspan class="trace-amber">FuriOS:</tspan> <tspan class="trace-hi">Phosh + touch + Wi-Fi; no sound or mobile service</tspan></text>
+    <text x="518" y="444" class="trace t5"><tspan class="trace-amber">Arch Linux ARM:</tspan> <tspan class="trace-hi">USB SSH + KMS color test; no desktop; paused</tspan></text>
+    <text x="518" y="478" class="trace t6"><tspan class="trace-amber">Rebuild status:</tspan> <tspan class="trace-hi">Scripts record manual fixes; end-to-end runs pending</tspan></text>
 
-    <line x1="518" y1="506" x2="1200" y2="506" stroke="var(--term-rule)" stroke-width="1"/>
-    <text x="518" y="540" class="small"># only 40-flash.sh &amp; 45-flash-stock.sh flash the phone · type YES to confirm <tspan class="cursor" fill="var(--amber)">█</tspan></text>
+    <line x1="518" y1="506" x2="1200" y2="506" stroke="#262E24" stroke-width="1"/>
+    <text x="518" y="540" class="small"># Manual sessions documented; complete rebuilt images remain unverified <tspan class="cursor" fill="#FFB020">█</tspan></text>
   </g>
 
   <!-- Telemetry bridge cleanly between center and right panel -->
   <g>
-    <line class="bridge-flow" x1="1224" y1="410" x2="1248" y2="410" stroke="var(--amber)" stroke-width="2"/>
-    <polygon points="1245,405 1254,410 1245,415" fill="var(--amber)"/>
+    <line class="bridge-flow" x1="1224" y1="410" x2="1248" y2="410" stroke="#FFB020" stroke-width="2"/>
+    <polygon points="1245,405 1254,410 1245,415" fill="#FFB020"/>
   </g>
 
   <!-- RIGHT PANEL: Bring-Up Gates -->
   <rect x="1254" y="236" width="286" height="348" rx="10" class="panel"/>
   <path d="M1264 236 H1530 Q1540 236 1540 246 V272 H1254 V246 Q1254 236 1264 236 Z" class="panel-head"/>
-  <text x="1274" y="258.5" class="phead">BRING-UP GATES</text>
+  <text x="1274" y="258.5" class="phead">DROIDIAN GATES</text>
   <text x="1522" y="258.5" class="phead phead-cyan" text-anchor="end">3 STAGES</text>
 
   <g class="mono">
     <!-- Vertical telemetry bus -->
-    <line x1="1290" y1="336" x2="1290" y2="404" stroke="var(--border)" stroke-width="2"/>
-    <line x1="1290" y1="432" x2="1290" y2="500" stroke="var(--border)" stroke-width="2"/>
+    <line x1="1290" y1="336" x2="1290" y2="404" stroke="#3A3F34" stroke-width="2"/>
+    <line x1="1290" y1="432" x2="1290" y2="500" stroke="#3A3F34" stroke-width="2"/>
 
     <!-- Gate 1 -->
-    <circle cx="1290" cy="322" r="14" fill="var(--panel2)" stroke="var(--border)" stroke-width="1.5"/>
-    <circle class="g1-led" cx="1290" cy="322" r="7" fill="var(--border)"/>
-    <text x="1316" y="319" font-size="18" font-weight="700" fill="var(--text)">GATE 1</text>
-    <text x="1316" y="340" font-size="12.5" fill="var(--muted)">Kernel boots</text>
-    <text x="1316" y="357" font-size="12.5" fill="var(--muted)">USB telnet shell</text>
+    <circle cx="1290" cy="322" r="14" fill="#1A201A" stroke="#3A3F34" stroke-width="1.5"/>
+    <circle class="g1-led" cx="1290" cy="322" r="7" fill="#3A3F34"/>
+    <text x="1316" y="319" font-size="18" font-weight="700" fill="#E6EBDD">GATE 1</text>
+    <text x="1316" y="340" font-size="12.5" fill="#A7B09A">Kernel boots</text>
+    <text x="1316" y="357" font-size="12.5" fill="#A7B09A">USB telnet shell</text>
 
     <!-- Gate 2 -->
-    <circle cx="1290" cy="418" r="14" fill="var(--panel2)" stroke="var(--border)" stroke-width="1.5"/>
-    <circle class="g2-led" cx="1290" cy="418" r="7" fill="var(--border)"/>
-    <text x="1316" y="415" font-size="18" font-weight="700" fill="var(--text)">GATE 2</text>
-    <text x="1316" y="436" font-size="12.5" fill="var(--muted)">Droidian boots</text>
-    <text x="1316" y="453" font-size="12.5" fill="var(--muted)">SSH answers</text>
+    <circle cx="1290" cy="418" r="14" fill="#1A201A" stroke="#3A3F34" stroke-width="1.5"/>
+    <circle class="g2-led" cx="1290" cy="418" r="7" fill="#3A3F34"/>
+    <text x="1316" y="415" font-size="18" font-weight="700" fill="#E6EBDD">GATE 2</text>
+    <text x="1316" y="436" font-size="12.5" fill="#A7B09A">Droidian boots</text>
+    <text x="1316" y="453" font-size="12.5" fill="#A7B09A">SSH answers</text>
 
     <!-- Gate 3 -->
-    <circle cx="1290" cy="514" r="14" fill="var(--panel2)" stroke="var(--border)" stroke-width="1.5"/>
-    <circle class="g3-led" cx="1290" cy="514" r="7" fill="var(--border)"/>
-    <text x="1316" y="511" font-size="18" font-weight="700" fill="var(--text)">GATE 3</text>
-    <text x="1316" y="532" font-size="12.5" fill="var(--muted)">Phosh on screen</text>
-    <text x="1316" y="549" font-size="12.5" fill="var(--muted)">touch responds</text>
+    <circle cx="1290" cy="514" r="14" fill="#1A201A" stroke="#3A3F34" stroke-width="1.5"/>
+    <circle class="g3-led" cx="1290" cy="514" r="7" fill="#3A3F34"/>
+    <text x="1316" y="511" font-size="18" font-weight="700" fill="#E6EBDD">GATE 3</text>
+    <text x="1316" y="532" font-size="12.5" fill="#A7B09A">Phosh on screen</text>
+    <text x="1316" y="549" font-size="12.5" fill="#A7B09A">touch responds</text>
   </g>
 
   <!-- Footer (generous 28px clearance below panels) -->
-  <text x="60" y="612" class="small">NothingOS 2.6 vendor (API 33) · Halium / libhybris · Droidian trixie + Phosh · Fedora distrobox</text>
-  <text x="1540" y="612" class="small" text-anchor="end">no preloader/lk writes · backup first</text>
+  <text x="60" y="612" class="small">Droidian · Ubuntu Touch · Sailfish OS · FuriOS · Arch Linux ARM (desktop unresolved)</text>
+  <text x="1540" y="612" class="small" text-anchor="end">Fedora distrobox: untested</text>
 </svg>

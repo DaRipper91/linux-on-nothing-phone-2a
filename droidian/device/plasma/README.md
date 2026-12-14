@@ -8,7 +8,9 @@ The stock keyboard opens by itself in ordinary apps, but not in the app drawer's
 podman run --rm -v "$PWD":/out:Z docker.io/library/debian:trixie bash /out/build-wvkbd.sh
 ```
 
-That leaves `wvkbd-mobintl` in this folder. Copy it to the phone with the rest.
+That leaves `wvkbd-mobintl` and `wvkbd-wayfire-zero-size.patch` in this folder. The patch source records the zero-size configure workaround. Copy the binary to the phone with the rest. This arm64 keyboard build is separate from the configured amd64 kernel containers.
+
+The manually patched Plasma/Wayfire session ran on the test phone, but its window manager crashed twice. A visible lock screen does not establish general stability; see the [device record](../../docs/DEVICE_NOTES.md). Commands below install files directly and are not protected by `DRY_RUN`.
 
 On the phone, from this folder:
 

@@ -1,6 +1,6 @@
-# Signal Amber live dry-run capture (zero device writes).
+# Optional read-only host recording, separate from demo-dry-run.gif evidence summary.
 # Run from repo root: vhs docs/assets/src/demo-dry-run.tape
-Output docs/assets/demo-dry-run.gif
+Output docs/assets/preflight-recording.gif
 
 Set Shell "bash"
 Set FontFamily "JetBrains Mono"
