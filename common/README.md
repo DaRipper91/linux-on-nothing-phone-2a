@@ -19,3 +19,30 @@ Android 13 `android-rootfs.img`, `70-droidian.rules` and `pacman-modules.list` f
 parked Droidian image on the phone, and `arch/build-arch.sh` is run inside Ubuntu Touch.
 Ubuntu Touch keeps its own, slightly different copies of the loader and Wi-Fi files in
 `ubuntu-touch/port/overlay`; they have not been merged.
+
+## Requirements for the installer and standalone images
+
+**Inputs**
+- `android-rootfs.img` (Android 13, API 33, Halium 13) is too large for git. It needs a
+  fetch-and-extract step from a documented upstream download, verified by checksum. A
+  renamed copy of a parked Droidian install does not count.
+- `drivers/mali/mali_kbase_mt6886.ko` predates `patches/mali-pid-namespace.patch`. An
+  image must not ship it: Sailfish's sandboxed apps (Camera, Weather) fail with it.
+
+**Guards the installer must keep**
+- `DRY_RUN=1` by default, and a typed `YES` before any write.
+- `fastboot getvar product` must report `k6886v1_64`.
+- `FLASH_SLOT` must differ from `RECOVERY_SLOT`.
+- Refuse `preloader` and `lk`.
+- Verify SHA-256 of everything copied to the phone before rebooting.
+
+**Guards that stay on even with the fallback timers off**
+- `01-readonly-partitions.rules`, and removal of the upstream partition flashers from the
+  Sailfish and FuriOS images.
+- The `halium-android-rootfs` lock on Sailfish.
+
+**Boot safety**
+- A standalone image has no other system to fall back to, so a crashing driver must not
+  load automatically. One Sailfish boot on 2026-12-14 reset while the audio drivers were
+  loading (the saved console log ends in `mt6886_afe`). Only `mt6886-mt6368` is
+  blacklisted today.
