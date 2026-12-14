@@ -15,7 +15,7 @@ test, not a working desktop.
 - [Ubuntu Touch](../../../ubuntu-touch/README.md), [Sailfish OS](../../../sailfish/README.md),
   [FuriOS](../../../furios/README.md), and [Arch Linux ARM](../../../arch/README.md)
   distinguish observed sessions from untested builds and unsupported hardware.
-- [Release posts](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases)
+- [Release posts](https://github.com/DaRipper91/nothing-2a-linux/releases)
   identify what is downloadable: Droidian modules, an older Ubuntu Touch rootfs and
   historical boot artifacts, and scripts for the other distributions.
 - Fedora distrobox remains **untested**. No graphic claims a verified Fedora launch,

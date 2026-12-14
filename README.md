@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DaRipper91/linux-on-nothing-phone-2a"><img alt="Device: Nothing Phone (2a) pacman" src="https://img.shields.io/badge/device-Nothing_Phone_(2a)__%7C__pacman-141814?style=flat-square&labelColor=0B0D0A&color=FFB020"></a>
+  <a href="https://github.com/DaRipper91/nothing-2a-linux"><img alt="Device: Nothing Phone (2a) pacman" src="https://img.shields.io/badge/device-Nothing_Phone_(2a)__%7C__pacman-141814?style=flat-square&labelColor=0B0D0A&color=FFB020"></a>
   <a href="common/kernel/debian/kernel-info.mk"><img alt="Kernel: 5.15 GKI mt6886" src="https://img.shields.io/badge/kernel-5.15__GKI__mt6886-141814?style=flat-square&labelColor=0B0D0A&color=7FE7D6"></a>
   <a href="droidian/config/pacman.env"><img alt="Vendor: NothingOS 2.6 API 33" src="https://img.shields.io/badge/vendor-NothingOS_2.6__API33-141814?style=flat-square&labelColor=0B0D0A&color=7CFF6B"></a>
   <a href="droidian/scripts/lib.sh"><img alt="Safety: DRY_RUN default" src="https://img.shields.io/badge/safety-DRY__RUN%3D1__default-141814?style=flat-square&labelColor=0B0D0A&color=FF5A3D"></a>
@@ -58,7 +58,7 @@ It is built for two audiences at once: the human holding the device, and the age
 
 ## Contents
 
-- [Builds](#linux-on-nothing-phone-2a)
+- [Builds](#nothing-2a-linux)
 - [Screenshots](#screenshots)
 - [Release downloads](#release-downloads)
 - [Stack](#stack)
@@ -115,7 +115,7 @@ Retouched terminal preview: terminal error text was cleared for presentation (th
   <a href="droidian/docs/assets/screenshots/5-arch-test-pattern-photo.jpg"><img src="droidian/docs/assets/screenshots/5-arch-test-pattern-photo.jpg" alt="Arch Linux ARM: color test pattern drawn directly on the Nothing Phone (2a) display with modetest" width="220"></a>
 </p>
 
-Arch Linux ARM booted natively, confirmed over USB SSH from an Asahi Linux MacBook. The photo shows a `modetest` color pattern drawn directly on the phone's panel through `mediatek-drm` KMS. A desktop or login screen has not appeared on the device yet; development is paused. See the [Arch notes](arch/README.md) and [paused work-in-progress release](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/arch-20261214-wip).
+Arch Linux ARM booted natively, confirmed over USB SSH from an Asahi Linux MacBook. The photo shows a `modetest` color pattern drawn directly on the phone's panel through `mediatek-drm` KMS. A desktop or login screen has not appeared on the device yet; development is paused. See the [Arch notes](arch/README.md) and [paused work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip).
 
 ## Release downloads
 
@@ -123,11 +123,11 @@ All five releases are experimental prereleases. The attached artifacts differ:
 
 | Distro | Published artifacts | Verification limit |
 |---|---|---|
-| [Droidian](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/droidian-20261214-experimental) | Eight kernel modules plus source archives | Modules target `5.15.104-nothing-pacman`; no complete installation image is attached. Current build/install scripts have not been verified end to end |
-| [Ubuntu Touch](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/ut-20261213-experimental) | Compressed rootfs, historical boot artifacts and checksums | Rootfs predates the manual display/service fixes. Its boot images boot-looped: retain Droidian’s working boot stack |
-| [Sailfish OS](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/sailfish-20261214-experimental) | Source/build scripts | Prepare the upstream FLX1 community image before boot; current scripts not tested end to end |
-| [FuriOS](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/furios-20261214-experimental) | Source/build scripts | Prepare only the upstream FLX1s userdata payload; never flash its firmware. Current scripts not tested end to end |
-| [Arch Linux ARM](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/arch-20261214-wip) | Source/build scripts | Native boot and panel test observed; no desktop/login screen. Development paused |
+| [Droidian](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/droidian-20261214-experimental) | Eight kernel modules plus source archives | Modules target `5.15.104-nothing-pacman`; no complete installation image is attached. Current build/install scripts have not been verified end to end |
+| [Ubuntu Touch](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/ut-20261213-experimental) | Compressed rootfs, historical boot artifacts and checksums | Rootfs predates the manual display/service fixes. Its boot images boot-looped: retain Droidian’s working boot stack |
+| [Sailfish OS](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/sailfish-20261214-experimental) | Source/build scripts | Prepare the upstream FLX1 community image before boot; current scripts not tested end to end |
+| [FuriOS](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/furios-20261214-experimental) | Source/build scripts | Prepare only the upstream FLX1s userdata payload; never flash its firmware. Current scripts not tested end to end |
+| [Arch Linux ARM](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) | Source/build scripts | Native boot and panel test observed; no desktop/login screen. Development paused |
 
 <p align="center">
   <img src="droidian/docs/assets/demo-dry-run.gif" alt="Illustrated release artifact inventory: Droidian modules, outdated Ubuntu Touch rootfs, and source scripts for Sailfish OS, FuriOS and Arch" width="100%">
@@ -211,8 +211,8 @@ These are Droidian bring-up checkpoints, not uncompleted milestones: USB SSH and
 ### 1) Configure
 
 ```bash
-git clone https://github.com/DaRipper91/linux-on-nothing-phone-2a.git
-cd linux-on-nothing-phone-2a/droidian   # the Droidian commands below run from here
+git clone https://github.com/DaRipper91/nothing-2a-linux.git
+cd nothing-2a-linux/droidian   # the Droidian commands below run from here
 $EDITOR config/pacman.env
 ```
 
@@ -307,7 +307,7 @@ Build the drivers with `DRY_RUN=0 ./scripts/33-build-connsys.sh`. The radio need
 Ubuntu Touch boots to Lomiri on the 2a. It borrows Droidian's boot images, so **install Droidian first**:
 
 1. Move Droidian's `rootfs.img` on the data partition aside.
-2. Put the Ubuntu Touch system image from the [releases page](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases) there as `ubuntu.img`.
+2. Put the Ubuntu Touch system image from the [releases page](https://github.com/DaRipper91/nothing-2a-linux/releases) there as `ubuntu.img`.
 3. Restart.
 
 > **Do not flash the boot images in `ubuntu-touch/images/`.** They boot-looped, and the cause is not known.

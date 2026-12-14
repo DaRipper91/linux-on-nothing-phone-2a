@@ -28,7 +28,7 @@ from reportlab.platypus import (
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "HANDBOOK.md"
 OUTPUT = HERE / "HANDBOOK.pdf"
-DOC_URL = "https://github.com/DaRipper91/linux-on-nothing-phone-2a/blob/main/droidian/docs/"
+DOC_URL = "https://github.com/DaRipper91/nothing-2a-linux/blob/main/droidian/docs/"
 
 
 def font_path(family: str, style: str = "Regular") -> str:

@@ -3,7 +3,7 @@
 **2026-12-14.** The community FuriPhone FLX1 (krypton) release, 5.1.0.11 testing-8, boots
 from a file on `/userdata` and runs on your existing kernel. The prepared-image workflow does not flash partitions. The results below were observed on the manually prepared phone; this is not a validated daily-driver build.
 
-The [experimental release](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/sailfish-20261214-experimental) contains build/preparation scripts in source archives, not a prepared image. These scripts run as root and act directly; `DRY_RUN` does not guard them.
+The [experimental release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/sailfish-20261214-experimental) contains build/preparation scripts in source archives, not a prepared image. These scripts run as root and act directly; `DRY_RUN` does not guard them.
 
 | Item | State |
 |---|---|
