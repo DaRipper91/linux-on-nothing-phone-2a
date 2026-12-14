@@ -32,4 +32,4 @@ This guide covers the `droidian/` subtree. Run its host commands from there. "Go
 | `docs/MODULES.md` | stays here | Why stock modules won't load, where each module set comes from, modules.load rules, Mali version lock | none |
 | `docs/DEVICE_NOTES.md` | stays here, or commit it to your port repo | Running record: identity, boot params, gates, hardware checklist, decisions | fill in as you go |
 
-Files created at run time, not shipped: `droidian/mt6886.config` (copied from Nothing's `mgk_64_k515_defconfig`), `droidian/container.config` and `droidian/common_fragments/{halium,droidian}.config` (from Droidian's common_fragments), and everything under `~/droidian-pacman/`.
+Files created at run time, not shipped: `droidian/mt6886.config` (copied from Nothing's `mgk_64_k515_defconfig`), `droidian/container.config` and `droidian/common_fragments/{halium,droidian}.config` (from Droidian's common_fragments), and everything under `../../workshop/`.

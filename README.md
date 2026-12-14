@@ -221,7 +221,7 @@ Minimum values to complete before the matching step:
 ```bash
 # config/pacman.env
 KERNEL_FORK="git@github.com:<you>/android_kernel_5.15_nothing_mt6886.git"
-STOCK_FIRMWARE_DIR="$HOME/droidian-pacman/stock/U2.6"
+STOCK_FIRMWARE_DIR="$PWD/../../workshop/stock/U2.6"
 FLASH_SLOT="a"        # Droidian target slot
 RECOVERY_SLOT="b"     # OrangeFox slot — must differ from FLASH_SLOT
 # Leave the DRY_RUN line in the file as it is; set DRY_RUN=0 on the command line to act.

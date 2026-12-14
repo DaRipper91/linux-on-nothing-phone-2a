@@ -133,7 +133,7 @@ configure → back up → stock 2.6 → back up again → build kernel → flash
    ```
 2. Edit `config/pacman.env`. Set at least:
    ```bash
-   STOCK_FIRMWARE_DIR="$HOME/droidian-pacman/stock/U2.6"
+   STOCK_FIRMWARE_DIR="$PWD/../../workshop/stock/U2.6"
    FLASH_SLOT="a"
    RECOVERY_SLOT="b"     # "none" if you keep no custom recovery
    KERNEL_FORK="<your kernel fork>"
@@ -189,11 +189,11 @@ Results:
 
 | Path | Content |
 |---|---|
-| `~/droidian-pacman/packages/*.deb` | Kernel, modules, headers |
-| `~/droidian-pacman/images/boot.img` | Kernel |
-| `~/droidian-pacman/images/init_boot.img` | Near-empty stub (see Part 4) |
-| `~/droidian-pacman/images/vendor_boot.img` | First-stage modules and the Halium initramfs |
-| `~/droidian-pacman/images/vbmeta.img` | Verification disabled |
+| `../../workshop/packages/*.deb` | Kernel, modules, headers |
+| `../../workshop/images/boot.img` | Kernel |
+| `../../workshop/images/init_boot.img` | Near-empty stub (see Part 4) |
+| `../../workshop/images/vendor_boot.img` | First-stage modules and the Halium initramfs |
+| `../../workshop/images/vbmeta.img` | Verification disabled |
 
 > 🟨 The original kernel build worked, but no complete build has been verified since the directory move. The module list now includes the four display modules the first build omitted. No image built from the new list has been flashed. The tested image had those four appended by hand.
 
@@ -299,7 +299,7 @@ Run on the build computer, after SOP-4:
 DRY_RUN=0 ./scripts/32-build-mali.sh
 ```
 
-It builds `mali_kbase_mt6886.ko`, `mali_mgm_mt6886.ko` and `mali_prot_alloc_mt6886.ko` into `~/droidian-pacman/mali/`. The first run downloads the Android compiler, which takes several minutes and prints nothing while it downloads.
+It builds `mali_kbase_mt6886.ko`, `mali_mgm_mt6886.ko` and `mali_prot_alloc_mt6886.ko` into `../../workshop/mali/`. The first run downloads the Android compiler, which takes several minutes and prints nothing while it downloads.
 
 ## SOP-10: Install the device fixes 🟨
 
@@ -863,7 +863,7 @@ python3 scripts/tools/check-fragments.py --help
 
 | Variable | Meaning |
 |---|---|
-| `WORK_ROOT` | Working folder, `~/droidian-pacman` |
+| `WORK_ROOT` | Working folder, `workshop/` beside the repository |
 | `KERNEL_UPSTREAM`, `KERNEL_BRANCH` | Nothing's kernel source, `mt6886/Pacman/t` |
 | `MODULES_UPSTREAM`, `MODULES_DIR` | Nothing's out-of-tree modules |
 | `KERNEL_FORK` | Your fork |

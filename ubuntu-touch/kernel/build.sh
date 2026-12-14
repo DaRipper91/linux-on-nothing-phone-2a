@@ -2,7 +2,7 @@
 # Build an Ubuntu Touch variant of the pacman kernel in its own tree (run on the build host).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
-W=${WORK_ROOT:-$HOME/droidian-pacman}; U=$W/ut
+W=${WORK_ROOT:-$(cd "$(dirname "$0")/../../.." && pwd)/workshop}; U=$W/ut
 K=$(cd "$(dirname "$0")/../../common/keys" && pwd)
 mkdir -p $U/packages/kernel
 rsync -a --delete --exclude /out --exclude /debian/linux-* $W/kernel/nothing/pacman/ $U/packages/sources/
