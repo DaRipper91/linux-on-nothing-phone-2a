@@ -28,6 +28,14 @@ list stays on so programs install; do not run a full upgrade without checking it
 Vibration is very strong out of the box. To turn it off:
 `gsettings set org.sigxcpu.feedbackd max-haptic-strength 0.0`
 
+## Extras
+
+`extras.sh` (run as root in FuriOS) adds snap support and more Flatpak sources. The snaps
+work through `squashfuse` because the kernel lacks xz and lzo, start more slowly, and run
+**without confinement** (no AppArmor). Install them from a terminal: the store's snap
+plugin would replace FuriOS's app store. The commands in it worked when typed by hand;
+the script itself has not been run.
+
 ## Build
 
 Needs the Droidian rootfs parked at `/userdata/droidian-rootfs.parked` (its device files
