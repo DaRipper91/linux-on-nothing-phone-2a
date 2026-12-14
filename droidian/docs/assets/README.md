@@ -11,7 +11,7 @@ test, not a working desktop.
 ## Evidence sources
 
 - [Droidian device notes](../DEVICE_NOTES.md), [Plasma patches](../../device/plasma/README.md),
-  and [device overlay](../../device/sparse/) record the module, display, input and radio fixes.
+  and [device overlay](../../../common/sparse/) record the module, display, input and radio fixes.
 - [Ubuntu Touch](../../../ubuntu-touch/README.md), [Sailfish OS](../../../sailfish/README.md),
   [FuriOS](../../../furios/README.md), and [Arch Linux ARM](../../../arch/README.md)
   distinguish observed sessions from untested builds and unsupported hardware.

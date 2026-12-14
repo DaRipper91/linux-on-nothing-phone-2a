@@ -42,8 +42,8 @@ Droidian trixie rootfs (101.20261023) plus devtools on slot A, kernel 5.15.104 b
 
 | Fault | Symptom | Fix |
 |---|---|---|
-| `mtk-mbox`, `mtk_rpmsg_mbox`, `mtk_tinysys_ipi`, `mediatek-drm-gateic` not in the vendor_boot ramdisk | no `/dev/dri` | listed in `kernel/droidian/modules.load` |
-| `odm` partition not mounted | `NULL VINTF MANIFEST`, every AIDL HAL rejected | `device/sparse/etc/systemd/system/android-odm.mount` |
+| `mtk-mbox`, `mtk_rpmsg_mbox`, `mtk_tinysys_ipi`, `mediatek-drm-gateic` not in the vendor_boot ramdisk | no `/dev/dri` | listed in `../common/kernel/droidian/modules.load` |
+| `odm` partition not mounted | `NULL VINTF MANIFEST`, every AIDL HAL rejected | `../common/sparse/etc/systemd/system/android-odm.mount` |
 | Vendor default composer is AIDL composer3; Halium 13's compat layer speaks HIDL 2.x only | `failed to get hwcomposer service` | vendor overlay that selects `composer@2.3` |
 | No Mali kernel driver | black screen, no `/dev/mali0` | `scripts/32-build-mali.sh` (r38p1, matches the vendor userspace) |
 

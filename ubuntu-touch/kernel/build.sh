@@ -3,7 +3,7 @@
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 W=${WORK_ROOT:-$HOME/droidian-pacman}; U=$W/ut
-K=$(cd "$(dirname "$0")/../../droidian/config/keys" && pwd)
+K=$(cd "$(dirname "$0")/../../common/keys" && pwd)
 mkdir -p $U/packages/kernel
 rsync -a --delete --exclude /out --exclude /debian/linux-* $W/kernel/nothing/pacman/ $U/packages/sources/
 cd $U/packages/sources

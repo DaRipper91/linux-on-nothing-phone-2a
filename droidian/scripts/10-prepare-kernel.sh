@@ -43,12 +43,12 @@ fi
 
 # 2. Packaging + device fragments from this bundle ---------------------------
 run mkdir -p "$KERNEL_DIR/debian/source" "$KERNEL_DIR/droidian/common_fragments"
-install_once "$STARTER_ROOT/kernel/debian/kernel-info.mk" "$KERNEL_DIR/debian/kernel-info.mk"
-install_once "$STARTER_ROOT/kernel/debian/rules"          "$KERNEL_DIR/debian/rules"
-install_once "$STARTER_ROOT/kernel/debian/source/format"  "$KERNEL_DIR/debian/source/format"
+install_once "$COMMON_ROOT/kernel/debian/kernel-info.mk" "$KERNEL_DIR/debian/kernel-info.mk"
+install_once "$COMMON_ROOT/kernel/debian/rules"          "$KERNEL_DIR/debian/rules"
+install_once "$COMMON_ROOT/kernel/debian/source/format"  "$KERNEL_DIR/debian/source/format"
 run chmod +x "$KERNEL_DIR/debian/rules"
-install_once "$STARTER_ROOT/kernel/droidian/pacman.config"  "$KERNEL_DIR/droidian/pacman.config"
-install_once "$STARTER_ROOT/kernel/droidian/modules.load"   "$KERNEL_DIR/droidian/modules.load"
+install_once "$COMMON_ROOT/kernel/droidian/pacman.config"  "$KERNEL_DIR/droidian/pacman.config"
+install_once "$COMMON_ROOT/kernel/droidian/modules.load"   "$KERNEL_DIR/droidian/modules.load"
 
 # 3. MediaTek platform fragment = Nothing's own MTK defconfig fragment --------
 # Nothing builds gki_defconfig + mgk_64_k515_defconfig. We mirror that:

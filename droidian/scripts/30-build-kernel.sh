@@ -29,11 +29,11 @@ RELENG_HOST_ARCH="arm64" releng-build-package
 EOS
 
 # The published container image can lag behind Droidian's signing key, so apt rejects the
-# repositories. Mount the current keys from droidian-archive-keyring (see config/keys/).
+# repositories. Mount the current keys from droidian-archive-keyring (see ../common/keys/).
 # Signature checking stays on.
 KEY_MOUNTS=()
 for k in droidian mobian hybris-mobian; do
-  KEY_MOUNTS+=(-v "$STARTER_ROOT/config/keys/$k.gpg:/etc/apt/trusted.gpg.d/$k.gpg:ro")
+  KEY_MOUNTS+=(-v "$COMMON_ROOT/keys/$k.gpg:/etc/apt/trusted.gpg.d/$k.gpg:ro")
 done
 
 run "$CONTAINER_ENGINE" run --rm "${KEY_MOUNTS[@]}" \

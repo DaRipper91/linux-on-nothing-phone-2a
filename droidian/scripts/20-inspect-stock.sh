@@ -97,7 +97,7 @@ if [[ "$DRY_RUN" == "0" ]]; then
       echo; echo "## $img header"
       cat "$STOCK_DIR/unpacked/$img/header.txt" 2>/dev/null || echo "(not unpacked)"
     done
-    echo; echo "## vendor_boot ramdisk modules.load (candidate for kernel/droidian/modules.load)"
+    echo; echo "## vendor_boot ramdisk modules.load (candidate for common/kernel/droidian/modules.load)"
     cat "$STOCK_DIR/vendor_ramdisk.modules.load.txt" 2>/dev/null || echo "(none found)"
   } > "$r"
   ok "report: $r"

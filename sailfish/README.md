@@ -40,7 +40,7 @@ truncate -s 16G sailfish.img && mkfs.ext4 -L sailfish sailfish.img
 mount -o loop sailfish.img /mnt
 tar --numeric-owner --xattrs --xattrs-include='*' --strip-components=2 -xjpf sfos.tar.bz2 -C /mnt
 umount /mnt
-# add key.pub, sparse/ (droidian/device/sparse) and overlay/ (the halium-overlay folder of
+# add key.pub, sparse/ (common/sparse) and overlay/ (the halium-overlay folder of
 # ubuntu-touch/port/overlay/system/usr/share), then:
 sh prepare.sh "$PWD" && mv sailfish.img /userdata/
 ```
@@ -101,7 +101,7 @@ Then set a new one in Settings → Device lock (at least 5 digits).
 - SSH is socket-activated; a second `sshd` service only fails to bind.
 - Sandboxed apps (Camera, Weather) could not create a GPU context: `mali_kbase` looked the
   process up by its global ID inside a PID namespace (`Failed to get pid pointer`). Fixed by
-  `droidian/patches/mali-pid-namespace.patch`, applied by `32-build-mali.sh`. The published
+  `common/patches/mali-pid-namespace.patch`, applied by `32-build-mali.sh`. The published
   driver binaries do **not** contain it: build the module and copy it over
   `/lib/modules/$(uname -r)/extra/mali_kbase_mt6886.ko`. CFI is on, so use the kernel's
   compiler (Android clang r450784d).

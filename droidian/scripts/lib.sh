@@ -5,6 +5,8 @@ set -euo pipefail
 STARTER_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=../config/pacman.env
 source "$STARTER_ROOT/config/pacman.env"
+# Hardware layer every distro shares: kernel inputs, drivers, device files, build keys.
+COMMON_ROOT="$(cd "$STARTER_ROOT/../common" && pwd)"
 
 c_red=$'\e[31m'; c_grn=$'\e[32m'; c_ylw=$'\e[33m'; c_cyn=$'\e[36m'; c_off=$'\e[0m'
 info()  { printf '%s[info]%s %s\n'  "$c_cyn" "$c_off" "$*"; }
