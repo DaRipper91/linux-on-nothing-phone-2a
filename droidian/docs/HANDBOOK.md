@@ -159,7 +159,7 @@ The script copies named partitions while skipping `userdata`, `otp`, and whole-d
 
 **Full stock-undo prerequisite:** `45-flash-stock.sh undo` requires `super.img`; the default backup omits it. Before relying on that recovery route, use `INCLUDE_SUPER=1 DRY_RUN=0 ./scripts/05-backup-partitions.sh` and confirm a verified `super.img` exists. Allow roughly 9 GB extra storage for that partition. A boot-set-only restore is a different operation and cannot restore a replaced system partition.
 
-## SOP-3: Put Nothing OS 2.6 underneath ⬜
+## SOP-3: Put Nothing OS 2.6 underneath 🟨
 
 Droidian needs an Android 13 vendor image (API 33). Nothing OS 2.6 ships one. Newer releases ship API 36, which Droidian does not support.
 
@@ -173,7 +173,7 @@ Droidian needs an Android 13 vendor image (API 33). Nothing OS 2.6 ships one. Ne
    fastboot reboot
    ```
 
-> ⚠️ **Watch Out:** on the test phone, Android 2.6 did not finish booting after the downgrade. It showed a "data corrupt" screen offering *Try again* or *Factory reset*, and a factory reset did not clear it. Droidian installed and booted anyway, because it uses the vendor partitions and not Android's system. Expect this, and do not treat a working Android 2.6 as a requirement.
+> ⚠️ **Watch Out:** `45-flash-stock.sh os` executed on the test phone with zero fastboot failures (127 `OKAY`s), but Android 2.6 did not finish booting after the downgrade. It booted into recovery with a "data corrupt" screen offering *Try again* or *Factory reset*, and a factory reset did not clear it. Droidian installed and booted anyway, because it uses the vendor partitions and not Android's system. Expect this, and do not treat a working Android 2.6 as a requirement. `45-flash-stock.sh firmware` and `undo` remain untested on device.
 
 > ⚠️ **Data Not Provided in Source Document.** The cause of the "data corrupt" screen was never found.
 
@@ -197,7 +197,7 @@ Results:
 
 > 🟨 The original kernel build worked, but no complete build has been verified since the directory move. The module list now includes the four display modules the first build omitted. No image built from the new list has been flashed. The tested image had those four appended by hand.
 
-## SOP-5: Flash the kernel ✅
+## SOP-5: Flash the kernel 🟨
 
 1. Enter the bootloader: power off, then hold **Volume Down + Power**.
 2. Check the phone is visible:
@@ -215,6 +215,8 @@ Results:
    fastboot -w
    fastboot reboot
    ```
+
+> 🟨 **Wrapper provenance:** the first run of `40-flash.sh kernel` wrote `boot`, `init_boot` and `vendor_boot` before failing on `vbmeta` (`AVB_MAGIC`) because of extra `--disable` flags. The test phone was finished manually with plain `fastboot flash vbmeta_a vbmeta.img`, `fastboot set_active a`, `fastboot reboot bootloader` and slot verification (see [section 3.2](#32-logo-loop-or-the-wrong-slot-boots)). The current wrapper removes those flags, but a fresh end-to-end rerun has not been recorded yet.
 
 ## SOP-6: Gate 1, prove the kernel boots ✅
 
@@ -271,7 +273,7 @@ No script covers this step. These are the operations that worked on the test pho
    ```bash
    unzip -p droidian-devtools-*.zip payload.tar | nc -N 192.168.2.15 5000
    ```
-   Then `sync && umount /tmp/r`. On the test phone this ran from a later debug boot, with the image already mounted at `/halium-system`.
+   Then `sync && umount /tmp/r`. On the test phone this ran from a later debug boot, with the image already mounted at `/halium-system`, and required restoring normal `vendor_boot` before restarting into Droidian.
 7. Restart the phone.
 
 > 🧠 **Architectural Note:** Droidian's official zips are meant to be flashed from a custom recovery, which performs the same copy and unpack. The manual route exists because flashing our kernel to a slot replaces the recovery stored in that slot's `vendor_boot`.
@@ -402,7 +404,7 @@ Ubuntu Touch runs on the phone with Droidian's boot images and its own system fi
 
 > 🧠 **Architectural Note:** units placed in `/etc/systemd/system` do not run at boot on Ubuntu Touch, because that folder is mounted from the data partition after systemd has read its units. Put boot units in `/usr/lib/systemd/system`.
 
-The system file is read-only by default. Tweaks for that and for the screen fit are in [`ubuntu-touch/tweaks`](../../ubuntu-touch/tweaks/README.md). The current list of what works is in [`ubuntu-touch/README.md`](../../ubuntu-touch/README.md).
+The system file is read-only by default. Tweaks for that and for the screen fit are in [`ubuntu-touch/tweaks`](../../ubuntu-touch/tweaks/README.md). The current list of what works is in [`ubuntu-touch/README.md`](../../ubuntu-touch/README.md). Waydroid was tested historically with slow software rendering, and its images, data and launchers were subsequently removed (package kept idle to preserve the `ubuntu-touch-android9plus` metapackage).
 
 ## 3.0 Find your symptom
 
@@ -495,11 +497,13 @@ gdbus call -e -d org.gnome.ScreenSaver -o /org/gnome/ScreenSaver -m org.gnome.Sc
 gsettings set org.gnome.desktop.session idle-delay 0
 ```
 
-Still black with `dpms` reading `On`: restart the interface. This relit the panel on the test phone:
+Still black with `dpms` reading `On`: try restarting the interface as a troubleshooting step:
 
 ```bash
 sudo systemctl restart phosh
 ```
+
+On the test phone, a direct composer/Phosh restart alone did not immediately restore the image; the lock screen returned after a Wayland disconnect and compositor restart during troubleshooting, after which physical Power sleep/wake worked. Treat `systemctl restart phosh` as a diagnostic step rather than a guaranteed wake fix.
 
 ### Step 3: Is there a display device?
 
@@ -621,16 +625,18 @@ To find which module panics, load them one at a time and record each name, with 
 
 ## 3.9a "Out of storage" when installing apps
 
-The system is an 8 GB file (`/userdata/rootfs.img`) even though the data partition is much larger. Check with `df -h / /userdata`. Enlarge it while the phone runs; nothing is erased:
+The system is an 8 GB file (`/userdata/rootfs.img`) even though the data partition is much larger. Check free space with `df -h / /userdata` and confirm the active root loop device and its backing file before resizing (do not assume `/dev/loop1` is invariant across boots or distros):
 
 ```sh
+ROOT_DEV=$(findmnt -no SOURCE /)
+losetup -l "$ROOT_DEV"                # confirm BACK-FILE is /userdata/rootfs.img
 sudo apt install e2fsprogs            # resize2fs is not installed by default
 sudo truncate -s 64G /userdata/rootfs.img
-sudo losetup -c /dev/loop1            # check first: findmnt -no SOURCE /
-sudo resize2fs /dev/loop1
+sudo losetup -c "$ROOT_DEV"
+sudo resize2fs "$ROOT_DEV"
 ```
 
-> ⚠️ **Watch Out:** pick a size smaller than the free space on `/userdata`, and never make the number smaller than the current one.
+> ⚠️ **Watch Out:** verify `$ROOT_DEV` is backed by `/userdata/rootfs.img`, pick a target larger than the current image and smaller than free space on `/userdata`, and never shrink the image with `truncate`.
 
 ## 3.10 Collect evidence for a bug report
 
@@ -711,6 +717,8 @@ Phosh → phoc → libhybris → Halium hwc2 layer → composer@2.3 (HIDL) → v
 ```
 
 Two halves must match the vendor partition: the composer interface version, and the Mali driver release.
+
+**PID-namespace note:** inside PID namespaces (Sailfish Sailjail), stock `mali_kbase` context setup calls `find_get_pid(kctx->tgid)` and fails with `Failed to get pid pointer`. [`patches/mali-pid-namespace.patch`](../patches/mali-pid-namespace.patch), applied by `32-build-mali.sh`, uses `get_pid(task_tgid(current))` instead. A locally built module with this change fixed the sandboxed apps on the test phone. The published driver binaries predate it, and the changed build script has not been run end to end.
 
 ## 4.7 The vendor overlay
 
@@ -914,4 +922,4 @@ The Markdown is the editable source of truth. From the repository root, run:
 python3 droidian/docs/build_handbook_pdf.py
 ```
 
-The generator requires Python `markdown`, `reportlab`, and fontconfig with Noto or DejaVu Sans/Mono fonts. It renders the full text, tables, code examples and links into `HANDBOOK.pdf`; unsupported decorative emoji are replaced with plain labels in the PDF. Regenerating documentation does not validate the commands against a phone.
+The generator requires Python `markdown-it-py` (`markdown_it`), `reportlab`, and fontconfig with Noto or DejaVu Sans/Mono fonts. It renders the full text, tables, nested fenced code blocks, bookmarks/outlines, internal section links, and external links into `HANDBOOK.pdf`; unsupported decorative emoji are replaced with plain labels in the PDF. Regenerating documentation does not validate the commands against a phone.

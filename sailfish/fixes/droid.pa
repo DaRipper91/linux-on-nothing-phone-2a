@@ -1,0 +1,3 @@
+# Android audio modules disabled on Nothing Phone (2a): the kernel sound drivers
+# are not loaded, the MTK audio HAL segfaults PulseAudio and its input never
+# delivers data. Restore the packaged file when sound drivers work.

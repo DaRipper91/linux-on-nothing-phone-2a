@@ -14,6 +14,8 @@ need git "$CONTAINER_ENGINE"
 work="$WORK_ROOT/mali-build"
 run rm -rf "$work"
 run cp -a "$MODULES_DIR/gpu" "$work"
+# Without this, sandboxed apps (Sailjail, Flatpak) cannot create a GPU context.
+run patch -d "$work" -p1 -i "$STARTER_ROOT/patches/mali-pid-namespace.patch"
 
 # Only mt6886: the makefile's mt6835 and mt6985 targets are symlinks to the same
 # folder, so building all three in parallel fails.

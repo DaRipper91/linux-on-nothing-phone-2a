@@ -14,7 +14,7 @@ and no partition is flashed.
 |---|---|
 | Boot | Came up first try, SSH over USB about 44 s after the restart |
 | Kernel | The Nothing 5.15.104 kernel and boot images already used for Droidian and Ubuntu Touch |
-| Display | `mediatek-drm` KMS; `modetest` showed a clean 1084x2412 test pattern, confirmed by eye. No libhybris needed for that |
+| Display | `mediatek-drm` KMS; `modetest -M mediatek -s 32@60:1084x2412` showed a clean 1084x2412 test pattern, confirmed by eye. No libhybris needed for that |
 | Internet | Through the laptop with `ssh -R 1080` (SOCKS). Wi-Fi not set up |
 | Packages | Full update, Phosh (installed, then removed), KDE Plasma 6.8.4 and SDDM installed |
 | Login screen | **Not seen.** KWin was refused `/dev/dri/card0` and quit. Group membership was added afterwards but never tested on screen |

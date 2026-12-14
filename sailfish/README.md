@@ -12,9 +12,12 @@ The [experimental release](https://github.com/DaRipper91/linux-on-nothing-phone-
 | SSH over USB | `root@10.15.19.82`, key only (developer-mode password logins are off) |
 | Jolla Store | Needs a Jolla account; downloads not yet confirmed on this build |
 | Chum, Storeman, Flathub | Sources added manually; `extras.sh` records those steps but has not been run end to end. No Flathub app has been run yet |
-| Sound | **No.** No sound card |
-| Rotation, proximity and light sensors | **No.** The sensor service never answers, so it is switched off |
-| Mobile service, Bluetooth, camera, suspend | Not tested |
+| Sound | **No.** No sound card, and the Android audio modules are switched off |
+| Rotation, proximity and light sensors | **No.** The Sailfish sensor service is switched off; not retried since the sensor-hub fix below |
+| Camera | **Photos work**, front and rear, after the fixes below; focus is a little slow. **Video recording does not**: the hardware H.264 encoder fails at 3840x2160 and the app hangs on stop |
+| Location (GNSS) and Weather | Weather works, including city search. GNSS: **no position fix seen** |
+| Bluetooth | **No.** The switch tries to turn on and does not; cause not yet diagnosed |
+| Mobile service, suspend | Not tested |
 | Android apps | No: Android App Support is not available for community builds |
 
 ## Read first
@@ -96,6 +99,23 @@ Then set a new one in Settings → Device lock (at least 5 digits).
 - A screen that stays black after sleeping, with `LimitsExceeded` from `mce` in the journal,
   is the unanswering sensor service (`systemctl mask sensorfwd`, then restart `mce`).
 - SSH is socket-activated; a second `sshd` service only fails to bind.
+- Sandboxed apps (Camera, Weather) could not create a GPU context: `mali_kbase` looked the
+  process up by its global ID inside a PID namespace (`Failed to get pid pointer`). Fixed by
+  `droidian/patches/mali-pid-namespace.patch`, applied by `32-build-mali.sh`. The published
+  driver binaries do **not** contain it: build the module and copy it over
+  `/lib/modules/$(uname -r)/extra/mali_kbase_mt6886.ko`. CFI is on, so use the kernel's
+  compiler (Android clang r450784d).
+- A plugin list cached while graphics were broken made the camera show test bars: delete
+  `~/.cache/gstreamer-1.0/` once.
+- Camera stayed black: `nt_sar_dev` never becomes ready, so the sensor hub reports "not
+  ready" and the camera HAL deadlocks (`fixes/pacman-no-sar.conf`).
+- Rear camera rebooted the phone: an autofocus driver for another chip loaded first
+  (`fixes/pacman-pda.conf`).
+- PulseAudio crashed in a loop because it could not open `/dev/ccci_aud`. The video memory
+  heaps were also root-only, unlike Android's own settings; fixing that did not make video
+  recording work (`fixes/72-pacman-devices.rules`).
+- Recording from the Android microphone returns no data without sound drivers
+  (`fixes/droid.pa`).
 - The first screen of the first boot can take over ten minutes to appear.
 
 [NOTES.md](NOTES.md) holds the research; `check_kernel.py` compares a kernel config with

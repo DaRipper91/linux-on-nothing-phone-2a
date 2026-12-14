@@ -7,6 +7,7 @@ This is an experimental multi-distro port kit, not a validated daily-driver ROM.
 - Published experimental distro release posts: Droidian driver modules; Ubuntu Touch rootfs and historical boot artifacts; source-only Sailfish, FuriOS and paused Arch builds.
 - Sailfish display, touch, USB SSH and Wi-Fi including restart demonstrated; sensor service disabled and Android-rootfs package locked after display regression.
 - FuriOS Phosh/display/touch/Wi-Fi demonstrated after stripping upstream flashing programs; telephony, sound and rotation unavailable.
+- Sailfish photos (front and rear) and Weather city search working after fixes in `patches/mali-pid-namespace.patch` and `sailfish/fixes/`; video recording and Bluetooth still fail. Published binaries predate the fixes.
 - Arch native boot and USB SSH demonstrated; direct panel color test works, desktop/login display unresolved and development paused.
 - Reconciled documentation with the current patches, selected screenshot evidence and release-artifact limitations. Current complete rebuilds remain unverified.
 
