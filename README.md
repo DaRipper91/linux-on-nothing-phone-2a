@@ -13,12 +13,15 @@
 # Linux on Nothing Phone (2a)
 
 **Linux on a real Nothing Phone (2a): codename `pacman`, MediaTek MT6886.**  
-Droidian boots to a working touchscreen today. Ubuntu Touch, for the Lomiri interface, now boots too, experimentally. This is a dry-run-first port kit: scripts, kernel packaging, drivers, guarded fastboot flashing, and the paper trail required when the phone misbehaves mid-bring-up.
+Droidian boots to a working touchscreen today. Ubuntu Touch, Sailfish OS and FuriOS boot too, experimentally, each from its own file on the data partition. This is a dry-run-first port kit: scripts, kernel packaging, drivers, guarded fastboot flashing, and the paper trail required when the phone misbehaves mid-bring-up.
 
 | Build | Folder | Interface | State |
 |---|---|---|---|
 | **Droidian** | [`droidian/`](droidian/) | Phosh, or KDE Plasma Mobile | 🟩 Phosh boots with touch. 🟨 Plasma Mobile runs with patched buttons and keyboard; the window manager has crashed twice ([SOP-15](droidian/docs/HANDBOOK.md#sop-15-kde-plasma-mobile-)) |
 | **Ubuntu Touch** | [`ubuntu-touch/`](ubuntu-touch/) | Lomiri | 🟨 Boots to Lomiri with Droidian's boot images. Experimental |
+| **Sailfish OS** | [`sailfish/`](sailfish/) | Lipstick (Silica) | 🟨 Boots, touch and Wi-Fi work, survives restarts. No sound; mobile service untested |
+| **FuriOS** | [`furios/`](furios/) | Phosh | 🟨 Boots, touch and Wi-Fi work. No sound, no mobile service |
+| **Arch Linux ARM** | [`arch/`](arch/) | KDE Plasma | 🟥 Experimental and paused: see its notes |
 
 <p align="center">
   <img src="droidian/docs/assets/screenshot-app-grid.png" alt="Droidian's Phosh app grid running on a Nothing Phone (2a)" width="300"><br>
@@ -322,6 +325,9 @@ Key knobs in [`config/pacman.env`](droidian/config/pacman.env): `KERNEL_FORK`, `
 │   ├── docs/                  # HANDBOOK (.md/.pdf), guides, device notes, assets
 │   ├── team/                  # team service / timer
 │   └── third_party/           # reference material under its own licences
+├── sailfish/                  # Sailfish OS build and extras scripts, notes
+├── furios/                    # FuriOS build and extras scripts
+├── arch/                      # Arch Linux ARM experiment (paused)
 └── ubuntu-touch/              # Ubuntu Touch
     ├── images/                # boot images (they loop, do not flash) and checksums
     ├── port/                  # device settings, overlay fixes, build script

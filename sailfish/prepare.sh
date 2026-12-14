@@ -91,10 +91,10 @@ ExecStart=/usr/bin/systemctl reboot
 EOF
 cat > $E/deadman.timer <<'EOF'
 [Unit]
-Description=Ten minute fallback
+Description=Fifteen minute fallback
 
 [Timer]
-OnBootSec=10min
+OnBootSec=15min
 AccuracySec=10s
 EOF
 ln -sf ../oneshot-boot.service $E/sysinit.target.wants/oneshot-boot.service
@@ -139,7 +139,6 @@ Restart=always
 RestartSec=5
 EOF
 ln -sf ../usb-net.service $E/multi-user.target.wants/usb-net.service
-ln -sf $(echo /usr/lib/systemd/system/sshd.service) $E/multi-user.target.wants/sshd.service
 # connman must leave the USB link alone. This list REPLACES mtk.conf's, so keep its entries (p2p!)
 mkdir -p $M/etc/connman/main.conf.d
 printf '[General]\nNetworkInterfaceBlacklist=p2p,rmnet,rev_rmnet,ccmni,ifb,wlan1,usb,rndis\n' > $M/etc/connman/main.conf.d/zz-usb.conf
@@ -186,24 +185,50 @@ Description=Allow the USB debugging link through the firewall
 ExecStart=/usr/local/sbin/usb-allow
 Restart=always
 EOF
-# the stock sshd.service did not start on the first boot, so run our own
-rm -f $E/multi-user.target.wants/sshd.service
-cat > $E/usb-sshd.service <<'EOF'
+# SSH through the stock socket (the first boot failed on the firewall, not on sshd)
+rm -f $E/multi-user.target.wants/sshd.service $E/multi-user.target.wants/usb-sshd.service $E/usb-sshd.service
+mkdir -p $E/sockets.target.wants
+ln -sf /usr/lib/systemd/system/sshd.socket $E/sockets.target.wants/sshd.socket
+ln -sf ../usb-allow.service $E/multi-user.target.wants/usb-allow.service
+
+echo "== keep booting Sailfish, once a boot has proved itself"
+cat > $M/usr/local/sbin/boot-ok <<'EOF'
+#!/bin/sh
+# oneshot-boot.service gave up the boot slot early on. Take it back only after the
+# home screen (or setup wizard) has kept the same process for a minute.
+ui() { pgrep -f '^/usr/bin/(lipstick|jolla-startupwizard)' | head -n1; }
+while :; do
+    a=$(ui); sleep 60
+    [ -n "$a" ] && [ "$a" = "$(ui)" ] && break
+done
+if [ -f /userdata/sailfish.img ] && [ ! -e /userdata/rootfs.img ]; then
+    mv /userdata/sailfish.img /userdata/rootfs.img
+    sync
+fi
+touch /run/keep
+EOF
+chmod 755 $M/usr/local/sbin/boot-ok
+cat > $E/boot-ok.service <<'EOF'
 [Unit]
-Description=SSH for debugging
-Wants=sshd-keys.service
-After=sshd-keys.service
+Description=Keep booting Sailfish after a good start
+After=oneshot-boot.service
 
 [Service]
-ExecStart=/usr/sbin/sshd -D
-Restart=always
-RestartSec=5
+ExecStart=/usr/local/sbin/boot-ok
 EOF
-for u in usb-allow usb-sshd; do ln -sf ../$u.service $E/multi-user.target.wants/$u.service; done
+ln -sf ../boot-ok.service $E/multi-user.target.wants/boot-ok.service
 
 # Wi-Fi and Bluetooth drivers, loaded after the Android layer is up
 cp --no-preserve=ownership "$W/sparse/etc/systemd/system/pacman-wifi.service" $E/
 ln -sf ../pacman-wifi.service $E/multi-user.target.wants/pacman-wifi.service
+
+# wlan-setup (station mode) fails if it runs before the drivers are loaded
+mkdir -p $E/wlan-setup.service.d
+printf '[Unit]\nWants=pacman-wifi.service\nAfter=pacman-wifi.service mtk-wifi-manager.service\n' > $E/wlan-setup.service.d/after-drivers.conf
+
+# The image carries Droidian's Android 33 layer under a packaged name. An install once
+# pulled the Android 32 package back over it and broke the display, so lock the package.
+chroot $M zypper -n al halium-android-rootfs || { echo "LOCK FAILED: run 'zypper al halium-android-rootfs' on the booted system"; }
 
 echo "== checks"
 [ ! -e $M/usr/sbin/flash-partition ] || { echo "flasher still present"; exit 1; }

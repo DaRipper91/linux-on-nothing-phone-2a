@@ -1,21 +1,28 @@
-# Sailfish OS on the Nothing Phone (2a): it boots
+# Sailfish OS on the Nothing Phone (2a): runs day to day
 
 **2026-12-14.** The community FuriPhone FLX1 (krypton) release, 5.1.0.11 testing-8, boots
 from a file on `/userdata` and runs on your existing kernel. No partition is flashed.
 
 | Item | State |
 |---|---|
-| Boot, display, setup wizard | Works |
-| Wi-Fi | Connects |
-| SSH over USB | `root@10.15.19.82`, key only |
-| Sound, mobile service, Bluetooth, camera, sensors, suspend | Not tested |
+| Boot, display, setup wizard, restart | Works |
+| Wi-Fi | Works, including after a restart |
+| SSH over USB | `root@10.15.19.82`, key only (developer-mode password logins are off) |
+| Jolla Store | Needs a Jolla account; downloads not yet confirmed on this build |
+| Chum, Storeman, Flathub | Added by `extras.sh`. No Flathub app has been run yet |
+| Sound | **No.** No sound card |
+| Mobile service, Bluetooth, camera, sensors, suspend | Not tested |
+| Android apps | No: Android App Support is not available for community builds |
 
 ## Read first
 
-The release carries `flash-partition`, a tool that writes partitions; `prepare.sh` removes
-it and marks the boot and modem partitions read-only. I found nothing calling it and no
-package script writing partitions. Do not run a system update without checking it: it
-could bring FLX1 flashing files back.
+- The release carries `flash-partition`, a tool that writes partitions; `prepare.sh`
+  removes it and marks the boot and modem partitions read-only.
+- **Keep `halium-android-rootfs` locked** (`zypper ll` shows it). The image holds
+  Droidian's Android 33 layer under that package's file name; an install once put the
+  Android 32 package back and the display stopped working at the next restart.
+- **Do not run a system upgrade** (`zypper dup`, `version --dup`) without checking it: it
+  could bring FLX1 flashing files back.
 
 ## Build
 
@@ -32,15 +39,46 @@ umount /mnt
 sh prepare.sh "$PWD" && mv sailfish.img /userdata/
 ```
 
-The parked Droidian image at `/userdata/droidian-rootfs.parked` is required.
+The parked Droidian image at `/userdata/droidian-rootfs.parked` is required. Then, on the
+booted system with Wi-Fi: `sh extras.sh`.
 
-> `prepare.sh` includes fixes first applied by hand. **It has not been run start to finish
-> in its current form.**
+> `prepare.sh` and `extras.sh` record steps applied by hand on the running phone.
+> **Neither has been run start to finish in its current form.**
 
-## Boot it
+## Boot it, and switch away
 
-`mv /userdata/sailfish.img /userdata/rootfs.img && reboot`. One boot only; it restarts
-after ten minutes unless you run `ssh root@10.15.19.82 touch /run/keep`.
+Start it once with `mv /userdata/sailfish.img /userdata/rootfs.img && reboot`.
+
+- **It stays the boot system by itself.** Early in each boot the file is renamed back to
+  `sailfish.img`; once the home screen has stayed up for a minute, `boot-ok` renames it to
+  `rootfs.img` again.
+- **A failed boot falls back to Ubuntu Touch.** After 15 minutes without a working home
+  screen the phone restarts, and the slot is free.
+- So does restarting or powering off in the first minute or two of a boot, and possibly
+  charging while off (not tested).
+- **To go back to Ubuntu Touch on purpose**, as root:
+  `mv /userdata/rootfs.img /userdata/sailfish.img && reboot`
+
+## Installing software
+
+In the terminal app, `devel-su` first, then `pkcon refresh` and `pkcon install NAME`.
+`zypper` also works; if it reports that PackageKit holds the lock, let it ask PackageKit
+to quit. `ssu lr` lists sources, `ssu ar NAME URL` adds one, `ssu rr NAME` removes one.
+`fish` comes from Chum. Flathub apps install as your normal user
+(`flatpak install --user flathub APP.ID`) and start from Flatpak Runner.
+
+## Forgot the security code
+
+Over SSH as root. This clears the code without touching your data (the home folder is not
+encrypted on this build):
+
+```sh
+mkdir -m 700 -p /root/devicelock.bak
+mv /usr/share/lipstick/devicelock/.devicelock.enc /root/devicelock.bak/
+systemctl restart nemo-devicelock
+```
+
+Then set a new one in Settings → Device lock (at least 5 digits).
 
 ## Lessons from the bring-up
 
@@ -49,7 +87,11 @@ after ten minutes unless you run `ssh root@10.15.19.82 touch /run/keep`.
 - connman drops all incoming traffic by default; the USB link needs an explicit rule.
 - A file in `connman/main.conf.d` **replaces** `NetworkInterfaceBlacklist`. Keep `p2p` in it,
   or Wi-Fi joins through the Wi-Fi Direct interface and always fails.
-- The first screen can take over ten minutes to appear.
+- `wlan-setup` fails if it runs before the Wi-Fi drivers are loaded.
+- `failed to get hwcomposer service` with `cannot locate symbol` in `logcat` means the
+  Android layer's version does not match the phone's vendor (33).
+- SSH is socket-activated; a second `sshd` service only fails to bind.
+- The first screen of the first boot can take over ten minutes to appear.
 
 [NOTES.md](NOTES.md) holds the research; `check_kernel.py` compares a kernel config with
 Sailfish's list (this kernel misses 18 required options).
