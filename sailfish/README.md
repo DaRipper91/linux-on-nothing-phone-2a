@@ -16,7 +16,8 @@ The [experimental release](https://github.com/DaRipper91/linux-on-nothing-phone-
 | Rotation, proximity and light sensors | **No.** The Sailfish sensor service is switched off; not retried since the sensor-hub fix below |
 | Camera | **Photos work**, front and rear, after the fixes below; focus is a little slow. **Video recording does not**: the hardware H.264 encoder fails at 3840x2160 and the app hangs on stop |
 | Location (GNSS) and Weather | Weather works, including city search. GNSS: **no position fix seen** |
-| Mobile service, Bluetooth, suspend | Not tested |
+| Bluetooth | **No.** The switch tries to turn on and does not; cause not yet diagnosed |
+| Mobile service, suspend | Not tested |
 | Android apps | No: Android App Support is not available for community builds |
 
 ## Read first
