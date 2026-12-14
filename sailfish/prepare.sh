@@ -5,7 +5,8 @@
 # Usage: prepare.sh WORKDIR
 # WORKDIR holds sailfish.img (the release unpacked into ext4), key.pub,
 # sparse/ (droidian/device/sparse) and overlay/ (the halium-overlay folder of the
-# Ubuntu Touch port). Needs /userdata/droidian-rootfs.parked.
+# Ubuntu Touch port) and fixes/ next to this script. Needs
+# /userdata/droidian-rootfs.parked.
 set -eu
 
 if [ "${INNER:-}" != 1 ]; then
@@ -233,6 +234,13 @@ chroot $M zypper -n al halium-android-rootfs || { echo "LOCK FAILED: run 'zypper
 # The sensor service never answers on this phone. The power manager keeps retrying it until it
 # can no longer ask the home screen to turn the display back on (stuck black screen).
 ln -sf /dev/null $E/sensorfwd.service
+
+echo "== hardware fixes (see README)"
+F=$(dirname "$0")/fixes
+cp --no-preserve=ownership "$F/pacman-no-sar.conf" "$F/pacman-pda.conf" $M/etc/modprobe.d/
+cp --no-preserve=ownership "$F/72-pacman-devices.rules" $M/etc/udev/rules.d/
+mkdir -p $M/etc/pulse/default_sailfish.pa.d
+cp --no-preserve=ownership "$F/droid.pa" $M/etc/pulse/default_sailfish.pa.d/droid.pa
 
 echo "== checks"
 [ ! -e $M/usr/sbin/flash-partition ] || { echo "flasher still present"; exit 1; }

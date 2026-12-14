@@ -19,7 +19,7 @@ As of the 2026-12-14 evidence review, Droidian boots to a working touchscreen. U
 |---|---|---|---|
 | **Droidian** | [`droidian/`](droidian/) | Phosh, or KDE Plasma Mobile | 🟩 Phosh boots with touch. 🟨 Plasma Mobile runs with patched buttons and keyboard; the window manager has crashed twice ([SOP-15](droidian/docs/HANDBOOK.md#sop-15-kde-plasma-mobile-)) |
 | **Ubuntu Touch** | [`ubuntu-touch/`](ubuntu-touch/) | Lomiri | 🟨 Lomiri works after manual fixes with Droidian’s boot images. Published rootfs predates fixes; no sound, random reboots |
-| **Sailfish OS** | [`sailfish/`](sailfish/) | Lipstick (Silica) | 🟨 Boots, touch and Wi-Fi work, survives restarts. No sound; camera preview broken; GNSS no fix; mobile service untested |
+| **Sailfish OS** | [`sailfish/`](sailfish/) | Lipstick (Silica) | 🟨 Boots, touch and Wi-Fi work, survives restarts. Photos work; no sound or video recording; GNSS no fix; mobile service untested |
 | **FuriOS** | [`furios/`](furios/) | Phosh | 🟨 Boots, touch and Wi-Fi work. No sound, no mobile service |
 | **Arch Linux ARM** | [`arch/`](arch/) | KDE Plasma | 🟨 Native boot and display test pattern work; no desktop or login screen yet. Development paused ([notes](arch/README.md)) |
 
