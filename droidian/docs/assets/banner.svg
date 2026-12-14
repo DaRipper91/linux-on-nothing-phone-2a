@@ -234,7 +234,7 @@
 
   <!-- Header -->
   <text x="60" y="66" class="eyebrow">LINUX BRING-UP // NOTHING PHONE (2A) · PACMAN</text>
-  <text x="58" y="130" class="title">linux-on-nothing-phone-2a</text>
+  <text x="58" y="130" class="title">nothing-2a-linux</text>
   <text x="60" y="164" class="subtitle">DEVICE EVIDENCE — FIVE DISTROS BOOT · PATCHES RECORDED · BUILDS EXPERIMENTAL</text>
 
   <!-- Telemetry chips (sized with generous internal padding) -->

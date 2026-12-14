@@ -128,8 +128,8 @@ configure → back up → stock 2.6 → back up again → build kernel → flash
 
 1. Clone the project:
    ```bash
-   git clone https://github.com/DaRipper91/linux-on-nothing-phone-2a.git
-   cd linux-on-nothing-phone-2a/droidian
+   git clone https://github.com/DaRipper91/nothing-2a-linux.git
+   cd nothing-2a-linux/droidian
    ```
 2. Edit `config/pacman.env`. Set at least:
    ```bash
@@ -389,7 +389,7 @@ Both extra packages are needed. Without `formcard` the home screen does not load
 Ubuntu Touch runs on the phone with Droidian's boot images and its own system file. **Finish the Droidian install first** and keep a copy of Droidian's `boot`, `init_boot` and `vendor_boot`.
 
 1. Move Droidian's `rootfs.img` on the data partition aside. The startup image picks it before anything else.
-2. Download `ubuntu.img.zst` from the [releases page](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases), decompress it, and put it on the data partition as `ubuntu.img`.
+2. Download `ubuntu.img.zst` from the [releases page](https://github.com/DaRipper91/nothing-2a-linux/releases), decompress it, and put it on the data partition as `ubuntu.img`.
 3. Restart. The first start is slow.
 4. The published image predates the fixes in `ubuntu-touch/port/overlay`, so expect a black logo until `odm` is mounted (see below).
 
