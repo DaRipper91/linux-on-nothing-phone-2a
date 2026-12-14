@@ -110,8 +110,9 @@ Then set a new one in Settings → Device lock (at least 5 digits).
   ready" and the camera HAL deadlocks (`fixes/pacman-no-sar.conf`).
 - Rear camera rebooted the phone: an autofocus driver for another chip loaded first
   (`fixes/pacman-pda.conf`).
-- PulseAudio crashed in a loop and apps could not allocate codec buffers: device
-  permissions (`fixes/72-pacman-devices.rules`).
+- PulseAudio crashed in a loop because it could not open `/dev/ccci_aud`. The video memory
+  heaps were also root-only, unlike Android's own settings; fixing that did not make video
+  recording work (`fixes/72-pacman-devices.rules`).
 - Recording from the Android microphone returns no data without sound drivers
   (`fixes/droid.pa`).
 - The first screen of the first boot can take over ten minutes to appear.

@@ -718,7 +718,7 @@ Phosh → phoc → libhybris → Halium hwc2 layer → composer@2.3 (HIDL) → v
 
 Two halves must match the vendor partition: the composer interface version, and the Mali driver release.
 
-**PID-namespace note (local Sailfish repair, not yet in repo):** inside PID namespaces (such as Sailfish Sailjail), stock `mali_kbase` context setup calls `find_get_pid(kctx->tgid)` and fails with `Failed to get pid pointer`. A locally rebuilt `mali_kbase_mt6886.ko` replacing that call with `get_pid(task_tgid(current))` resolved Sailjail app crashes on the test phone, but that patch is not yet applied by `32-build-mali.sh` or included in `droidian/drivers/mali/` and the published Droidian release.
+**PID-namespace note:** inside PID namespaces (Sailfish Sailjail), stock `mali_kbase` context setup calls `find_get_pid(kctx->tgid)` and fails with `Failed to get pid pointer`. [`patches/mali-pid-namespace.patch`](../patches/mali-pid-namespace.patch), applied by `32-build-mali.sh`, uses `get_pid(task_tgid(current))` instead. A locally built module with this change fixed the sandboxed apps on the test phone. The published driver binaries predate it, and the changed build script has not been run end to end.
 
 ## 4.7 The vendor overlay
 
