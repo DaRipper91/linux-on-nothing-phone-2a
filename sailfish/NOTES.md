@@ -1,6 +1,7 @@
 # Sailfish OS on the Nothing Phone (2a): research, 2026-12-13
 
-Nothing has been built or tried. I found no existing port for this phone or its MT6886 chip.
+Written before the bring-up; see [README.md](README.md) for what was done. I found no existing
+port for this phone or its MT6886 chip.
 
 ## Best route found
 
