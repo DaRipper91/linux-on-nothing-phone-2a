@@ -17,7 +17,7 @@ Halium needs kernel options that GKI turns off (VT, SYSVIPC, user and IPC namesp
 ## Where each set comes from
 
 - **In-tree MTK drivers** live in Nothing's kernel repo under `drivers/misc/mediatek` and similar paths. The `gki_defconfig` + `mt6886.config` merge builds them with the kernel. The snippet installs them to `out/KERNEL_OBJ/kernel-modules/lib/modules/<ver>/`.
-- **Out-of-tree modules** come from `android_kernel_modules_nothing_mt6886`: `connectivity` (Wi-Fi, BT, GPS, FM), `gpu` (Mali), `fpsgo_cus`, `met_drv_*`, `udc`, `hbt_driver_cus`, `msync2_frd_cus`. The Droidian snippet does not build these. Phase 3 adds a build step (task K6).
+- **Out-of-tree modules** come from `android_kernel_modules_nothing_mt6886`: `connectivity` (Wi-Fi, BT, GPS, FM), `gpu` (Mali), `fpsgo_cus`, `met_drv_*`, `udc`, `hbt_driver_cus`, `msync2_frd_cus`. The Droidian snippet does not build these. The kit now includes `scripts/32-build-mali.sh` and `scripts/33-build-connsys.sh`. Mali modules and connectivity modules have run on the test phone, while the present connectivity build script remains unverified end to end. See [driver notes](../drivers/README.md).
 
 ## modules.load (vendor_boot)
 
@@ -28,7 +28,7 @@ clk-mt6886.ko
 ufs-mediatek-mod.ko
 ```
 
-(The names above only show the format. Use the real list.)
+(The names above only show the format. The current file is populated, including the four display-chain modules missing from the first build. Its rebuilt `vendor_boot` has not yet been flashed; the working test image was amended manually.)
 
 Rules the Droidian snippet imposes:
 - **No comments, no blank-line tricks.** The snippet turns each line into a `find -name` argument, so a `#` line breaks the build.

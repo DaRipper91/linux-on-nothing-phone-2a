@@ -1,6 +1,6 @@
 # Guide: flash, backup, recovery
 
-This is the dangerous part. Read it before touching `DRY_RUN=0`.
+This guide describes the numbered Droidian flash scripts, run from `droidian/`. Their dry-run/confirmation guards do not apply to direct phone commands or other distro preparation scripts. Read the [handbook](../HANDBOOK.md) for the manually tested rootfs-copy path; the adaptation-generated image path below remains unverified end to end.
 
 ## Golden rules
 
@@ -26,9 +26,11 @@ userdata                         -> Droidian rootfs (flashing it wipes data)
 
 ## Backup
 
+`45-flash-stock.sh undo` requires a verified `super.img`, but the default backup omits `super`. Add `INCLUDE_SUPER=1` for a full stock-undo backup (roughly 9 GB extra); confirm the file and checksums before relying on that route. Boot-set restore alone does not restore the stock system.
+
 ```bash
 ./scripts/05-backup-partitions.sh
-DRY_RUN=0 ./scripts/05-backup-partitions.sh
+INCLUDE_SUPER=1 DRY_RUN=0 ./scripts/05-backup-partitions.sh
 ```
 
 ## Stock downgrade (Nothing OS 2.6)

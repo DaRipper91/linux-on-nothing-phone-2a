@@ -1,12 +1,14 @@
 # Agent brief: Droidian port for Nothing Phone (2a) "pacman"
 
+**Scope updated 2026-12-14:** this is the original Droidian kernel/adaptation task plan, not a claim that K/A tasks remain untouched or that all procedures have been reproduced. Consult [REPORT.md](../REPORT.md), [device notes](docs/DEVICE_NOTES.md), and the sibling distro READMEs before assigning work. The build-team runner still contains pre-directory-move paths; see [team/README.md](team/README.md).
+
 **Targets:** opencode (free models or Go subscription) and Claude Code in the terminal are the primary targets. Use Claude Code for tasks marked **[full-trust]**, which need deep reasoning across the kernel and boot chain. agy is secondary; see the section at the end.
 
 ---
 
 ## Context
 
-- **Goal:** Droidian (Debian + Phosh, Halium/libhybris) running on the Nothing Phone (2a) on top of stock Android 14 vendor firmware. Fedora comes later in a distrobox container. The container isn't your concern unless a kernel option blocks it.
+- **Goal:** Droidian (Debian + Phosh, Halium/libhybris) running on the Nothing Phone (2a) on top of Nothing OS 2.6 (Android 14 system, Android 13/API 33 vendor). Fedora remains untested future work in a distrobox container. The container isn't your concern unless a kernel option blocks it.
 - **Device:** MediaTek Dimensity 7200 Pro (MT6886), Mali-G610 GPU, A/B slots, boot header v4 with a separate `init_boot`, GKI 5.15.
 - **Kernel:** `NothingOSS/android_kernel_5.15_nothing_mt6886`, branch `mt6886/Pacman/t` (Nothing OS 2.x / Android 14, 5.15.104, android13-5.15 GKI). Out-of-tree modules are in `NothingOSS/android_kernel_modules_nothing_mt6886`, same branch.
 - **Droidian base:** API level 33 (`adaptation-hybris-api33`; the stock vendor image is VNDK 33). The build container is `quay.io/droidian/build-essential:trixie-amd64`. Packaging logic lives in `/usr/share/linux-packaging-snippets/kernel-snippet.mk` inside that container. Read it when behavior is unclear. Don't guess.
@@ -18,7 +20,7 @@
 
 1. **Never write to the phone.** Don't run `scripts/40-flash.sh`, `scripts/45-flash-stock.sh`, `fastboot flash`, `fastboot erase`, `dd` against block devices, or `05-backup-partitions.sh` with `DRY_RUN=0`. the owner flashes. You prepare and explain.
 2. **PRs only.** Work on a topic branch off `droidian`, push to the `fork` remote, and open a PR (GitHub) or MR (GitLab). Never push to `droidian` or the default branch directly.
-3. **Dry-run first.** Run any script you change with `DRY_RUN=1` first and paste the output in the PR.
+3. **Dry-run first where implemented.** Numbered Droidian host scripts support `DRY_RUN`; paste safe output in the PR. Direct device installers and sibling distro scripts do not implement that guard. Never run them against a device merely by setting `DRY_RUN=1`. Use static checks or an isolated image fixture instead.
 4. **No secrets in git.** Never commit `adaptation/**/private/` (the apt signing key).
 5. **No comments in `droidian/modules.load`.** The snippet turns each line into a `find -name` argument.
 6. **Cite evidence.** Every value you change in `kernel-info.mk` names its source in the PR description: a `REPORT.md` line, the snippet source, or a stock file.

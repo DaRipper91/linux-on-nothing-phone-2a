@@ -1,8 +1,16 @@
-# Changelog (starter kit)
+# Changelog
 
-This is a port-starter repo, not a released ROM. Track meaningful kit changes here.
+This is an experimental multi-distro port kit, not a validated daily-driver ROM. Historical entries describe changes at the time; current status is in [REPORT.md](../REPORT.md).
 
-## Unreleased
+## 2026-12-14
+
+- Published experimental distro release posts: Droidian driver modules; Ubuntu Touch rootfs and historical boot artifacts; source-only Sailfish, FuriOS and paused Arch builds.
+- Sailfish display, touch, USB SSH and Wi-Fi including restart demonstrated; sensor service disabled and Android-rootfs package locked after display regression.
+- FuriOS Phosh/display/touch/Wi-Fi demonstrated after stripping upstream flashing programs; telephony, sound and rotation unavailable.
+- Arch native boot and USB SSH demonstrated; direct panel color test works, desktop/login display unresolved and development paused.
+- Reconciled documentation with the current patches, selected screenshot evidence and release-artifact limitations. Current complete rebuilds remain unverified.
+
+## 2026-12-13
 
 - Ubuntu Touch first boot on a real 2a, using Droidian's boot images; boot fixes and optional tweaks added under `ubuntu-touch/`.
 - Wi-Fi and Bluetooth drivers built; `pacman-wifi.service` loads them at boot.

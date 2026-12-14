@@ -1,7 +1,9 @@
-# Sailfish OS on the Nothing Phone (2a): runs day to day
+# Sailfish OS on the Nothing Phone (2a): experimental bring-up
 
 **2026-12-14.** The community FuriPhone FLX1 (krypton) release, 5.1.0.11 testing-8, boots
-from a file on `/userdata` and runs on your existing kernel. No partition is flashed.
+from a file on `/userdata` and runs on your existing kernel. The prepared-image workflow does not flash partitions. The results below were observed on the manually prepared phone; this is not a validated daily-driver build.
+
+The [experimental release](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/sailfish-20261214-experimental) contains build/preparation scripts in source archives, not a prepared image. These scripts run as root and act directly; `DRY_RUN` does not guard them.
 
 | Item | State |
 |---|---|
@@ -9,7 +11,7 @@ from a file on `/userdata` and runs on your existing kernel. No partition is fla
 | Wi-Fi | Works, including after a restart |
 | SSH over USB | `root@10.15.19.82`, key only (developer-mode password logins are off) |
 | Jolla Store | Needs a Jolla account; downloads not yet confirmed on this build |
-| Chum, Storeman, Flathub | Added by `extras.sh`. No Flathub app has been run yet |
+| Chum, Storeman, Flathub | Sources added manually; `extras.sh` records those steps but has not been run end to end. No Flathub app has been run yet |
 | Sound | **No.** No sound card |
 | Rotation, proximity and light sensors | **No.** The sensor service never answers, so it is switched off |
 | Mobile service, Bluetooth, camera, suspend | Not tested |

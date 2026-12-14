@@ -1,6 +1,8 @@
-# Setup guide: Droidian on the Nothing Phone (2a), Fedora on top
+# Setup guide: Droidian on the Nothing Phone (2a)
 
-Do the steps in order. Every script defaults to a dry run. Read its output, then re-run with `DRY_RUN=0` to act. Only `40-flash.sh` and `45-flash-stock.sh` write to the phone, and you run them yourself.
+This is the original gated build plan. The [handbook](docs/HANDBOOK.md) records the manually proven rootfs-copy route and subsequent fixes; [REPORT.md](../REPORT.md) distinguishes observed phone results from unverified current builds. No complete rebuild has been validated since the directory move.
+
+Run the commands below from `droidian/`. The numbered host scripts use dry-run guards; read their output before setting `DRY_RUN=0`. `40-flash.sh` and `45-flash-stock.sh` write partitions. `55-device-fixes.sh` installs files over SSH and `50-fedora-distrobox.sh` installs packages on the phone. Direct device installers and the sibling distro scripts do not inherit these guards.
 
 There are three gates. Stop at each one, and don't move on until it passes.
 
@@ -20,15 +22,11 @@ There are three gates. Stop at each one, and don't move on until it passes.
 - **Have a way back.** Keep the Nothing fastboot ROM for your Android 14 build and a tool with a Nothing-signed Download Agent (the official Nothing Flash Tool) ready before you flash anything. **mtkclient does not work on the 2a:** its download agent is rejected (`DAA_SIG_VERIFY_FAILED`).
 - **The bootloader must be unlocked.** `fastboot flashing unlock` (after enabling OEM unlocking in developer options). Unlocking erases all user data.
 
-## Step 0: Host packages (CachyOS)
+## Step 0: Build host and tools
 
-```bash
-sudo pacman -S --needed git git-lfs docker android-tools python inetutils
-sudo systemctl enable --now docker
-sudo usermod -aG docker "$USER"   # log out and back in
-```
+The configured Droidian build containers are **amd64** images, cross-targeting arm64. Use an x86_64 Linux build host with a working Docker daemon and about 60 GB free. Install `git`, Git LFS, Docker, `adb`, `fastboot`, Python 3, checksum/archive tools and a telnet client with that host's package manager. The original configuration targeted a CachyOS mini PC; its package commands are not Fedora host commands.
 
-Build on the CachyOS mini PC. The Droidian containers are amd64 images. Plan for about 60 GB free.
+The Asahi MacBook is an ARM64 control/USB SSH host used during bring-up. It is not proof that the configured amd64 kernel/rootfs build containers run natively there. The patched keyboard has a separate arm64 build recipe in [device/plasma](device/plasma/README.md).
 
 ## Step 1: Configure and run preflight
 
@@ -53,9 +51,11 @@ A full Android 14 ROM flash (step 3) will probably overwrite OrangeFox, and a re
 
 ## Step 2: Back up the phone as it is now
 
+`45-flash-stock.sh undo` requires a verified `super.img`, but the default backup omits `super`. Add `INCLUDE_SUPER=1` for a full stock-undo backup (roughly 9 GB extra); confirm the file and checksums before relying on that route. Boot-set restore alone does not restore the stock system.
+
 ```bash
 ./scripts/05-backup-partitions.sh            # shows what it will copy
-DRY_RUN=0 ./scripts/05-backup-partitions.sh  # copies all partitions except userdata
+INCLUDE_SUPER=1 DRY_RUN=0 ./scripts/05-backup-partitions.sh  # includes super; skips userdata, otp and block aliases
 ```
 
 Copy the backup folder to a second place, either another drive or cloud storage.
@@ -73,7 +73,7 @@ Copy the backup folder to a second place, either another drive or cloud storage.
    Run `firmware` only if calls, Wi-Fi or camera need it. `undo <backup>` puts Android 16 back (without your data). Neither the mix of old OS and new firmware nor `undo` has been run on a real 2a.
 4. Set up Android minimally, patch `init_boot` with Magisk, and grant shell root again.
 5. Run the preflight again. `Vendor API level` must now read `33`.
-6. Back up again (`DRY_RUN=0 ./scripts/05-backup-partitions.sh`). **This backup is your restore point** for every later step.
+6. Back up again (`INCLUDE_SUPER=1 DRY_RUN=0 ./scripts/05-backup-partitions.sh`). **This backup is your restore point** for every later step.
 
 ## Step 4: Prepare the kernel tree
 
@@ -133,6 +133,8 @@ dmesg | tail -100        # on the phone, inside telnet
 
 ## Step 8, Gates 2 and 3: Adaptation, rootfs, Droidian
 
+**Untested full-image route:** these commands describe the adaptation builder. They are not the rootfs installation path proven on the test phone. Use the handbook SOP-7 for the recorded manual API 33 rootfs/devtools copy and SOP-9/10 for display fixes. Do not equate a generated image with a validated boot.
+
 ```bash
 DRY_RUN=0 ./scripts/35-adaptation-rootfs.sh init
 #   agent task A1: add device files under packages/adaptation-nothing-pacman/sparse/
@@ -157,9 +159,9 @@ fastboot reboot
 
 Work through the checklist in `docs/DEVICE_NOTES.md` one item at a time: display, touch, Wi-Fi, audio, modem and calls, Bluetooth, sensors, camera. Most fixes are modules (`docs/MODULES.md`) or adaptation files. These are agent tasks K6 and A2.
 
-## Step 10: Fedora on top
+## Step 10: Fedora on top (untested)
 
-On the phone, as the `droidian` user:
+Fedora distrobox remains optional future work. Container startup and exported GUI apps have not been demonstrated. From the host, while logged in as the ordinary user:
 
 ```bash
 scp scripts/50-fedora-distrobox.sh droidian@10.15.19.82:~

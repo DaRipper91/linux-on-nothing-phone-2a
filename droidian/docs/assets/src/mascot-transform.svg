@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="480" viewBox="0 0 1100 480" role="img" aria-labelledby="title desc">
+  <title id="title">FIVE DISTROS / ONE NOTHING PHONE (2A)</title>
+  <desc id="desc">Documented device sessions · pacman / MT6886 · snapshot 2026-12-14. Droidian: Phosh + touch + Wi-Fi; Plasma Mobile patched. Compositor crashes; audio off; no verified complete rebuild. Ubuntu Touch: Lomiri + touch + GPU after manual fixes. Published rootfs predates fixes; attached boot set boot-loops. Sailfish OS: Display + touch + Wi-Fi, including restart. Sound / sensors off; mobile service untested. FuriOS: Phosh + touch + setup + Wi-Fi. No sound, calls, texts or data; prepare upstream image first. Arch Linux ARM: Native boot + USB SSH + visible KMS color test. No desktop or login screen; one panic; development paused.</desc>
+  <defs><style>
+    text { font-family: "DejaVu Sans", sans-serif; }
+    .title { fill:#E6EBDD; font-size:27px; font-weight:800; }
+    .subtitle { fill:#A7B09A; font-size:14px; }
+    .label { fill:#FFB020; font-size:16px; font-weight:700; }
+    .seen { fill:#E6EBDD; font-size:15px; }
+    .limit { fill:#A7B09A; font-size:13px; }
+  </style>
+  <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#1E261D" fill="none"/></pattern></defs>
+  <rect width="1100" height="480" fill="#0B0D0A"/>
+  <rect width="1100" height="480" fill="url(#grid)"/>
+  <rect x="12" y="12" width="1076" height="456" rx="10" fill="none" stroke="#3A3F34"/>
+  <path d="M12 46V12H46 M1054 12H1088V46 M12 434V468H46 M1054 468H1088V434" stroke="#FFB020" stroke-width="2" fill="none"/>
+  <text x="28" y="51" class="title">FIVE DISTROS / ONE NOTHING PHONE (2A)</text>
+  <text x="28" y="79" class="subtitle">Documented device sessions · pacman / MT6886 · snapshot 2026-12-14</text>
+  <text x="28" y="100" fill="#7FE7D6" font-size="11" font-weight="700" letter-spacing="1">EVIDENCE SUMMARY · NOT LIVE TELEMETRY</text>
+
+  <rect x="28" y="112" width="1044" height="54" rx="7" fill="#141814" stroke="#3A3F34" stroke-width="1.5"/>
+  <text x="46" y="135" class="label">Droidian</text>
+  <text x="240" y="134" class="seen">Phosh + touch + Wi-Fi; Plasma Mobile patched</text>
+  <text x="240" y="154" class="limit">Compositor crashes; audio off; no verified complete rebuild</text>
+  <rect x="28" y="174" width="1044" height="54" rx="7" fill="#141814" stroke="#3A3F34" stroke-width="1.5"/>
+  <text x="46" y="197" class="label">Ubuntu Touch</text>
+  <text x="240" y="196" class="seen">Lomiri + touch + GPU after manual fixes</text>
+  <text x="240" y="216" class="limit">Published rootfs predates fixes; attached boot set boot-loops</text>
+  <rect x="28" y="236" width="1044" height="54" rx="7" fill="#141814" stroke="#3A3F34" stroke-width="1.5"/>
+  <text x="46" y="259" class="label">Sailfish OS</text>
+  <text x="240" y="258" class="seen">Display + touch + Wi-Fi, including restart</text>
+  <text x="240" y="278" class="limit">Sound / sensors off; mobile service untested</text>
+  <rect x="28" y="298" width="1044" height="54" rx="7" fill="#141814" stroke="#3A3F34" stroke-width="1.5"/>
+  <text x="46" y="321" class="label">FuriOS</text>
+  <text x="240" y="320" class="seen">Phosh + touch + setup + Wi-Fi</text>
+  <text x="240" y="340" class="limit">No sound, calls, texts or data; prepare upstream image first</text>
+  <rect x="28" y="360" width="1044" height="54" rx="7" fill="#141814" stroke="#3A3F34" stroke-width="1.5"/>
+  <text x="46" y="383" class="label">Arch Linux ARM</text>
+  <text x="240" y="382" class="seen">Native boot + USB SSH + visible KMS color test</text>
+  <text x="240" y="402" class="limit">No desktop or login screen; one panic; development paused</text>
+  <text x="28" y="448" fill="#A7B09A" font-size="11">Sources: distro READMEs + device screenshots · UI evidence does not prove every subsystem</text>
+</svg>

@@ -1,7 +1,9 @@
 # Arch Linux ARM on the Nothing Phone (2a): work in progress
 
 **Paused on 2026-12-13.** Arch Linux ARM boots natively and is reachable over USB, and
-Linux can draw on the panel directly. No desktop has been seen on screen yet.
+Linux can draw on the panel directly. The native boot was confirmed by USB SSH from an Asahi Linux MacBook; the color-test photo shows the direct display test. No desktop or login screen has been seen on screen yet.
+
+The [paused work-in-progress release](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/arch-20261214-wip) provides build/setup scripts in source archives, not a prepared Arch image. The scripts act directly as root; `DRY_RUN` does not guard them.
 
 Ubuntu Touch and Droidian are untouched: Arch is one extra image file on `/userdata`,
 and no partition is flashed.

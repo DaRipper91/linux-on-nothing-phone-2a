@@ -1,58 +1,38 @@
-# Report, 2026-12-13
+# Development report — 2026-12-14
 
-## Where things stand
+This snapshot distinguishes results seen on the manually prepared test phone from what the published artifacts and current scripts reproduce. The [project README](README.md) contains the selected device photos; each distro has its own build and operation notes. No new phone tests or complete rebuilds were performed for this documentation update.
 
-| Build | State |
-|---|---|
-| Droidian with KDE Plasma Mobile | Boots, touch works, Wi-Fi connects |
-| Ubuntu Touch with Lomiri | Boots with Droidian's boot images. Experimental. Its own boot images loop |
+## Builds and releases
 
-## Done
+| Build | Observed result | Known limits | Published artifacts |
+|---|---|---|---|
+| [Droidian](droidian/README.md) | Phosh screen, touch, GPU, USB SSH, Wi-Fi; patched Plasma Mobile also runs | No sound; `ofono`, fingerprint and rotation services failed; Plasma window manager crashed twice | [Experimental release](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/droidian-20261214-experimental): eight kernel modules and source archives, no complete installation image |
+| [Ubuntu Touch](ubuntu-touch/README.md) | Lomiri, touch, GPU, Wi-Fi, USB SSH, OpenStore and writable-root `apt` after manual fixes | Own boot images boot-loop; charger-driver panic; display lag; no sound or AppArmor confinement | [Experimental release](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/ut-20261213-experimental): rootfs predating the fixes, historical boot images and checksums. Do not flash its boot-image set |
+| [Sailfish OS](sailfish/README.md) | Boot, Lipstick display, touch, setup, USB SSH and Wi-Fi including after restart | No sound or Android App Support; sensor service disabled; mobile service untested | [Experimental release](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/sailfish-20261214-experimental): build/preparation scripts in source archives; no prepared image |
+| [FuriOS](furios/README.md) | Phosh display, touch, keyboard, setup, Wi-Fi and USB SSH | No calls/texts/data, sound or auto-rotation | [Experimental release](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/furios-20261214-experimental): build/preparation scripts in source archives; no prepared image |
+| [Arch Linux ARM](arch/README.md) | Native boot and USB SSH from an Asahi MacBook; direct 1084×2412 `modetest` color pattern on the panel | No desktop/login screen; one kernel panic, cause unknown; hardware largely untested. Development paused | [Paused work-in-progress release](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/arch-20261214-wip): build/setup scripts in source archives; no prepared image |
 
-- **Droidian home screen.** The black screen had several causes, each fixed:
+## Patches behind the observed results
 
-| Cause | Fix |
-|---|---|
-| Modules missing from `vendor_boot` | Added to `droidian/kernel/droidian/modules.load` |
-| `odm` partition not mounted | `android-odm.mount` |
-| Vendor expects a newer display service | Composer 2.3 overlay |
-| No GPU driver | Mali r38p1 built for MT6886 |
+- **Droidian display:** four omitted display-chain modules were appended to the tested `vendor_boot`; their names are now in [`modules.load`](droidian/kernel/droidian/modules.load). The `odm` mount, HIDL composer 2.3 overlay and matching Mali r38p1 modules resolved successive black-screen failures. See [device notes](droidian/docs/DEVICE_NOTES.md).
+- **Droidian connectivity and Plasma:** Wi-Fi requires the Wi-Fi and Bluetooth drivers together. [`pacman-wifi.service`](droidian/device/sparse/etc/systemd/system/pacman-wifi.service) records boot loading; restart persistence remains unverified for Droidian. [Plasma patches](droidian/device/plasma/README.md) route navigation through Wayfire IPC and add a patched `wvkbd` keyboard.
+- **Ubuntu Touch:** the overlay mounts `odm`, disables crash-looping audio/USB services and extends shell startup time. Those changes worked by hand; the published rootfs predates them.
+- **FuriOS and Sailfish:** preparation strips upstream partition-flashing tools, adapts the Android hardware layer and reuses the working kernel/modules. FuriOS selects one boot; Sailfish keeps itself selected after a successful home-screen startup. Their distro READMEs describe the different fallback timers.
+- **Arch:** uses direct DRM/KMS for the color test rather than a proven desktop graphics path. KWin was denied `/dev/dri/card0`; later group-membership changes have not been checked on screen.
 
-- **Wi-Fi and Bluetooth drivers** built. Wi-Fi loads at boot (`pacman-wifi.service`) and connects.
-- **KDE Plasma Mobile** in place of Phosh, with patches for the bottom-bar buttons and a keyboard button.
-- **Ubuntu Touch first boot.** Lomiri, touch, GPU, Wi-Fi, SSH over USB, OpenStore and `apt` work. Details in [`ubuntu-touch/README.md`](ubuntu-touch/README.md).
-  - The black logo was the unmounted `odm` partition. Fixed.
-  - Audio services and the MediaTek USB gadget service crash-looped. Switched off.
-  - Top bar fitted to the camera cutout and rounded corners.
-- **Repository** organised into one directory per build, with a handbook.
+## Reproduction gaps
 
-## Droidian: broken or untested
+- **Droidian:** no complete rebuild verified since the directory move. The updated module-list image has not been flashed; the tested image was edited manually. `device/install.sh`, `55-device-fixes.sh`, `33-build-connsys.sh` and boot-time Wi-Fi through restart are not validated end to end.
+- **Ubuntu Touch:** no rebuilt image containing the current overlay has been verified. The boot-looping boot-image set remains historical; the working phone uses Droidian's boot images.
+- **Sailfish/FuriOS/Arch:** scripts record operations applied manually. Their present build/preparation/setup flows have not been run end to end. Source archives are not installation images.
+- **Fedora distrobox:** optional future work; neither container startup nor exported applications have been demonstrated on the phone.
+- **Hardware:** screenshots prove the shown UI or test pattern, not calls, audio, camera, suspend, or general stability. Consult each distro's status table before treating a feature as working.
 
-- `ofono` (calls and mobile data), `lxc-net`, `droidian-fpd` (fingerprint) and `iio-sensor-proxy` (rotation) failed.
-- The window manager crashed twice; cause unknown.
-- KDE's own keyboard does not open in the app drawer's search bar.
-- Bluetooth pairing, audio, camera and GPS.
-- `bluebinder` is masked: it restarted non-stop and used most of a processor core.
+## Next work
 
-## Ubuntu Touch: broken or untested
-
-- No sound. No AppArmor, so apps are not sandboxed.
-- Random reboots: the charger driver `aw32280_charger` panics the kernel.
-- Display lag: the vsync wait fails many times a second. Cause not proven.
-- Its own boot images boot-loop.
-- Waydroid needs software rendering and is slow.
-- Calls, mobile data, camera, Bluetooth and GPS are untested.
-
-## Not yet verified
-
-- `droidian/device/install.sh`, `scripts/55-device-fixes.sh`, `scripts/33-build-connsys.sh`, and boot-time Wi-Fi through a restart.
-- No full Droidian build since the files moved into `droidian/`.
-- The Ubuntu Touch image has not been rebuilt with the current overlay.
-
-## Next
-
-1. Fix the charger driver panic.
-2. Find the cause of the display lag.
-3. Rebuild the Ubuntu Touch image with the fixes and publish it.
-4. Find out why Ubuntu Touch's boot images loop.
-5. Find out why `ofono` fails.
+1. Capture persistent logs for the charger-driver panic and any Arch panic; do not assume they share a cause.
+2. Rebuild and validate Droidian's current module list and installer on a clean setup.
+3. Rebuild Ubuntu Touch with its overlay fixes and diagnose its own boot-image loop and display lag.
+4. Investigate Droidian/FuriOS telephony and audio separately from service startup status.
+5. Validate prepared Sailfish/FuriOS images end to end before publishing them; retain the partition-write protections and Sailfish Android-rootfs lock.
+6. Resume Arch only with a focused desktop/login display test and a recorded recovery route.

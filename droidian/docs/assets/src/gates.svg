@@ -15,69 +15,69 @@
           --pill-green:#E6F2E8; --pill-amber:#F6ECD9; --pill-cyan:#E3F2F0;
         }
       }
-      .mono { font-family: var(--mono); }
-      .h { font: 800 28px var(--sans); fill: var(--text); letter-spacing: -0.4px; }
-      .sub { font: 600 13px var(--mono); fill: var(--muted); letter-spacing: 1.4px; }
-      .gt { font: 800 26px var(--sans); fill: var(--text); }
-      .lead { font: 700 15px var(--mono); fill: var(--text); }
-      .gd { font: 500 13.5px var(--mono); fill: var(--muted); }
-      .pass { font: 700 12px var(--mono); }
+      .mono { font-family: DejaVu Sans Mono, monospace; }
+      .h { font-weight:800;font-size:28px;font-family:DejaVu Sans, sans-serif; fill: #E6EBDD; letter-spacing: -0.4px; }
+      .sub { font-weight:600;font-size:13px;font-family:DejaVu Sans Mono, monospace; fill: #A7B09A; letter-spacing: 1.4px; }
+      .gt { font-weight:800;font-size:26px;font-family:DejaVu Sans, sans-serif; fill: #E6EBDD; }
+      .lead { font-weight:700;font-size:15px;font-family:DejaVu Sans Mono, monospace; fill: #E6EBDD; }
+      .gd { font-weight:500;font-size:13.5px;font-family:DejaVu Sans Mono, monospace; fill: #A7B09A; }
+      .pass { font-weight:700;font-size:12px;font-family:DejaVu Sans Mono, monospace; }
       .arrow { stroke-dasharray: 8 6; animation: flow 7s linear infinite; }
       @keyframes flow { to { stroke-dashoffset: -168; } }
       @media (prefers-reduced-motion: reduce) { .arrow { animation: none; } }
     </style>
     <pattern id="g3" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
-      <path d="M28 0H0V28" fill="none" stroke="var(--grid)" stroke-width="1"/>
+      <path d="M28 0H0V28" fill="none" stroke="#1E261D" stroke-width="1"/>
     </pattern>
   </defs>
 
-  <rect width="1200" height="430" fill="var(--bg)"/>
+  <rect width="1200" height="430" fill="#0B0D0A"/>
   <rect width="1200" height="430" fill="url(#g3)" opacity="0.72"/>
 
   <!-- Header -->
   <text x="56" y="54" class="h">BRING-UP GATES / STOP AT EACH ONE</text>
-  <text x="56" y="78" class="sub">A GATE PASSES WITH EVIDENCE — NOT OPTIMISM</text>
+  <text x="56" y="78" class="sub">DROIDIAN ACCEPTANCE CHECKS — DOCUMENTED UI BOOT IS NOT A VALIDATED REBUILD</text>
 
   <!-- Equal-width connectors -->
-  <line class="arrow" x1="388" y1="240" x2="426" y2="240" stroke="var(--amber)" stroke-width="2.5"/>
-  <polygon points="423,234 434,240 423,246" fill="var(--amber)"/>
+  <line class="arrow" x1="388" y1="240" x2="426" y2="240" stroke="#FFB020" stroke-width="2.5"/>
+  <polygon points="423,234 434,240 423,246" fill="#FFB020"/>
 
-  <line class="arrow" x1="766" y1="240" x2="804" y2="240" stroke="var(--amber)" stroke-width="2.5"/>
-  <polygon points="801,234 812,240 801,246" fill="var(--amber)"/>
+  <line class="arrow" x1="766" y1="240" x2="804" y2="240" stroke="#FFB020" stroke-width="2.5"/>
+  <polygon points="801,234 812,240 801,246" fill="#FFB020"/>
 
   <!-- GATE 1 (x=56..388, width=332) -->
-  <rect x="56" y="122" width="332" height="236" rx="10" fill="var(--panel)" stroke="var(--green)" stroke-width="1.8"/>
-  <circle cx="94" cy="162" r="16" fill="var(--pill-green)" stroke="var(--green)" stroke-width="1.8"/>
-  <text x="94" y="168" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="var(--green)">1</text>
+  <rect x="56" y="122" width="332" height="236" rx="10" fill="#141814" stroke="#7CFF6B" stroke-width="1.8"/>
+  <circle cx="94" cy="162" r="16" fill="#112211" stroke="#7CFF6B" stroke-width="1.8"/>
+  <text x="94" y="168" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#7CFF6B">1</text>
   <text x="122" y="170" class="gt">GATE 1</text>
   <text x="80" y="214" class="lead">Kernel boots</text>
   <text x="80" y="242" class="gd">USB RNDIS network comes up</text>
   <text x="80" y="268" class="gd">telnet 192.168.2.15</text>
-  <rect x="80" y="302" width="284" height="32" rx="6" fill="var(--pill-green)" stroke="var(--green)" stroke-width="1.1"/>
-  <text x="222" y="322" text-anchor="middle" class="pass" fill="var(--green)">PASS: shell + dmesg saved</text>
+  <rect x="80" y="302" width="284" height="32" rx="6" fill="#112211" stroke="#7CFF6B" stroke-width="1.1"/>
+  <text x="222" y="322" text-anchor="middle" class="pass" fill="#7CFF6B">PASS: shell + dmesg saved</text>
 
   <!-- GATE 2 (x=434..766, width=332) -->
-  <rect x="434" y="122" width="332" height="236" rx="10" fill="var(--panel)" stroke="var(--amber)" stroke-width="1.8"/>
-  <circle cx="472" cy="162" r="16" fill="var(--pill-amber)" stroke="var(--amber)" stroke-width="1.8"/>
-  <text x="472" y="168" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="var(--amber)">2</text>
+  <rect x="434" y="122" width="332" height="236" rx="10" fill="#141814" stroke="#FFB020" stroke-width="1.8"/>
+  <circle cx="472" cy="162" r="16" fill="#241908" stroke="#FFB020" stroke-width="1.8"/>
+  <text x="472" y="168" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#FFB020">2</text>
   <text x="500" y="170" class="gt">GATE 2</text>
   <text x="458" y="214" class="lead">Droidian boots</text>
-  <text x="458" y="242" class="gd">userdata rootfs flashed</text>
+  <text x="458" y="242" class="gd">rootfs present in userdata</text>
   <text x="458" y="268" class="gd">ssh droidian@10.15.19.82</text>
-  <rect x="458" y="302" width="284" height="32" rx="6" fill="var(--pill-amber)" stroke="var(--amber)" stroke-width="1.1"/>
-  <text x="600" y="322" text-anchor="middle" class="pass" fill="var(--amber)">PASS: SSH up (default pw 1234)</text>
+  <rect x="458" y="302" width="284" height="32" rx="6" fill="#241908" stroke="#FFB020" stroke-width="1.1"/>
+  <text x="600" y="322" text-anchor="middle" class="pass" fill="#FFB020">PASS: SSH up; change password</text>
 
   <!-- GATE 3 (x=812..1144, width=332) -->
-  <rect x="812" y="122" width="332" height="236" rx="10" fill="var(--panel)" stroke="var(--cyan)" stroke-width="1.8"/>
-  <circle cx="850" cy="162" r="16" fill="var(--pill-cyan)" stroke="var(--cyan)" stroke-width="1.8"/>
-  <text x="850" y="168" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="var(--cyan)">3</text>
+  <rect x="812" y="122" width="332" height="236" rx="10" fill="#141814" stroke="#7FE7D6" stroke-width="1.8"/>
+  <circle cx="850" cy="162" r="16" fill="#102220" stroke="#7FE7D6" stroke-width="1.8"/>
+  <text x="850" y="168" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#7FE7D6">3</text>
   <text x="878" y="170" class="gt">GATE 3</text>
   <text x="836" y="214" class="lead">Phosh renders on screen</text>
   <text x="836" y="242" class="gd">touch input responds</text>
   <text x="836" y="268" class="gd">hardware checklist begins</text>
-  <rect x="836" y="302" width="284" height="32" rx="6" fill="var(--pill-cyan)" stroke="var(--cyan)" stroke-width="1.1"/>
-  <text x="978" y="322" text-anchor="middle" class="pass" fill="var(--cyan)">PASS: usable UI -&gt; subsystems</text>
+  <rect x="836" y="302" width="284" height="32" rx="6" fill="#102220" stroke="#7FE7D6" stroke-width="1.1"/>
+  <text x="978" y="322" text-anchor="middle" class="pass" fill="#7FE7D6">PASS: usable UI -&gt; subsystems</text>
 
   <!-- Footer guardrail -->
-  <text x="56" y="396" class="mono" font-size="12.5" fill="var(--muted)">If Gate 1 fails: restore stock/OrangeFox, capture logs, execute task D1. Never advance past a broken boot.</text>
+  <text x="56" y="396" class="mono" font-size="12.5" fill="#A7B09A">If Gate 1 fails: restore stock/OrangeFox, capture logs, execute task D1. Never advance past a broken boot.</text>
 </svg>

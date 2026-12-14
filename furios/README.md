@@ -2,7 +2,9 @@
 
 **2026-12-13/14.** FuriOS (FuriLabs' FLX1s image) boots from a file on `/userdata`, shows
 Phosh on the panel, completes its first-run setup and joins Wi-Fi. No partition is
-flashed; Ubuntu Touch and Droidian are untouched.
+flashed by the prepared-image workflow; Ubuntu Touch and Droidian images are retained. These results describe the manually prepared phone.
+
+The [experimental release](https://github.com/DaRipper91/linux-on-nothing-phone-2a/releases/tag/furios-20261214-experimental) contains source/build scripts, not a prepared FuriOS image. Preparation and extras scripts act directly as root; `DRY_RUN` does not guard them.
 
 ## Read this first
 

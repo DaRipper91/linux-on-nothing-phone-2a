@@ -14,7 +14,9 @@ Droidian is installed first ([`../droidian/`](../droidian/)). Its `boot`, `init_
 
 Keep a copy of Droidian's boot images and know how to flash them before you try this. The published system image predates the fixes listed below, so on a first boot expect a black logo until the `odm` fix is in place.
 
-## Works
+## Works after manual fixes
+
+These results describe the repaired phone, not the attached release image in its unmodified state. The build scripts act directly and do not inherit Droidian host-script dry-run guards.
 
 - Lomiri, touch, GPU (Mali), Wi-Fi, SSH over USB
 - OpenStore and installing click apps (the clock must be right, or downloads fail)

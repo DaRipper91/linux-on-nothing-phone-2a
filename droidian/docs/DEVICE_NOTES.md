@@ -1,17 +1,17 @@
 # Device notes: Nothing Phone (2a), pacman
 
-The port's running record. Agents update this file in their PRs.
+The port's running record, reconciled with the code and distro notes on 2026-12-14. Historical observations below are not new device tests. Empty fields remain unrecorded; do not infer values. See the [multi-distro report](../../REPORT.md) and each distro's README for scope and release artifacts.
 
 ## Identity (from 00-preflight.sh)
 
 | Field | Value |
 |---|---|
-| Stock build underneath | |
-| Android release / vendor API | 14 / 34 |
+| Stock build underneath | Nothing OS 2.6, `U2.6-241021-2253` (tested setup; see handbook §4.9) |
+| Android release / vendor API | 14 / 33 (VNDK 33) |
 | ro.product.vendor.manufacturer | |
 | ro.product.vendor.model | |
 | ro.product.vendor.device | |
-| fastboot `product` | |
+| fastboot `product` | `k6886v1_64` (recorded in `config/pacman.env`) |
 | Single or dual SIM | |
 | Stock Mali driver version (`dmesg \| grep -i mali` on stock) | |
 
@@ -53,6 +53,9 @@ Also: `mtk_gpufreq_mt6835` auto-loads ahead of the mt6886 one and is blacklisted
 
 - Never restart `lxc@android` on a running system: it leaves the shared filesystem unwritable until reboot.
 - Audio is not loaded (kernel panic).
+- `ofono`, `lxc-net`, `droidian-fpd` and `iio-sensor-proxy` failed in the recorded Droidian session. A loaded kernel driver alone does not prove the corresponding userspace feature.
+- Plasma Mobile runs on Wayfire with the navigation/keyboard patches, but the window manager crashed twice. `bluebinder` is masked after repeated restarts.
+- Current installation scripts collect manually applied fixes; a clean installation using them has not been verified end to end.
 - The display once stayed black after the idle blank and a reboot; a home screen restart brought it back. Not reproduced since.
 - The default password is `1234`. Change it.
 - `vendor_boot` built with the new module list has not been flashed yet. The tested image had the four modules appended by hand.
@@ -68,14 +71,14 @@ Also: `mtk_gpufreq_mt6835` auto-loads ahead of the mt6886 one and is blacklisted
 | Wi-Fi | 🟩 | connects; boot-time loading not yet checked through a restart |
 | Bluetooth | 🟨 | adapter appears; pairing untested |
 | Audio (speaker / mic / earpiece) | 🟥 | `mt6886-mt6368` load panicked the kernel |
-| Modem: data | ⬜ | |
-| Modem: calls / SMS | ⬜ | |
+| Modem: data | 🟥 | `ofono` failed; no working mobile data demonstrated |
+| Modem: calls / SMS | 🟥 / ⬜ | Calls unavailable with failed `ofono`; SMS untested |
 | GPS | ⬜ | |
-| Sensors (accel, prox, light) | ⬜ | |
+| Sensors (accel, prox, light) | 🟥 / ⬜ | `iio-sensor-proxy` failed; auto-rotation unavailable, individual sensors untested |
 | Vibration | ⬜ | |
 | Flashlight | ⬜ | |
 | Camera (back / front) | ⬜ | |
-| Fingerprint | ⬜ | |
+| Fingerprint | 🟥 | `droidian-fpd` failed; authentication not working |
 | Glyph lights | ⬜ | |
 | Suspend / resume | 🟨 | screen off/on by Power |
 | Fedora distrobox | ⬜ | |
