@@ -72,20 +72,69 @@ Charging behaviour, brightness, flashlight and Glyph lights are untested everywh
 
 | Distro | Tested | Open (untested) |
 |---|---|---|
-| Droidian | **Phosh** (works); **Plasma Mobile** on Wayfire with patches (runs, window manager crashed twice) | GNOME Shell mobile, XFCE, Sway-based |
+| Droidian | **Phosh** (works); **Plasma Mobile** on Wayfire with patches (runs, window manager crashed twice) | Cutie Shell, Lomiri, GNOME Shell Mobile, Sxmo/Sway |
 | Sailfish OS | **Lipstick/Silica** (works) | None: it is the system's own shell |
 | Ubuntu Touch | **Lomiri** (works, laggy) | None: it is the system's own shell |
 | FuriOS | **Phosh** (works) | Others |
 | Arch | **KDE Plasma** and SDDM installed, login screen never seen; **Phosh** installed and removed, never seen | GNOME Mobile, Plasma Mobile, Sway-based |
-| Debian | None | GNOME, KDE, XFCE |
-| Kali | None | Phosh (NetHunter Pro style), XFCE |
+| Debian | None | GNOME Shell Mobile, Plasma Mobile, Lomiri, Sway |
+| Kali | None | Phosh (NetHunter Pro style), Sway |
 | Mobian | None | Phosh |
-| Ubuntu flavours | None | GNOME, KDE, XFCE |
+| Ubuntu flavours | None | GNOME, Plasma, Sway |
 | postmarketOS | None | Phosh, Plasma Mobile, Sxmo, GNOME Mobile |
 | Fedora | None | Phosh (host), GNOME, KDE, Sway |
 | Alpine | None | None planned |
 | openSUSE | None | GNOME, KDE |
 | NixOS | None | GNOME, Plasma |
+
+## Wayland shells and desktops
+
+Researched on 2026-12-14. Only Phosh, Plasma Mobile (on Droidian), Lomiri and Lipstick have
+run on this phone. X11-only desktops are left out, including XFCE (its Wayland session is
+experimental), MATE and Openbox.
+
+**Two graphics paths.** With the Android layer, a compositor must be able to draw through
+libhybris, so "it is Wayland" is not enough. On plain Linux there is no graphics
+acceleration here, so anything that needs the graphics chip will be slow or not start.
+
+### Made for phones
+
+| Shell | Built on | With the Android layer | On plain Linux (expected) | On this phone |
+|---|---|---|---|---|
+| Phosh | phoc (wlroots) | Droidian's default, through its wlroots fork | Best candidate | Works (Droidian, FuriOS) |
+| Plasma Mobile | KWin; Wayfire on Droidian | Experimental on Droidian | Likely slow | Runs on Droidian, crashed twice |
+| Lomiri | Mir | Ubuntu Touch's shell; also packaged in Debian | Untested | Works on Ubuntu Touch |
+| Lipstick (Silica) | Qt | Sailfish only | No | Works on Sailfish |
+| GNOME Shell Mobile | Mutter (patched) | Reported to need Droidian's newer, experimental display stack | Likely slow | Untested |
+| Sxmo (Wayland version) | Sway | Needs Sway working first | Good candidate, very light | Untested |
+| Cutie Shell | Its own compositor | Listed as experimental on Droidian | Unknown | Untested |
+| Glacier (Nemo Mobile) | Qt | Unknown | Unknown | Untested |
+
+### Desktop or tiling, usable with touch setup
+
+These need an on-screen keyboard such as `wvkbd` or `squeekboard`, and gestures set up by hand.
+
+| Compositor or desktop | With the Android layer | On plain Linux (expected) | Note |
+|---|---|---|---|
+| Sway | Needs the wlroots libhybris fork | Good candidate, light | |
+| labwc | As Sway | Good candidate, light | Window-based, small on a phone |
+| Wayfire | Already runs under Plasma Mobile on Droidian | Possible | Has a software renderer option that is untested here |
+| niri | Unknown | Likely slow | Supports touch screens, no touch gestures |
+| Hyprland | Unknown | Poor | Expects a working graphics chip |
+| GNOME desktop | Needs the newer display stack | Likely slow | |
+| KDE Plasma desktop | Unknown | Likely slow | Installed on Arch, login screen never seen |
+| COSMIC | Unknown | Likely slow | No phone support found |
+
+**Suggested test order:** Droidian: Phosh (done), Plasma Mobile (fix the crash), then Sway or
+Sxmo. Plain Linux: Phosh, then Sway or Sxmo.
+
+Sources: [Droidian 101 release thread](https://forum.droidian.org/t/droidian-101-discussion-thread/40),
+[LINMOB resources](https://linmob.net/resources/),
+[report on Droidian's newer display stack](https://github.com/iverbovoy/surfaceduo-droidian/issues/50) (third party),
+[niri README](https://github.com/niri-wm/niri),
+[Plasma Mobile](https://en.wikipedia.org/wiki/Plasma_Mobile),
+[postmarketOS](https://en.wikipedia.org/wiki/PostmarketOS).
+"Expected" entries are judgment, not test results or claims from these sources.
 
 ## Shared steps to any beta
 
@@ -178,7 +227,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **Build status:** nothing built. **Patch notes:** inherits Droidian's.
 - **Testing and bugs:** none yet.
 - **Next step:** after Droidian is standalone, install one extra desktop and record it.
-- **All steps left:** try GNOME, KDE, XFCE; check touch, keyboard and graphics for each;
+- **All steps left:** try GNOME Shell Mobile, Plasma, Sway; check touch, keyboard and graphics for each;
   add the choice to the installer.
 - **Estimate:** current step 3–6 h per desktop. Overall 10–25 h.
 
