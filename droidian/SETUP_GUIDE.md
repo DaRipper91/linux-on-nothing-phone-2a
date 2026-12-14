@@ -96,7 +96,7 @@ With Android 14 booted, rooted and connected:
 DRY_RUN=0 ./scripts/20-inspect-stock.sh
 ```
 
-Open `~/droidian-pacman/stock/REPORT.md`. The agent uses it for tasks K1–K4.
+Open `../../workshop/stock/REPORT.md`. The agent uses it for tasks K1–K4.
 
 ## Step 6: Hand the kernel work to the agent
 
@@ -107,7 +107,7 @@ To build it yourself instead:
 DRY_RUN=0 ./scripts/30-build-kernel.sh
 ```
 
-Images land in `~/droidian-pacman/images/`.
+Images land in `../../workshop/images/`.
 
 ## Step 7, Gate 1: First kernel boot
 
@@ -128,7 +128,7 @@ dmesg | tail -100        # on the phone, inside telnet
 - **Pass:** you get the telnet shell. Save `dmesg` to `docs/logs/`.
 - **Fail:** the phone loops, shows only the bootloader, or no USB network appears. Restore stock (or use `restore-recovery` from OrangeFox) and give the agent the symptoms (task D1):
   ```bash
-  DRY_RUN=0 ./scripts/40-flash.sh restore ~/droidian-pacman/backup/<android14-backup-folder>
+  DRY_RUN=0 ./scripts/40-flash.sh restore ../../workshop/backup/<android14-backup-folder>
   ```
 
 ## Step 8, Gates 2 and 3: Adaptation, rootfs, Droidian
@@ -148,7 +148,7 @@ Then flash. **This wipes userdata.**
 
 ```bash
 adb reboot bootloader     # or: Vol- + Power
-DRY_RUN=0 ./scripts/40-flash.sh rootfs ~/droidian-pacman/adaptation/nothing/pacman/droidian/images/<image>
+DRY_RUN=0 ./scripts/40-flash.sh rootfs ../../workshop/adaptation/nothing/pacman/droidian/images/<image>
 fastboot reboot
 ```
 

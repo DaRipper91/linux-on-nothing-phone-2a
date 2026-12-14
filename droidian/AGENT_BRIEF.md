@@ -13,7 +13,7 @@
 - **Kernel:** `NothingOSS/android_kernel_5.15_nothing_mt6886`, branch `mt6886/Pacman/t` (Nothing OS 2.x / Android 14, 5.15.104, android13-5.15 GKI). Out-of-tree modules are in `NothingOSS/android_kernel_modules_nothing_mt6886`, same branch.
 - **Droidian base:** API level 33 (`adaptation-hybris-api33`; the stock vendor image is VNDK 33). The build container is `quay.io/droidian/build-essential:trixie-amd64`. Packaging logic lives in `/usr/share/linux-packaging-snippets/kernel-snippet.mk` inside that container. Read it when behavior is unclear. Don't guess.
 - **Config merge order** (later wins): `gki_defconfig` → `droidian/common_fragments/halium.config` → `droidian/common_fragments/droidian.config` → `droidian/mt6886.config` (Nothing's `mgk_64_k515_defconfig`) → `droidian/pacman.config` → `droidian/container.config`.
-- **Paths:** see `config/pacman.env`. Stock facts are in `~/droidian-pacman/stock/` (`REPORT.md`, `device/stock.config`, `unpacked/`).
+- **Paths:** see `config/pacman.env`. Stock facts are in `../../workshop/stock/` (`REPORT.md`, `device/stock.config`, `unpacked/`).
 - **Background reading:** `docs/MODULES.md`. Why stock modules won't load is the core problem of this port.
 
 ## Hard rules
@@ -52,7 +52,7 @@ For each option that didn't land, find the unmet dependency (`make menuconfig` s
 **Done when:** the script exits 0, or every remaining miss is explained in the PR.
 
 ### K3: Diff against stock
-**Do:** run the same script with `--stock ~/droidian-pacman/stock/device/stock.config --stock-report stock-missing.txt`. Sort the misses into three groups:
+**Do:** run the same script with `--stock ../../workshop/stock/device/stock.config --stock-report stock-missing.txt`. Sort the misses into three groups:
 - (a) harmless: debug or tracing options
 - (b) drivers the phone needs: display, UFS, PMIC, USB, touch, audio
 - (c) GKI or ABI tooling we disabled on purpose
@@ -66,7 +66,7 @@ Restore group (b) in `pacman.config`.
 
 ### K5: First full build. STOP at Gate 1.
 **Do:** `DRY_RUN=0 scripts/30-build-kernel.sh`. Fix build errors in the kernel tree. Common ones on self-built GKI trees: `-Werror`, missing generated headers, and module signing (already handled in `pacman.config`). Don't silence errors with `override_dh_*` without a note in the PR.
-**Done when:** `boot.img`, `init_boot.img`, `vendor_boot.img` and `vbmeta.img` exist in `~/droidian-pacman/images/`. Run `unpack_bootimg` on each in the container and paste the headers in the PR.
+**Done when:** `boot.img`, `init_boot.img`, `vendor_boot.img` and `vbmeta.img` exist in `../../workshop/images/`. Run `unpack_bootimg` on each in the container and paste the headers in the PR.
 **STOP.** The owner flashes and tests Gate 1.
 
 ### D1: Debug a failed boot [full-trust]

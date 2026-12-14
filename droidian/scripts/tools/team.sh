@@ -14,7 +14,7 @@
 set -uo pipefail
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin"
 
-W="$HOME/droidian-pacman"; K="$W/kernel/nothing/pacman"; T="$W/team"; REF="$W/stock/ref"
+W="${WORK_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/workshop}"; K="$W/kernel/nothing/pacman"; T="$W/team"; REF="$W/stock/ref"
 KIT="$HOME/nothing-2a-linux"; MAIN=droidian; MAX_ROUNDS=4
 RIP="$KIT/team/skills"   # rip-it-apart versions of the skills the team uses
 TOOLS="$W/team-tools"   # third-party checker and skill, pinned in VERSIONS

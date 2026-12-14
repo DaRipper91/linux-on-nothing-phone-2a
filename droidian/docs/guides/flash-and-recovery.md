@@ -56,7 +56,7 @@ fastboot reboot
 ## Flash Droidian rootfs (WIPES userdata)
 
 ```bash
-DRY_RUN=0 ./scripts/40-flash.sh rootfs ~/droidian-pacman/adaptation/.../images/<image>
+DRY_RUN=0 ./scripts/40-flash.sh rootfs ../../workshop/adaptation/.../images/<image>
 ```
 
 ## Restore
