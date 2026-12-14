@@ -73,6 +73,9 @@ Arch is different: it does not use the Android layer for its display.
 
 Hardware support per distro is in each README and in [REPORT.md](REPORT.md).
 
+Per-distro detail, desktops, bugs, remaining steps and time estimates are in
+[DEVICE_DISTRO_MAP.md](DEVICE_DISTRO_MAP.md).
+
 ## 5. The plan
 
 | Step | Work | State |

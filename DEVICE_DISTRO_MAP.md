@@ -1,0 +1,322 @@
+# Device-Distro Map: Nothing Phone (2a)
+
+Where every distro stands, what is patched, what is broken and what is left before a beta.
+**Snapshot: 2026-12-14.** The goal and the definition of *standalone* and *beta* are in
+[PROJECT_HANDBOOK.md](PROJECT_HANDBOOK.md). Distro READMEs hold the how-to detail.
+
+## How to read this
+
+**Stages**
+
+| Stage | Meaning |
+|---|---|
+| 0 | Not started |
+| 1 | Researched or scripted, never booted |
+| 2 | Boots on the phone, not usable |
+| 3 | Usable after work by hand |
+| 4 | Standalone: installs and boots by itself |
+| 5 | Beta released |
+
+**Time estimates** are rough guesses in hours of hands-on work, with the phone connected
+and someone there to check the screen. They are not measured and not promises. "Unknown"
+means the cause of a fault has not been found, so the real figure could be far higher.
+
+"Works" means it was seen on the test phone. Anything not listed as seen is untested.
+
+## Overview
+
+| # | Distro | Track | Stage | Current step | Plan |
+|---|---|---|---|---|---|
+| 1 | [Droidian](#1-droidian) | Android layer | 3 | Installer | First beta |
+| 2 | [Sailfish OS](#2-sailfish-os) | Android layer | 3 | Wait for the installer | Second beta |
+| 3 | [Ubuntu Touch](#3-ubuntu-touch) | Android layer | 3 | Charger crash | Third beta |
+| 4 | [FuriOS](#4-furios) | Android layer | 3 | Wait for the installer | Fourth beta |
+| 5 | [Debian](#5-debian-desktop-choices) | On Droidian | 0 | Not started | Desktop choices on Droidian |
+| 6 | [Kali](#6-kali) | On Droidian | 0 | Not started | Best new distro to add |
+| 7 | [Mobian](#7-mobian) | On Droidian | 0 | None | Skip: duplicates Droidian |
+| 8 | [Ubuntu desktop flavours](#8-ubuntu-desktop-flavours) | Android layer | 0 | Not started | Later |
+| 9 | [Arch](#9-arch-linux-arm) | Plain Linux | 2 | Paused | Proves the plain startup image |
+| 10 | [postmarketOS](#10-postmarketos) | Plain Linux | 0 | Not started | Second on that track |
+| 11 | [Fedora](#11-fedora) | Container first | 1 | Script never run | Container inside Droidian |
+| 12 | [Alpine](#12-alpine) | Plain Linux | 0 | Not started | Test system only |
+| 13 | [openSUSE](#13-opensuse) | Plain Linux | 0 | Not started | Later, if asked |
+| 14 | [NixOS](#14-nixos) | Plain Linux | 0 | Not started | Later |
+
+## Feature test matrix
+
+🟩 works · 🟨 partly · 🟥 broken · ⬜ untested
+
+| Feature | Droidian | Sailfish | Ubuntu Touch | FuriOS | Arch |
+|---|---|---|---|---|---|
+| Boots | 🟩 | 🟩 | 🟩 | 🟩 one boot | 🟩 one boot |
+| Screen and graphics chip | 🟩 | 🟩 | 🟨 laggy | 🟩 | 🟨 test pattern only |
+| Touch | 🟨 | 🟩 | 🟩 | 🟩 | ⬜ |
+| Wi-Fi | 🟩 | 🟩 | 🟩 | 🟩 | ⬜ |
+| SSH over USB | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
+| Sound | 🟥 | 🟥 | 🟥 | 🟥 | ⬜ |
+| Calls | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
+| Mobile data | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
+| Bluetooth | 🟨 | 🟥 | ⬜ | ⬜ | ⬜ |
+| Camera photos | ⬜ | 🟩 | ⬜ | ⬜ | ⬜ |
+| Video recording | ⬜ | 🟥 | ⬜ | ⬜ | ⬜ |
+| Location (GNSS) | ⬜ | 🟥 no fix | ⬜ | ⬜ | ⬜ |
+| Sensors and rotation | 🟥 | 🟥 | ⬜ | 🟥 | ⬜ |
+| Fingerprint | 🟥 | ⬜ | ⬜ | ⬜ | ⬜ |
+| Vibration | ⬜ | ⬜ | ⬜ | 🟩 very strong | ⬜ |
+| Suspend and wake | 🟨 | ⬜ | ⬜ | ⬜ | ⬜ |
+| Battery level | ⬜ | ⬜ | ⬜ | ⬜ | 🟥 reads -1 |
+
+Charging behaviour, brightness, flashlight and Glyph lights are untested everywhere.
+
+## Desktops and shells
+
+| Distro | Tested | Open (untested) |
+|---|---|---|
+| Droidian | **Phosh** (works); **Plasma Mobile** on Wayfire with patches (runs, window manager crashed twice) | Cutie Shell, Lomiri, GNOME Shell Mobile, Sxmo/Sway |
+| Sailfish OS | **Lipstick/Silica** (works) | None: it is the system's own shell |
+| Ubuntu Touch | **Lomiri** (works, laggy) | None: it is the system's own shell |
+| FuriOS | **Phosh** (works) | Others |
+| Arch | **KDE Plasma** and SDDM installed, login screen never seen; **Phosh** installed and removed, never seen | GNOME Mobile, Plasma Mobile, Sway-based |
+| Debian | None | GNOME Shell Mobile, Plasma Mobile, Lomiri, Sway |
+| Kali | None | Phosh (NetHunter Pro style), Sway |
+| Mobian | None | Phosh |
+| Ubuntu flavours | None | GNOME, Plasma, Sway |
+| postmarketOS | None | Phosh, Plasma Mobile, Sxmo, GNOME Mobile |
+| Fedora | None | Phosh (host), GNOME, KDE, Sway |
+| Alpine | None | None planned |
+| openSUSE | None | GNOME, KDE |
+| NixOS | None | GNOME, Plasma |
+
+## Wayland shells and desktops
+
+Researched on 2026-12-14. Only Phosh, Plasma Mobile (on Droidian), Lomiri and Lipstick have
+run on this phone. X11-only desktops are left out, including XFCE (its Wayland session is
+experimental), MATE and Openbox.
+
+**Two graphics paths.** With the Android layer, a compositor must be able to draw through
+libhybris, so "it is Wayland" is not enough. On plain Linux there is no graphics
+acceleration here, so anything that needs the graphics chip will be slow or not start.
+
+### Made for phones
+
+| Shell | Built on | With the Android layer | On plain Linux (expected) | On this phone |
+|---|---|---|---|---|
+| Phosh | phoc (wlroots) | Droidian's default, through its wlroots fork | Best candidate | Works (Droidian, FuriOS) |
+| Plasma Mobile | KWin; Wayfire on Droidian | Experimental on Droidian | Likely slow | Runs on Droidian, crashed twice |
+| Lomiri | Mir | Ubuntu Touch's shell; also packaged in Debian | Untested | Works on Ubuntu Touch |
+| Lipstick (Silica) | Qt | Sailfish only | No | Works on Sailfish |
+| GNOME Shell Mobile | Mutter (patched) | Reported to need Droidian's newer, experimental display stack | Likely slow | Untested |
+| Sxmo (Wayland version) | Sway | Needs Sway working first | Good candidate, very light | Untested |
+| Cutie Shell | Its own compositor | Listed as experimental on Droidian | Unknown | Untested |
+| Glacier (Nemo Mobile) | Qt | Unknown | Unknown | Untested |
+
+### Desktop or tiling, usable with touch setup
+
+These need an on-screen keyboard such as `wvkbd` or `squeekboard`, and gestures set up by hand.
+
+| Compositor or desktop | With the Android layer | On plain Linux (expected) | Note |
+|---|---|---|---|
+| Sway | Needs the wlroots libhybris fork | Good candidate, light | |
+| labwc | As Sway | Good candidate, light | Window-based, small on a phone |
+| Wayfire | Already runs under Plasma Mobile on Droidian | Possible | Has a software renderer option that is untested here |
+| niri | Unknown | Likely slow | Supports touch screens, no touch gestures |
+| Hyprland | Unknown | Poor | Expects a working graphics chip |
+| GNOME desktop | Needs the newer display stack | Likely slow | |
+| KDE Plasma desktop | Unknown | Likely slow | Installed on Arch, login screen never seen |
+| COSMIC | Unknown | Likely slow | No phone support found |
+
+**Suggested test order:** Droidian: Phosh (done), Plasma Mobile (fix the crash), then Sway or
+Sxmo. Plain Linux: Phosh, then Sway or Sxmo.
+
+Sources: [Droidian 101 release thread](https://forum.droidian.org/t/droidian-101-discussion-thread/40),
+[LINMOB resources](https://linmob.net/resources/),
+[report on Droidian's newer display stack](https://github.com/iverbovoy/surfaceduo-droidian/issues/50) (third party),
+[niri README](https://github.com/niri-wm/niri),
+[Plasma Mobile](https://en.wikipedia.org/wiki/Plasma_Mobile),
+[postmarketOS](https://en.wikipedia.org/wiki/PostmarketOS).
+"Expected" entries are judgment, not test results or claims from these sources.
+
+## Shared steps to any beta
+
+Every distro needs these. Do them once on Droidian, then reuse.
+
+| Step | What | Estimate |
+|---|---|---|
+| A | Installer from a computer: stock Nothing OS to the distro, with a dry run and checks before every write | 10–20 h |
+| B | Fetch and check `android-rootfs.img` without needing Droidian parked | 3–6 h |
+| C | Bring phones on newer Nothing OS to the 2.6 base safely (not solved) | Unknown, 6 h or more |
+| D | Documented and tested way back to stock | 3–6 h |
+| E | Keep the audio drivers from loading at boot (they crashed one Sailfish start) | 1–3 h |
+
+## Per distro
+
+### 1. Droidian
+
+- **Stage:** 3. First home screen 2026-12-13.
+- **Build status:** kernel, boot images and Mali driver built from this repo and flashed. The
+  tested `vendor_boot` had four modules added by hand; the new module list has not been flashed.
+  The device fix scripts have not been run on a clean install. Release
+  `droidian-20261214-experimental` carries driver files, not images.
+- **Patch notes:** four display modules added; `odm` mounted early; composer 2.3 selected
+  for Halium 13; Mali r38p1 built to match the vendor; `mtk_gpufreq_mt6835` blacklisted;
+  Mali container fix in `common/patches/`; Plasma Mobile bar and keyboard patch with a fixed `wvkbd`.
+- **Testing and bugs:** audio driver panics the kernel; `ofono`, `droidian-fpd`,
+  `iio-sensor-proxy` and `lxc-net` fail; `bluebinder` is switched off after restart loops;
+  never restart `lxc@android` on a running system; default password `1234`.
+- **Next step:** installer (shared steps A, B, D, E).
+- **All steps left:** A, B, C, D, E; build from clean and install; check Wi-Fi after a restart;
+  test charging, battery, brightness, camera, suspend; sound; modem; known-issues page; release.
+- **Estimate:** current step 15–30 h. To a Wi-Fi-only beta 30–55 h. With sound and calls
+  50–135 h, unknown.
+
+### 2. Sailfish OS
+
+- **Stage:** 3. This is the system on the test phone now.
+- **Build status:** community FLX1 image 5.1.0.11 testing-8 prepared by hand. `prepare.sh`
+  and `extras.sh` have not been run start to finish. Borrows the parked Droidian image.
+- **Patch notes:** sensor hub fix (`pacman-no-sar.conf`); autofocus fix (`pacman-pda.conf`);
+  video memory permissions; Mali container fix (the camera and Weather need it, and the
+  published drivers do not contain it); keeps itself selected after a good boot and falls
+  back to Ubuntu Touch after a bad one.
+- **Testing and bugs:** photos and Weather work. Video recording fails in the hardware
+  encoder. A software-encoder workaround recorded 720p and 1080p in a command-line test
+  (about 17 frames a second, 4K still fails); it is on the test phone only, **not in the repo**,
+  and not tried in the Camera app. No sound, no Bluetooth, no GNSS fix. Never run a full
+  system upgrade unchecked; keep `halium-android-rootfs` locked.
+- **Next step:** shared steps A and B, then make it boot by itself by default.
+- **All steps left:** A to E; remove the parked-Droidian need and the Ubuntu Touch fallback;
+  run `prepare.sh` from clean; video fix into the repo; Bluetooth; sound; phone service test;
+  release.
+- **Estimate:** current step 4–8 h after Droidian's installer. To a Wi-Fi-only beta
+  15–30 h after Droidian. With sound and calls, unknown.
+
+### 3. Ubuntu Touch
+
+- **Stage:** 3.
+- **Build status:** boots on Droidian's boot images. The published system image predates the
+  fixes and has not been rebuilt. The boot images in `ubuntu-touch/images/` boot-looped and
+  must not be flashed. An AppArmor kernel build exists in `kernel/`.
+- **Patch notes:** `odm` mount; audio and MediaTek USB gadget services off; longer shell
+  start time; optional screen fit, writable system and update picker.
+- **Testing and bugs:** random reboots from the charger driver (`aw32280_charger`); lag from
+  a failing vsync wait; no app sandboxing on Droidian's kernel; OpenStore and `apt` work.
+  Waydroid was tried (slow) and removed.
+- **Next step:** find and fix the charger crash.
+- **All steps left:** charger crash; rebuild the image from `build.sh`; own working boot
+  images or a supported shared kernel; AppArmor; A to E; lag; sound, modem; release.
+- **Estimate:** current step 4–16 h, unknown. To a Wi-Fi-only beta 30–60 h after Droidian.
+
+### 4. FuriOS
+
+- **Stage:** 3, one boot at a time.
+- **Build status:** FuriLabs FLX1s image prepared by hand. `prepare.sh` has not been run
+  start to finish. The stock image must never boot unprepared: it can overwrite firmware.
+- **Patch notes:** FuriLabs flashing and formatting tools removed; `common/sparse` added;
+  audio driver skipped; `extras.sh` adds Snap and Flatpak sources (not run).
+- **Testing and bugs:** Phosh, touch, keyboard, setup and Wi-Fi work. No calls, data, sound
+  or rotation. Restarts after ten minutes unless cancelled. Password is `1234`.
+- **Next step:** wait for Droidian's installer.
+- **All steps left:** A to E; stay selected across restarts; drop the parked-Droidian need;
+  run `prepare.sh` from clean; full-upgrade safety; sound, modem; release.
+- **Estimate:** current step 4–8 h after Droidian's installer. To a Wi-Fi-only beta
+  12–25 h after Droidian.
+
+### 5. Debian desktop choices
+
+- **Stage:** 0. Droidian is Debian, so this is not a separate build.
+- **Build status:** nothing built. **Patch notes:** inherits Droidian's.
+- **Testing and bugs:** none yet.
+- **Next step:** after Droidian is standalone, install one extra desktop and record it.
+- **All steps left:** try GNOME Shell Mobile, Plasma, Sway; check touch, keyboard and graphics for each;
+  add the choice to the installer.
+- **Estimate:** current step 3–6 h per desktop. Overall 10–25 h.
+
+### 6. Kali
+
+- **Stage:** 0.
+- **Build status:** nothing built. **Patch notes:** would start from Droidian's.
+- **Testing and bugs:** none. Risk: Kali's rolling packages may clash with Droidian's.
+  Wi-Fi monitor mode on the vendor driver is unchecked and may not exist.
+- **Next step:** check that Droidian's display and Android packages install on a Kali base.
+- **All steps left:** base image; hybris packages; boot; tools; installer entry; test; release.
+- **Estimate:** current step 3–8 h. Overall 20–40 h after Droidian.
+
+### 7. Mobian
+
+- **Stage:** 0. **Plan: skip**, because Droidian already gives Debian with Phosh.
+- **Build status, patches, testing:** none.
+- **Next step:** none. **Steps left if revived:** as Debian, without an Android layer.
+- **Estimate:** not estimated.
+
+### 8. Ubuntu desktop flavours
+
+- **Stage:** 0.
+- **Build status:** nothing built. **Patch notes:** Droidian's packages may not install on
+  Ubuntu; Ubuntu Touch's Android layer may be the better base.
+- **Testing and bugs:** none.
+- **Next step:** decide which base to use.
+- **All steps left:** base image; graphics layer; desktop; touch and keyboard; installer;
+  test; release.
+- **Estimate:** current step 2–4 h. Overall 30–60 h.
+
+### 9. Arch Linux ARM
+
+- **Stage:** 2. Paused since 2026-12-13.
+- **Build status:** boots from a file on the data partition; scripts not run start to
+  finish. Release `arch-20261214-wip` has scripts only.
+- **Patch notes:** renames itself back at boot (one-boot switching); ten-minute restart
+  timer; short power presses ignored.
+- **Testing and bugs:** direct display test showed a clean pattern. No desktop seen. One
+  unexplained kernel panic. Battery reads `-1`.
+- **Next step:** capture the panic log, then check that the login screen appears.
+- **All steps left:** panic; login screen; touch; Wi-Fi; a plain startup image in `common/`
+  that needs no Android layer; installer; release. No graphics acceleration is expected.
+- **Estimate:** current step 3–10 h, unknown. Overall 30–70 h.
+
+### 10. postmarketOS
+
+- **Stage:** 0.
+- **Build status, patches, testing:** none. Its C library (musl) rules out the usual
+  Android layer, so the screen would be drawn by the processor.
+- **Next step:** wait for the plain startup image from the Arch work.
+- **All steps left:** device package; drivers and firmware; boot; Wi-Fi; shell; installer.
+- **Estimate:** current step none until Arch's startup image exists. Overall 20–50 h after it.
+
+### 11. Fedora
+
+- **Stage:** 1. `droidian/scripts/50-fedora-distrobox.sh` is written and never run.
+- **Build status:** nothing built. **Patch notes:** none.
+- **Testing and bugs:** none. Container apps would be drawn by the processor. Whether the
+  kernel supports containers well enough is unchecked.
+- **Next step:** run the script's dry run, then the real run, on Droidian.
+- **All steps left:** container; app launchers; test. A native Fedora install would follow
+  the plain Linux track.
+- **Estimate:** current step 1–4 h. Container overall 3–8 h; native 30–60 h.
+
+### 12. Alpine
+
+- **Stage:** 0. Test system only, no beta planned.
+- **Build status, patches, testing:** none.
+- **Next step:** use it as the smallest test of the plain startup image.
+- **All steps left:** minimal image; boot; SSH.
+- **Estimate:** current and overall 3–8 h after the startup image exists.
+
+### 13. openSUSE
+
+- **Stage:** 0. Later, if someone asks.
+- **Build status, patches, testing:** none.
+- **Next step:** none. **Steps left:** plain Linux track: image, drivers, Wi-Fi, desktop, installer.
+- **Estimate:** overall 20–45 h after the startup image exists.
+
+### 14. NixOS
+
+- **Stage:** 0. Later.
+- **Build status, patches, testing:** none. It would need its own hardware module and a
+  different way of building.
+- **Next step:** none. **Steps left:** hardware module; kernel and drivers; image; installer.
+- **Estimate:** overall 40–80 h after the startup image exists.
+
+## Keeping this current
+
+Change this file in the same pull request as any change to a distro's status. Record only
+what was seen on the phone, and date it in the distro's own notes.

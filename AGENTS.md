@@ -61,3 +61,8 @@ Local Markdown and image links must all resolve.
 
 `droidian/AGENT_BRIEF.md` is the original Droidian task plan. Where it differs from this
 file, this file wins.
+
+## Device-Distro Map
+
+When a distro's status changes, update [DEVICE_DISTRO_MAP.md](DEVICE_DISTRO_MAP.md) in the
+same pull request.
