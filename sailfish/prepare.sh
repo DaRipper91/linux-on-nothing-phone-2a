@@ -230,6 +230,10 @@ printf '[Unit]\nWants=pacman-wifi.service\nAfter=pacman-wifi.service mtk-wifi-ma
 # pulled the Android 32 package back over it and broke the display, so lock the package.
 chroot $M zypper -n al halium-android-rootfs || { echo "LOCK FAILED: run 'zypper al halium-android-rootfs' on the booted system"; }
 
+# The sensor service never answers on this phone. The power manager keeps retrying it until it
+# can no longer ask the home screen to turn the display back on (stuck black screen).
+ln -sf /dev/null $E/sensorfwd.service
+
 echo "== checks"
 [ ! -e $M/usr/sbin/flash-partition ] || { echo "flasher still present"; exit 1; }
 ls $M/sbin/init $M/usr/sbin/sshd $M/usr/bin/systemctl $M/bin/mv $M/bin/sync | tr '\n' ' '; echo

@@ -11,7 +11,8 @@ from a file on `/userdata` and runs on your existing kernel. No partition is fla
 | Jolla Store | Needs a Jolla account; downloads not yet confirmed on this build |
 | Chum, Storeman, Flathub | Added by `extras.sh`. No Flathub app has been run yet |
 | Sound | **No.** No sound card |
-| Mobile service, Bluetooth, camera, sensors, suspend | Not tested |
+| Rotation, proximity and light sensors | **No.** The sensor service never answers, so it is switched off |
+| Mobile service, Bluetooth, camera, suspend | Not tested |
 | Android apps | No: Android App Support is not available for community builds |
 
 ## Read first
@@ -90,6 +91,8 @@ Then set a new one in Settings → Device lock (at least 5 digits).
 - `wlan-setup` fails if it runs before the Wi-Fi drivers are loaded.
 - `failed to get hwcomposer service` with `cannot locate symbol` in `logcat` means the
   Android layer's version does not match the phone's vendor (33).
+- A screen that stays black after sleeping, with `LimitsExceeded` from `mce` in the journal,
+  is the unanswering sensor service (`systemctl mask sensorfwd`, then restart `mce`).
 - SSH is socket-activated; a second `sshd` service only fails to bind.
 - The first screen of the first boot can take over ten minutes to appear.
 
