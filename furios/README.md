@@ -47,7 +47,7 @@ and module list are reused). On the computer, get the FLX1s image from
 ```sh
 tar -xOzf flx1s-furios-stable.tar.gz merged/userdata.img | python3 -I extract.py unsparse userdata.raw
 python3 -I extract.py extract userdata.raw furios-rootfs furios-rootfs.img
-# add key.pub and sparse/ (a copy of ../droidian/device/sparse), then:
+# add key.pub and sparse/ (a copy of ../common/sparse), then:
 sudo sh prepare.sh "$PWD"
 sudo mv furios-rootfs.img /userdata/furios.img
 ```

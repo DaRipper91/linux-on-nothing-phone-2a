@@ -40,7 +40,7 @@ EOS
 
 KEY_MOUNTS=()
 for k in droidian mobian hybris-mobian; do
-  KEY_MOUNTS+=(-v "$STARTER_ROOT/config/keys/$k.gpg:/etc/apt/trusted.gpg.d/$k.gpg:ro")
+  KEY_MOUNTS+=(-v "$COMMON_ROOT/keys/$k.gpg:/etc/apt/trusted.gpg.d/$k.gpg:ro")
 done
 run "$CONTAINER_ENGINE" run --rm "${KEY_MOUNTS[@]}" \
   -v "$work:/connsys" -v "$KERNEL_DIR:/buildd/sources" \

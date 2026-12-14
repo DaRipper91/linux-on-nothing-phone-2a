@@ -19,7 +19,7 @@ Run host commands from `droidian/`. The configured containers are amd64 and cros
 DRY_RUN=0 ./scripts/10-prepare-kernel.sh
 ```
 
-This clones Nothing's kernel/modules, creates/uses the `droidian` work branch, copies packaging from `kernel/debian/` and device config from `kernel/droidian/`, and pulls common fragments.
+This clones Nothing's kernel/modules, creates/uses the `droidian` work branch, copies packaging from `../common/kernel/debian/` and device config from `../common/kernel/droidian/`, and pulls common fragments.
 
 ## 2) Inspect stock (needs rooted phone on Android 14)
 

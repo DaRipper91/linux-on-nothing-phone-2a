@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/DaRipper91/linux-on-nothing-phone-2a"><img alt="Device: Nothing Phone (2a) pacman" src="https://img.shields.io/badge/device-Nothing_Phone_(2a)__%7C__pacman-141814?style=flat-square&labelColor=0B0D0A&color=FFB020"></a>
-  <a href="droidian/kernel/debian/kernel-info.mk"><img alt="Kernel: 5.15 GKI mt6886" src="https://img.shields.io/badge/kernel-5.15__GKI__mt6886-141814?style=flat-square&labelColor=0B0D0A&color=7FE7D6"></a>
+  <a href="common/kernel/debian/kernel-info.mk"><img alt="Kernel: 5.15 GKI mt6886" src="https://img.shields.io/badge/kernel-5.15__GKI__mt6886-141814?style=flat-square&labelColor=0B0D0A&color=7FE7D6"></a>
   <a href="droidian/config/pacman.env"><img alt="Vendor: NothingOS 2.6 API 33" src="https://img.shields.io/badge/vendor-NothingOS_2.6__API33-141814?style=flat-square&labelColor=0B0D0A&color=7CFF6B"></a>
   <a href="droidian/scripts/lib.sh"><img alt="Safety: DRY_RUN default" src="https://img.shields.io/badge/safety-DRY__RUN%3D1__default-141814?style=flat-square&labelColor=0B0D0A&color=FF5A3D"></a>
   <a href="droidian/SETUP_GUIDE.md"><img alt="Bring-up: 3 gates" src="https://img.shields.io/badge/bring--up-3__gates-141814?style=flat-square&labelColor=0B0D0A&color=FFB020"></a>
@@ -150,7 +150,7 @@ The gallery shows the manually prepared test phone. It does not establish that t
 | Fedora (untested plan) | Optional `dnf`, user apps, exported desktop entries | Proposed distrobox container on Droidian | [`scripts/50-fedora-distrobox.sh`](droidian/scripts/50-fedora-distrobox.sh) |
 | Droidian userspace | Debian trixie + Phosh or Plasma Mobile + adaptation package | `userdata` | [`scripts/35-adaptation-rootfs.sh`](droidian/scripts/35-adaptation-rootfs.sh) |
 | Halium / libhybris | Android HAL bridge | Droidian side + vendor blobs | [`AGENT_BRIEF.md`](droidian/AGENT_BRIEF.md), [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md) |
-| Kernel (ours) | Nothing 5.15 GKI + Halium/Droidian config | `boot` / `init_boot` / `vendor_boot` / `vbmeta` | [`kernel/debian/kernel-info.mk`](droidian/kernel/debian/kernel-info.mk), [`kernel/droidian/pacman.config`](droidian/kernel/droidian/pacman.config) |
+| Kernel (ours) | Nothing 5.15 GKI + Halium/Droidian config | `boot` / `init_boot` / `vendor_boot` / `vbmeta` | [`common/kernel/debian/kernel-info.mk`](common/kernel/debian/kernel-info.mk), [`common/kernel/droidian/pacman.config`](common/kernel/droidian/pacman.config) |
 | Stock vendor (untouched) | Nothing OS 2.6 vendor, VNDK 33, firmware bits | `vendor*`, `dtbo`, firmware partitions | [`config/pacman.env`](droidian/config/pacman.env), [`docs/DOWNLOADS.md`](droidian/docs/DOWNLOADS.md) |
 | Hardware | MT6886 / Dimensity 7200 Pro, A/B slots, fastbootd | physical device | [`scripts/00-preflight.sh`](droidian/scripts/00-preflight.sh) |
 
@@ -288,7 +288,7 @@ Flashing the kernel is not enough on its own: the phone boots but the screen sta
    ```bash
    DRY_RUN=0 ./scripts/32-build-mali.sh
    ```
-   Prebuilt copies for kernel `5.15.104-nothing-pacman` are in [`droidian/drivers/`](droidian/drivers/).
+   Prebuilt copies for kernel `5.15.104-nothing-pacman` are in [`common/drivers/`](common/drivers/).
 4. **Install the fixes** (modules, composer overlay, `odm` mount, boot-time loader), then reboot the phone:
    ```bash
    DRY_RUN=0 ./scripts/55-device-fixes.sh
@@ -298,7 +298,7 @@ Flashing the kernel is not enough on its own: the phone boots but the screen sta
 
 ### 7) Wi-Fi and Bluetooth
 
-Build the drivers with `DRY_RUN=0 ./scripts/33-build-connsys.sh`. The radio needs **both** drivers, even for Wi-Fi alone. `pacman-wifi.service` loads them at boot (not yet checked through a restart), and [`device/wifi-up.sh`](droidian/device/wifi-up.sh) loads them by hand. See [SOP-14](droidian/docs/HANDBOOK.md#sop-14-wi-fi-and-bluetooth-).
+Build the drivers with `DRY_RUN=0 ./scripts/33-build-connsys.sh`. The radio needs **both** drivers, even for Wi-Fi alone. `pacman-wifi.service` loads them at boot (not yet checked through a restart), and [`common/wifi-up.sh`](common/wifi-up.sh) loads them by hand. See [SOP-14](droidian/docs/HANDBOOK.md#sop-14-wi-fi-and-bluetooth-).
 
 ## Ubuntu Touch
 
@@ -373,14 +373,18 @@ Key knobs in [`config/pacman.env`](droidian/config/pacman.env): `KERNEL_FORK`, `
 .
 ├── README.md                  # this file
 ├── REPORT.md                  # done, planned, next
+├── common/                    # hardware layer every distro shares
+│   ├── sparse/                # files installed on the phone
+│   ├── kernel/                # kernel packaging, config fragments, patches
+│   ├── drivers/               # prebuilt GPU, Wi-Fi and Bluetooth modules
+│   ├── patches/               # vendor driver patches
+│   └── keys/                  # public keys for the build containers
 ├── droidian/                  # the Droidian build (run its commands from here)
 │   ├── SETUP_GUIDE.md         # ordered operator guide (gates + restore)
 │   ├── AGENT_BRIEF.md         # agent rules + K/A/D task lanes
 │   ├── config/pacman.env      # numbered Droidian host-script configuration
 │   ├── scripts/               # 00-preflight ... 55-device-fixes, tools/
-│   ├── device/                # files installed on the phone, wifi-up.sh
-│   ├── drivers/               # prebuilt GPU, Wi-Fi and Bluetooth modules
-│   ├── kernel/                # Droidian kernel packaging and fragments
+│   ├── device/                # Droidian-only installer and Plasma patches
 │   ├── docs/                  # HANDBOOK (.md/.pdf), guides, device notes, assets
 │   ├── team/                  # team service / timer
 │   └── third_party/           # reference material under its own licences

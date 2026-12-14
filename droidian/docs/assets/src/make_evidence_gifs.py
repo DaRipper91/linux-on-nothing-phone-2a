@@ -42,7 +42,7 @@ CARDS = {
             ("Other rootfs", "UT service fixes; FuriOS / Sailfish preparation", "Remove foreign flashing tools; preserve the adapted Android layer"),
             ("Fedora distrobox", "Optional script exists; execution UNTESTED", "No verified container launch, app export or acceleration result"),
         ],
-        "Sources: device/sparse, device/plasma, distro overlays and preparation scripts · Fedora is a plan, not a boot result",
+        "Sources: common/sparse, droidian/device/plasma, distro overlays and preparation scripts · Fedora is a plan, not a boot result",
     ),
     "demo-dry-run": (
         "RELEASE ARTIFACTS / WHAT IS ACTUALLY PUBLISHED",

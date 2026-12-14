@@ -4,7 +4,7 @@
 #
 # Usage: prepare.sh WORKDIR
 # WORKDIR holds sailfish.img (the release unpacked into ext4), key.pub,
-# sparse/ (droidian/device/sparse) and overlay/ (the halium-overlay folder of the
+# sparse/ (common/sparse) and overlay/ (the halium-overlay folder of the
 # Ubuntu Touch port) and fixes/ next to this script. Needs
 # /userdata/droidian-rootfs.parked.
 set -eu

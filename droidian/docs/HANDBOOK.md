@@ -357,8 +357,8 @@ Then `distrobox enter fedora`. The phone needs internet access (see SOP-14 for W
 
 The phone's stock radio drivers refuse to load on this kernel (`disagrees about version of symbol module_layout`), so they are rebuilt.
 
-1. Build them: `DRY_RUN=0 scripts/33-build-connsys.sh`, or use the prebuilt files in `drivers/wifi-bt/` if your kernel is `5.15.104-nothing-pacman`.
-2. Copy the `.ko` files and `device/wifi-up.sh` to the phone, then run `sudo sh wifi-up.sh <folder>`.
+1. Build them: `DRY_RUN=0 scripts/33-build-connsys.sh`, or use the prebuilt files in `../common/drivers/wifi-bt/` if your kernel is `5.15.104-nothing-pacman`.
+2. Copy the `.ko` files and `../common/wifi-up.sh` to the phone, then run `sudo sh wifi-up.sh <folder>`.
 3. Connect from **Settings → Wi-Fi** on the phone.
 
 After `scripts/55-device-fixes.sh`, `pacman-wifi.service` is meant to do step 2 at every boot.
@@ -511,7 +511,7 @@ On the test phone, a direct composer/Phosh restart alone did not immediately res
 ls /dev/dri
 ```
 
-**No `card0`:** the display drivers did not load. The first build left `mtk-mbox`, `mtk_rpmsg_mbox`, `mtk_tinysys_ipi` and `mediatek-drm-gateic` out of `vendor_boot`, which broke the chain `tinysys_ipi → mmdvfs → mmqos → mediatek-drm → panel`. Confirm all four appear in `kernel/droidian/modules.load`, rebuild and reflash.
+**No `card0`:** the display drivers did not load. The first build left `mtk-mbox`, `mtk_rpmsg_mbox`, `mtk_tinysys_ipi` and `mediatek-drm-gateic` out of `vendor_boot`, which broke the chain `tinysys_ipi → mmdvfs → mmqos → mediatek-drm → panel`. Confirm all four appear in `../common/kernel/droidian/modules.load`, rebuild and reflash.
 
 ### Step 4: Do Android's hardware services register?
 
@@ -620,7 +620,7 @@ To find which module panics, load them one at a time and record each name, with 
 | `disagrees about version of symbol module_layout` | A module from stock or another build | Use modules from this build only |
 | `EXPKEYSIG … Mobian Project` | An expired signing key on an extra repository | A warning; the build continues |
 | `E: Failed to fetch … clang-android` | Download dropped | Run again |
-| Signature errors in the container | The container lags Droidian's keys | The scripts mount the keys from `config/keys/` |
+| Signature errors in the container | The container lags Droidian's keys | The scripts mount the keys from `../common/keys/` |
 | `aee_hangdet` modpost failure | `CONFIG_SCHED_AUTOGROUP` on | `10-prepare-kernel.sh` turns it off |
 
 ## 3.9a "Out of storage" when installing apps
@@ -718,7 +718,7 @@ Phosh → phoc → libhybris → Halium hwc2 layer → composer@2.3 (HIDL) → v
 
 Two halves must match the vendor partition: the composer interface version, and the Mali driver release.
 
-**PID-namespace note:** inside PID namespaces (Sailfish Sailjail), stock `mali_kbase` context setup calls `find_get_pid(kctx->tgid)` and fails with `Failed to get pid pointer`. [`patches/mali-pid-namespace.patch`](../patches/mali-pid-namespace.patch), applied by `32-build-mali.sh`, uses `get_pid(task_tgid(current))` instead. A locally built module with this change fixed the sandboxed apps on the test phone. The published driver binaries predate it, and the changed build script has not been run end to end.
+**PID-namespace note:** inside PID namespaces (Sailfish Sailjail), stock `mali_kbase` context setup calls `find_get_pid(kctx->tgid)` and fails with `Failed to get pid pointer`. [`../common/patches/mali-pid-namespace.patch`](../../common/patches/mali-pid-namespace.patch), applied by `32-build-mali.sh`, uses `get_pid(task_tgid(current))` instead. A locally built module with this change fixed the sandboxed apps on the test phone. The published driver binaries predate it, and the changed build script has not been run end to end.
 
 ## 4.7 The vendor overlay
 
@@ -757,11 +757,11 @@ Three drivers are blocked from auto-loading in `/etc/modprobe.d/pacman.conf`: `m
 | Path | Content |
 |---|---|
 | `config/pacman.env` | Shared configuration for numbered Droidian host scripts; the standalone Fedora helper has its own defaults |
-| `config/keys/` | Public signing keys for the build containers |
+| `../common/keys/` | Public signing keys for the build containers |
 | `scripts/` | Numbered steps; `lib.sh` holds the shared safety helpers |
 | `scripts/tools/` | Config checker, `init_boot` fitter, build team, third-party fetcher |
-| `kernel/debian/` | Droidian kernel packaging |
-| `kernel/droidian/` | Device config fragment and `modules.load` |
+| `../common/kernel/debian/` | Droidian kernel packaging |
+| `../common/kernel/droidian/` | Device config fragment and `modules.load` |
 | `device/` | Files that live on the phone, and `install.sh` |
 | `docs/` | Notes, guides and this handbook |
 | `team/` | Optional multi-agent build loop |

@@ -48,10 +48,10 @@ These are intended build outputs. They are not all attached to GitHub releases o
   <img src="assets/config-merge.svg" alt="Declared kernel config merge order; validate the resulting config with check-fragments.py" width="100%">
 </p>
 
-Later config fragments win: `gki_defconfig` → common `halium.config` → common `droidian.config` → `mt6886.config` → `pacman.config` → `container.config`. The separate `kernel/droidian/modules.load` selects first-stage modules for `vendor_boot`; it is not a Kconfig fragment.
+Later config fragments win: `gki_defconfig` → common `halium.config` → common `droidian.config` → `mt6886.config` → `pacman.config` → `container.config`. The separate `../common/kernel/droidian/modules.load` selects first-stage modules for `vendor_boot`; it is not a Kconfig fragment.
 
 Use `scripts/tools/check-fragments.py` and the stock-vs-built config diff before flashing.
 
 ## Unknowns / verify-on-device
 
-Values marked `[VERIFY]` in `kernel/debian/kernel-info.mk` must be confirmed against stock images (`scripts/20-inspect-stock.sh`, task K1). Do not "clean up" a `[VERIFY]` without evidence.
+Values marked `[VERIFY]` in `../common/kernel/debian/kernel-info.mk` must be confirmed against stock images (`scripts/20-inspect-stock.sh`, task K1). Do not "clean up" a `[VERIFY]` without evidence.

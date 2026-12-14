@@ -15,7 +15,7 @@ work="$WORK_ROOT/mali-build"
 run rm -rf "$work"
 run cp -a "$MODULES_DIR/gpu" "$work"
 # Without this, sandboxed apps (Sailjail, Flatpak) cannot create a GPU context.
-run patch -d "$work" -p1 -i "$STARTER_ROOT/patches/mali-pid-namespace.patch"
+run patch -d "$work" -p1 -i "$COMMON_ROOT/patches/mali-pid-namespace.patch"
 
 # Only mt6886: the makefile's mt6835 and mt6985 targets are symlinks to the same
 # folder, so building all three in parallel fails.
@@ -37,7 +37,7 @@ EOS
 
 KEY_MOUNTS=()
 for k in droidian mobian hybris-mobian; do
-  KEY_MOUNTS+=(-v "$STARTER_ROOT/config/keys/$k.gpg:/etc/apt/trusted.gpg.d/$k.gpg:ro")
+  KEY_MOUNTS+=(-v "$COMMON_ROOT/keys/$k.gpg:/etc/apt/trusted.gpg.d/$k.gpg:ro")
 done
 run "$CONTAINER_ENGINE" run --rm "${KEY_MOUNTS[@]}" \
   -v "$work:/mali" -v "$KERNEL_DIR:/buildd/sources" \

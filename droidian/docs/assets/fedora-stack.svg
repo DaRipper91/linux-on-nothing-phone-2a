@@ -38,5 +38,5 @@
   <text x="46" y="383" class="label">Fedora distrobox</text>
   <text x="240" y="382" class="seen">Optional script exists; execution UNTESTED</text>
   <text x="240" y="402" class="limit">No verified container launch, app export or acceleration result</text>
-  <text x="28" y="448" fill="#A7B09A" font-size="11">Sources: device/sparse, device/plasma, distro overlays and preparation scripts · Fedora is a plan, not a boot result</text>
+  <text x="28" y="448" fill="#A7B09A" font-size="11">Sources: common/sparse, droidian/device/plasma, distro overlays and preparation scripts · Fedora is a plan, not a boot result</text>
 </svg>

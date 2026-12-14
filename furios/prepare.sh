@@ -2,7 +2,7 @@
 # Turn the FuriLabs (FLX1s) system into one that can boot on the Nothing Phone (2a).
 # Runs on the phone inside Ubuntu Touch as root. Needs internet (Wi-Fi) for SSH.
 # Usage: prepare.sh WORKDIR
-# WORKDIR holds furios-rootfs.img, key.pub and sparse/ (a copy of droidian/device/sparse).
+# WORKDIR holds furios-rootfs.img, key.pub and sparse/ (a copy of common/sparse).
 # The parked Droidian image at /userdata/droidian-rootfs.parked must exist.
 #
 # It edits only WORKDIR/furios-rootfs.img and writes no partition.

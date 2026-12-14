@@ -1,0 +1,21 @@
+# Shared hardware layer
+
+Files that belong to the phone, not to any one distro. Everything here targets the
+Nothing Phone (2a) with the Nothing OS 2.6 (Android 13) vendor partitions underneath.
+
+| Path | What it is | Used by |
+|---|---|---|
+| `sparse/` | Module loader, `odm` mount, composer 2.3 overlay, modprobe rules, Wi-Fi services | Droidian, Sailfish, FuriOS |
+| `wifi-up.sh` | Loads the Wi-Fi and Bluetooth drivers by hand | Droidian |
+| `kernel/` | Kernel packaging, config fragments, module list and patches | every distro (one shared kernel) |
+| `drivers/` | Prebuilt modules for `5.15.104-nothing-pacman` | every distro |
+| `patches/` | Patches applied to the vendor driver sources | `32-build-mali.sh` |
+| `keys/` | Public signing keys for the build containers | the build scripts |
+
+The build and flash scripts are still in [`../droidian/scripts`](../droidian/scripts).
+
+**Not standalone yet.** `sailfish/prepare.sh` and `furios/prepare.sh` still take the
+Android 13 `android-rootfs.img`, `70-droidian.rules` and `pacman-modules.list` from a
+parked Droidian image on the phone, and `arch/build-arch.sh` is run inside Ubuntu Touch.
+Ubuntu Touch keeps its own, slightly different copies of the loader and Wi-Fi files in
+`ubuntu-touch/port/overlay`; they have not been merged.
