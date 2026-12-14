@@ -8,6 +8,9 @@ state and the plan are in the [project handbook](PROJECT_HANDBOOK.md).
 **Each distro installs, boots and works on the Nothing Phone (2a) by itself, with little or
 no help from another Linux system.**
 
+Proven distros are released as **beta** pre-releases that can be flashed from stock Nothing
+OS. See section 7 of the handbook.
+
 ## The rule that follows from it
 
 - A distro may depend on **`common/`**, its **own folder**, its **upstream image** and the
