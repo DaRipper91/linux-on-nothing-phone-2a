@@ -23,6 +23,8 @@ As of the 2026-12-14 evidence review, Droidian boots to a working touchscreen. U
 | **FuriOS** | [`furios/`](furios/) | Phosh | 🟨 Boots, touch and Wi-Fi work. No sound, no mobile service |
 | **Arch Linux ARM** | [`arch/`](arch/) | KDE Plasma | 🟨 Native boot and display test pattern work; no desktop or login screen yet. Development paused ([notes](arch/README.md)) |
 
+> 🎯 **The goal:** each distro installs, boots and works by itself. Where that stands and the plan: [project handbook](PROJECT_HANDBOOK.md). Working rules: [AGENTS.md](AGENTS.md).
+
 > 📘 **Start here: the [Master Handbook](droidian/docs/HANDBOOK.md)** ([PDF](droidian/docs/HANDBOOK.pdf)). Installation step by step, troubleshooting by symptom (black screen, boot loops, no SSH, flashing and build errors), how the port works, and a command reference. Each procedure is marked proven, assembled or untested. [REPORT.md](REPORT.md) tracks the dated evidence, known failures and remaining verification across all five distros. The handbook covers the Droidian installation and shared boot stack; follow each distro’s own README for its preparation and switching behavior.
 
 It is built for two audiences at once: the human holding the device, and the agent executing kernel/adaptation work through PRs under [`AGENT_BRIEF.md`](droidian/AGENT_BRIEF.md).
