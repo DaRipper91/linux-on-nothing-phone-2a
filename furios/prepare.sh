@@ -111,7 +111,11 @@ chroot $M /usr/bin/apt-get clean
 umount $M/tmp $M/dev $M/proc
 
 echo "== stop updates putting anything back"
-for f in $M/etc/apt/sources.list.d/*.sources; do mv "$f" "$f.disabled"; done
+# debian.sources stays on so ordinary programs can be installed (the flashers are pinned
+# out above); FuriLabs' own sources carry them, so those go off. Do not "apt upgrade" blindly.
+for f in $M/etc/apt/sources.list.d/*.sources; do
+    case $f in */debian.sources) ;; *) mv "$f" "$f.disabled" ;; esac
+done
 for u in apt-daily.timer apt-daily-upgrade.timer apt-daily.service apt-daily-upgrade.service \
          packagekit.service packagekit-offline-update.service systemd-remount-fs.service; do
     ln -sf /dev/null "$M/etc/systemd/system/$u"

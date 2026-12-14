@@ -9,8 +9,8 @@ flashed; Ubuntu Touch and Droidian are untouched.
 **The stock FuriLabs system would damage this phone.** It carries programs that overwrite
 the modem, vendor and boot partitions, or format `nvdata`. `prepare.sh` removes them
 before the first boot. Never boot the downloaded image unprepared, never flash anything
-from the download, and do not re-enable the update sources without checking what an
-upgrade would install.
+from the download, and do not re-enable FuriLabs' update sources. The `debian.sources`
+list stays on so programs install; do not run a full upgrade without checking it first.
 
 ## What works
 
