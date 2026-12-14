@@ -2,8 +2,11 @@
 
 These visuals summarize the documented Nothing Phone (2a) bring-up as of **2026-12-14**.
 They are diagrams of recorded results, not live device telemetry or proof that a fresh
-build works. The five gallery images are the original device captures; the
-Arch image is a photograph of a direct-panel color test, not a working desktop.
+build works. The Droidian, Sailfish OS and Ubuntu Touch gallery images are original
+device captures; the FuriOS gallery image (`4-furios-terminal-clean.png`) is a retouched
+terminal preview with terminal error text cleared for presentation (the unedited original
+capture is retained separately); the Arch image is a photograph of a direct-panel color
+test, not a working desktop.
 
 ## Evidence sources
 

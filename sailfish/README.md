@@ -14,7 +14,9 @@ The [experimental release](https://github.com/DaRipper91/linux-on-nothing-phone-
 | Chum, Storeman, Flathub | Sources added manually; `extras.sh` records those steps but has not been run end to end. No Flathub app has been run yet |
 | Sound | **No.** No sound card |
 | Rotation, proximity and light sensors | **No.** The sensor service never answers, so it is switched off |
-| Mobile service, Bluetooth, camera, suspend | Not tested |
+| Camera | **Broken.** App launches after a local Mali PID-namespace driver patch (not yet in repo/release) and loads `droidcamsrc`, but front/rear previews stay black in photo and record modes (`nt_sar_dev not ready`); no capture demonstrated |
+| Location (GNSS) and Weather | **Unresolved.** GNSS returned `used=0 visible=0` (no position fix); Weather launches after the local Mali patch, but in-app city search fails despite standalone HTTP requests succeeding |
+| Mobile service, Bluetooth, suspend | Not tested |
 | Android apps | No: Android App Support is not available for community builds |
 
 ## Read first
@@ -96,6 +98,7 @@ Then set a new one in Settings → Device lock (at least 5 digits).
 - A screen that stays black after sleeping, with `LimitsExceeded` from `mce` in the journal,
   is the unanswering sensor service (`systemctl mask sensorfwd`, then restart `mce`).
 - SSH is socket-activated; a second `sshd` service only fails to bind.
+- Sailjail sandboxed apps crashed inside PID namespaces with `Failed to get pid pointer` in `mali_kbase` (`find_get_pid(kctx->tgid)`). Replacing it with `get_pid(task_tgid(current))` in a locally rebuilt `mali_kbase_mt6886.ko` allowed Weather and Camera to stay running; that patch is not yet integrated into `droidian/drivers/mali/`, `32-build-mali.sh`, or the published Droidian release.
 - The first screen of the first boot can take over ten minutes to appear.
 
 [NOTES.md](NOTES.md) holds the research; `check_kernel.py` compares a kernel config with

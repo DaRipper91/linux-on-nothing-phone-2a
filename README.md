@@ -19,7 +19,7 @@ As of the 2026-12-14 evidence review, Droidian boots to a working touchscreen. U
 |---|---|---|---|
 | **Droidian** | [`droidian/`](droidian/) | Phosh, or KDE Plasma Mobile | 🟩 Phosh boots with touch. 🟨 Plasma Mobile runs with patched buttons and keyboard; the window manager has crashed twice ([SOP-15](droidian/docs/HANDBOOK.md#sop-15-kde-plasma-mobile-)) |
 | **Ubuntu Touch** | [`ubuntu-touch/`](ubuntu-touch/) | Lomiri | 🟨 Lomiri works after manual fixes with Droidian’s boot images. Published rootfs predates fixes; no sound, random reboots |
-| **Sailfish OS** | [`sailfish/`](sailfish/) | Lipstick (Silica) | 🟨 Boots, touch and Wi-Fi work, survives restarts. No sound; mobile service untested |
+| **Sailfish OS** | [`sailfish/`](sailfish/) | Lipstick (Silica) | 🟨 Boots, touch and Wi-Fi work, survives restarts. No sound; camera preview broken; GNSS no fix; mobile service untested |
 | **FuriOS** | [`furios/`](furios/) | Phosh | 🟨 Boots, touch and Wi-Fi work. No sound, no mobile service |
 | **Arch Linux ARM** | [`arch/`](arch/) | KDE Plasma | 🟨 Native boot and display test pattern work; no desktop or login screen yet. Development paused ([notes](arch/README.md)) |
 
@@ -90,8 +90,10 @@ Captured on a real Nothing Phone (2a). Select a screenshot to view it at full si
 ### FuriOS
 
 <p align="center">
-  <a href="droidian/docs/assets/screenshots/4-furios-terminal-clean.png"><img src="droidian/docs/assets/screenshots/4-furios-terminal-clean.png" alt="FuriOS: terminal" width="220"></a>
+  <a href="droidian/docs/assets/screenshots/4-furios-terminal-clean.png"><img src="droidian/docs/assets/screenshots/4-furios-terminal-clean.png" alt="FuriOS: retouched terminal preview (terminal error text cleared for presentation)" width="220"></a>
 </p>
+
+Retouched terminal preview: terminal error text was cleared for presentation (the unedited original capture is retained separately). FuriOS boot, touch and Wi-Fi status are supported by separate device observations.
 
 ### Sailfish OS
 
@@ -146,9 +148,7 @@ The gallery shows the manually prepared test phone. It does not establish that t
 | Layer | What lives here | Where it lands | Source of truth |
 |---|---|---|---|
 | Fedora (untested plan) | Optional `dnf`, user apps, exported desktop entries | Proposed distrobox container on Droidian | [`scripts/50-fedora-distrobox.sh`](droidian/scripts/50-fedora-distrobox.sh) |
-| Droidian userspace | Debian trixie + Phosh or Plasma Mobile + adaptation package | `userdata` | [`scripts/32-build-mali.sh`](droidian/scripts/32-build-mali.sh) | Builds matching Mali r38p1 GPU modules against the kernel output | no |
-| [`scripts/33-build-connsys.sh`](droidian/scripts/33-build-connsys.sh) | Connectivity driver build recipe; current script unverified end to end | no |
-| [`scripts/35-adaptation-rootfs.sh`](droidian/scripts/35-adaptation-rootfs.sh) |
+| Droidian userspace | Debian trixie + Phosh or Plasma Mobile + adaptation package | `userdata` | [`scripts/35-adaptation-rootfs.sh`](droidian/scripts/35-adaptation-rootfs.sh) |
 | Halium / libhybris | Android HAL bridge | Droidian side + vendor blobs | [`AGENT_BRIEF.md`](droidian/AGENT_BRIEF.md), [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md) |
 | Kernel (ours) | Nothing 5.15 GKI + Halium/Droidian config | `boot` / `init_boot` / `vendor_boot` / `vbmeta` | [`kernel/debian/kernel-info.mk`](droidian/kernel/debian/kernel-info.mk), [`kernel/droidian/pacman.config`](droidian/kernel/droidian/pacman.config) |
 | Stock vendor (untouched) | Nothing OS 2.6 vendor, VNDK 33, firmware bits | `vendor*`, `dtbo`, firmware partitions | [`config/pacman.env`](droidian/config/pacman.env), [`docs/DOWNLOADS.md`](droidian/docs/DOWNLOADS.md) |
@@ -357,6 +357,8 @@ $ ./scripts/45-flash-stock.sh
 | [`scripts/10-prepare-kernel.sh`](droidian/scripts/10-prepare-kernel.sh) | Clones Nothing kernel + modules; applies Droidian packaging / fragments | no |
 | [`scripts/20-inspect-stock.sh`](droidian/scripts/20-inspect-stock.sh) | Pulls stock config / cmdline / modules; unpacks boot images; writes report | no |
 | [`scripts/30-build-kernel.sh`](droidian/scripts/30-build-kernel.sh) | Runs `releng-build-package` in the Droidian container; collects images | no |
+| [`scripts/32-build-mali.sh`](droidian/scripts/32-build-mali.sh) | Builds matching Mali r38p1 GPU modules against the kernel output | no |
+| [`scripts/33-build-connsys.sh`](droidian/scripts/33-build-connsys.sh) | Connectivity driver build recipe; current script unverified end to end | no |
 | [`scripts/35-adaptation-rootfs.sh`](droidian/scripts/35-adaptation-rootfs.sh) | `init` / `package` / `add-kernel` / `index` / `rootfs` adaptation flow | no |
 | [`scripts/40-flash.sh`](droidian/scripts/40-flash.sh) | kernel / rootfs / restore / restore-recovery | **YES** |
 | [`scripts/45-flash-stock.sh`](droidian/scripts/45-flash-stock.sh) | stock `os` / `firmware` / `undo` | **YES** |
@@ -481,7 +483,7 @@ The screenshots above document the test phone. Diagrams and animations summarize
 bash docs/assets/src/build.sh
 ```
 
-SVG sources and animation generators live in `docs/assets/src/`. Keep generated files synchronized with their sources, and read the [asset build instructions](droidian/docs/assets/README.md) before regenerating. Animated summaries must keep known limitations visible, offer a static SVG alternative, and identify illustrated content clearly. Screenshots remain the original device captures; this gallery includes the selected Droidian, FuriOS, Sailfish OS and Ubuntu Touch captures plus the Arch panel-test photo.
+SVG sources and animation generators live in `docs/assets/src/`. Keep generated files synchronized with their sources, and read the [asset build instructions](droidian/docs/assets/README.md) before regenerating. Animated summaries must keep known limitations visible, offer a static SVG alternative, and identify illustrated content clearly. The Droidian, Sailfish OS and Ubuntu Touch gallery images are original device captures; the FuriOS image is a retouched terminal preview with terminal error text cleared for presentation (original retained separately); the Arch image is a photograph of the direct-panel color test.
 
 Keep future edits evidence-based: if a value carries `[VERIFY]`, treat it as unproven until a real device check records it.
 
