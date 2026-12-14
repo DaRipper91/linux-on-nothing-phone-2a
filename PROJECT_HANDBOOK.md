@@ -10,6 +10,12 @@ For installing and troubleshooting Droidian, use the
 > Each distro works, installs and boots by itself, with little or no help from another
 > Linux system.
 
+**And it is released for other people.** Once a distro is built (on the Asahi laptop or
+`da-nvme`) and tested, it is posted as a **beta** pre-release, no longer "experimental",
+that can be flashed onto a phone running **stock Nothing OS** and used as a beta daily
+driver. A friendlier flashing tool for the public may follow, after the distros are built,
+tested and proven.
+
 Someone who wants only Sailfish should be able to put Sailfish on a phone and use it,
 without first installing Droidian or Ubuntu Touch. The same for every distro here.
 
@@ -77,23 +83,41 @@ Hardware support per distro is in each README and in [REPORT.md](REPORT.md).
 | 4 | FuriOS standalone | |
 | 5 | Ubuntu Touch standalone on the shared kernel. Its own boot loop and AppArmor come after | |
 | 6 | Arch standalone, with a plain Linux initramfs | Paused |
+| 7 | Beta pre-releases, one distro at a time, as each passes section 7 | |
 
 The installer's requirements are in [`common/README.md`](common/README.md).
 
 A step is finished when the distro was installed by the steps in the repository onto a phone
 holding nothing from the others, and meets section 2.
 
-## 6. Open questions
+## 6. Decisions
 
-These change the plan. The current assumption is in brackets.
+Confirmed by the owner on 2026-12-14:
 
-- May the installer require a Linux computer? [Yes.]
-- One distro on the phone at a time, or several with a way to choose? [One. Keeping several
-  is a testing convenience, not a goal.]
-- Must any hardware beyond display, touch and Wi-Fi work before a distro counts as done?
-  [No.]
+- Section 2 is what standalone means.
+- Installing may require a Linux computer.
+- One distro on the phone at a time. Keeping several is for testing only.
 
-## 7. How we got here
+## 7. Releasing a beta
+
+A distro is released as beta when it is standalone (section 2) and also:
+
+1. Installs on a phone coming from stock Nothing OS, with an unlocked bootloader. Unlocking
+   erases the phone.
+2. Was built from the repository and then tested from a clean start.
+3. Has a documented way back to stock.
+4. States plainly what does not work.
+
+**Still to settle**
+
+- **Stock versions.** Phones in the wild run newer Nothing OS than the 2.6 base used here.
+  The installer has to bring them to that base. On the test phone, Android 2.6 itself did
+  not finish booting after the downgrade, and the firmware partitions were left on the
+  newer version.
+- **"Daily driver".** No distro here has sound or working calls and mobile data yet. What
+  a beta must do to earn that name is not decided.
+
+## 8. How we got here
 
 Droidian came first. Each later distro was built on the phone as it was at the time, so it
 took what it needed from the systems already there. That got five systems booting quickly
