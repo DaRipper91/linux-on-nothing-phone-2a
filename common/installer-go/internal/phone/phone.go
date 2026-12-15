@@ -17,6 +17,8 @@ const (
 	PhoneIP = "10.15.19.82"
 	// RescueIP is the initramfs rescue telnet address when startup fails.
 	RescueIP = "192.168.2.15"
+	// DefaultBootloaderWait is how long to wait for the phone to appear in fastboot (PR #21: 240s).
+	DefaultBootloaderWait = 240 * time.Second
 )
 
 // AndroidNames lists device/model strings Android and recoveries report for Phone (2a).
@@ -225,7 +227,7 @@ func ToBootloader(deps BootloaderDeps) bool {
 	}
 	if deps.Wait == nil {
 		deps.Wait = func() bool {
-			return WaitForBootloader(90*time.Second, deps.Run, deps.Sleep, time.Now)
+			return WaitForBootloader(DefaultBootloaderWait, deps.Run, deps.Sleep, time.Now)
 		}
 	}
 	if deps.DefaultUser == "" {

@@ -601,7 +601,9 @@ func (m *Model) startWatch() tea.Cmd {
 	go func() {
 		defer close(ch)
 		total := 25 * time.Minute
-		answered := firstboot.Watch(ctx, total, firstboot.Listening, func(st firstboot.WatchStatus) {
+		answered := firstboot.Watch(ctx, total, firstboot.Listening, func() bool {
+			return firstboot.KeyLoginWorks(root)
+		}, func(st firstboot.WatchStatus) {
 			pct := 0.0
 			if st.Total > 0 {
 				pct = float64(st.Elapsed) / float64(st.Total)
@@ -611,11 +613,15 @@ func (m *Model) startWatch() tea.Cmd {
 			}
 			mins := int(st.Elapsed.Minutes())
 			secs := int(st.Elapsed.Seconds()) % 60
+			logLine := ""
+			if st.StateChanged {
+				logLine = fmt.Sprintf("%s  %s", time.Now().Format("15:04:05"), st.Message)
+			}
 			ch <- progressUpdateMsg{
 				label:      fmt.Sprintf("WATCH [%02d:%02d / 25:00] %s", mins, secs, st.Message),
 				percent:    pct,
 				hasPercent: true,
-				logLine:    fmt.Sprintf("%s  %s", time.Now().Format("15:04:05"), st.Message),
+				logLine:    logLine,
 				rescue:     st.State == "rescue",
 			}
 		}, nil, nil)

@@ -727,7 +727,9 @@ func (a *App) StartWatch(folder string) error {
 	go func() {
 		defer a.finishTask()
 		total := 25 * time.Minute
-		answered := firstboot.Watch(ctx, total, firstboot.Listening, func(st firstboot.WatchStatus) {
+		answered := firstboot.Watch(ctx, total, firstboot.Listening, func() bool {
+			return firstboot.KeyLoginWorks(a.workRoot)
+		}, func(st firstboot.WatchStatus) {
 			pct := 0.0
 			if st.Total > 0 {
 				pct = 100.0 * float64(st.Elapsed) / float64(st.Total)
@@ -741,11 +743,15 @@ func (a *App) StartWatch(folder string) error {
 			if st.State == "rescue" {
 				kind = "rescue"
 			}
+			logLine := ""
+			if st.StateChanged {
+				logLine = fmt.Sprintf("%s  %s", time.Now().Format("15:04:05"), st.Message)
+			}
 			a.send("task:update", TaskEvent{
 				Kind:       kind,
 				Task:       "watch",
 				Label:      fmt.Sprintf("WATCH [%02d:%02d / 25:00] %s", mins, secs, st.Message),
-				Line:       fmt.Sprintf("%s  %s", time.Now().Format("15:04:05"), st.Message),
+				Line:       logLine,
 				Percent:    pct,
 				HasPercent: true,
 			})

@@ -113,6 +113,9 @@ func TestToBootloaderFlows(t *testing.T) {
 			foundRefused = true
 		}
 	}
+	if DefaultBootloaderWait != 240*time.Second {
+		t.Fatalf("DefaultBootloaderWait=%v want 240s", DefaultBootloaderWait)
+	}
 	if !foundRefused {
 		t.Fatalf("expected 'refused' message, got %v", said)
 	}

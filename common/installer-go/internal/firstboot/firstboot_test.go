@@ -22,17 +22,38 @@ func TestScrubAndWatch(t *testing.T) {
 		return t
 	}
 	var states []string
-	ok := Watch(context.Background(), time.Minute, func(string, int) bool { return false },
+	ok := Watch(context.Background(), time.Minute, func(string, int) bool { return false }, nil,
 		func(st WatchStatus) { states = append(states, st.State) },
 		func(time.Duration) {}, now)
 	if ok || len(states) == 0 || states[len(states)-1] != "timeout" {
 		t.Fatalf("expected timeout, ok=%v states=%v", ok, states)
 	}
 
-	// Immediate SSH answer path
+	// Immediate SSH + working key login path
 	ok = Watch(context.Background(), time.Minute, func(_ string, p int) bool { return p == 22 },
-		nil, func(time.Duration) {}, func() time.Time { return base })
+		func() bool { return true }, nil, func(time.Duration) {}, func() time.Time { return base })
 	if !ok {
-		t.Fatal("expected watch to succeed when SSH answers")
+		t.Fatal("expected watch to succeed when SSH and key login work")
+	}
+
+	// SSH port open before key login is ready (PR #21 parity: False, False, True)
+	attempts := []bool{false, false, true}
+	idx := 0
+	var seen []WatchStatus
+	ok = Watch(context.Background(), time.Minute, func(_ string, p int) bool { return p == 22 },
+		func() bool {
+			v := attempts[idx]
+			idx++
+			return v
+		},
+		func(st WatchStatus) { seen = append(seen, st) },
+		func(time.Duration) {},
+		func() time.Time { return base },
+	)
+	if !ok || idx != 3 {
+		t.Fatalf("expected watch to wait for 3rd login attempt, ok=%v idx=%d", ok, idx)
+	}
+	if len(seen) != 3 || seen[0].State != "ssh_wait" || !seen[0].StateChanged || seen[1].StateChanged || seen[2].State != "ssh" {
+		t.Fatalf("unexpected watch status progression: %+v", seen)
 	}
 }
