@@ -17,6 +17,7 @@ from pathlib import Path
 import core
 import firstboot
 import flash
+import hints
 import phone
 import scan
 
@@ -76,8 +77,14 @@ def phone_mode():
 
 def setup(distro):
     """Ask for the password and SSH choices used by the next image build."""
+    if "build" not in distro:
+        return ["There is no image builder for this distro yet, so there is nothing to set."]
+
     def ask():
-        print("These go into the next image you build.\n")
+        print("These go into the next image you build, and are forgotten when you quit.")
+        print(f"A password under {SHORT} characters makes SSH accept keys only.")
+        now = "set" if "PASSWORD_HASH" in SETTINGS else "not set"
+        print(f"Password now: {now}\n")
         choice = input("SSH server on the phone? [Y/n] ").strip().lower()
         SETTINGS["SSH"] = "off" if choice == "n" else "on"
         first = getpass.getpass("New password for the phone (digits are easiest on the lock screen): ")
@@ -196,15 +203,18 @@ def install(win, distro):
     modes = flash.modes(distro)
     fits = [scan.fit(m, system) for m in modes]
     names = [m["name"] + (f"  [{f}]" if f else "") for m, f in zip(modes, fits)]
-    pick = menu(win, f"{distro['name']}: what to do", names, "enter select   q back",
+    pick = menu(win, f"{distro['name']}: what to do", names, "enter select   ? help   q back",
                 at=fits.index("recommended") if "recommended" in fits else 0,
-                note=scan.describe({**found, "system": system}))
+                note=scan.describe({**found, "system": system}),
+                hint=lambda i: hints.mode_hint(modes[i], fits[i]),
+                styles=[FIT_STYLE.get(f, "") for f in fits])
     if pick is None:
         return None
     mode = modes[pick]
-    how = menu(win, mode["about"], ["Dry run: show every command, write nothing",
-                                    "Do it: write to the phone (each script asks for YES)"],
-               "enter select   q back")
+    how = menu(win, mode["name"], ["Dry run: show every command, write nothing",
+                                   "Do it: write to the phone (each script asks for YES)"],
+               "enter select   ? help   q back",
+               hint=lambda i: hints.run_hint(mode, i == 0), styles=["safe", "writes"])
     if how is None:
         return None
     if how == 1 and fits[pick] == "not suitable":
@@ -227,18 +237,44 @@ def rescan(win):
     return None
 
 
-ACTIONS = [
-    ("Check computer and phone", lambda w, d: check_computer()),
-    ("Scan the phone", lambda w, d: rescan(w)),
-    ("Get the phone ready (find its mode)", lambda w, d: phone_mode()),
-    ("Check downloaded files", lambda w, d: check_files(d)),
-    ("Show the install plan", lambda w, d: core.plan(d)),
-    ("Set password and SSH", lambda w, d: setup(d)),
-    ("Build the userdata image", lambda w, d: build(d)),
-    ("Install", install),
-    ("Watch the phone and check it", lambda w, d: watch(d)),
-    ("After install: make the system storage bigger", lambda w, d: grow(d)),
-]
+RUN = {
+    "check": lambda w, d: check_computer(),
+    "scan": lambda w, d: rescan(w),
+    "ready": lambda w, d: phone_mode(),
+    "files": lambda w, d: check_files(d),
+    "plan": lambda w, d: core.plan(d),
+    "setup": lambda w, d: setup(d),
+    "build": lambda w, d: build(d),
+    "install": lambda w, d: install(w, d),
+    "watch": lambda w, d: watch(d),
+    "grow": lambda w, d: grow(d),
+}
+# Entries after which the phone may be in a different state.
+CHANGES_PHONE = ("scan", "ready", "install", "watch")
+
+# Colour per kind of entry; empty when the terminal has no colour or NO_COLOR is set.
+COLOURS = {}
+BADGE_STYLE = {hints.SAFE: "safe", hints.PC: "pc", hints.REBOOT: "caution",
+               hints.WRITES: "writes", hints.NA: "off"}
+FIT_STYLE = {"recommended": "safe", "not suitable": "off"}
+
+
+def start_colours():
+    if os.environ.get("NO_COLOR") or not curses.has_colors():
+        return
+    try:
+        curses.use_default_colors()
+        for number, (name, colour) in enumerate(
+                [("safe", curses.COLOR_GREEN), ("pc", curses.COLOR_CYAN),
+                 ("caution", curses.COLOR_YELLOW), ("writes", curses.COLOR_RED)], 1):
+            curses.init_pair(number, colour, -1)
+            COLOURS[name] = curses.color_pair(number)
+    except curses.error:
+        COLOURS.clear()
+
+
+def style(name):
+    return curses.A_DIM if name == "off" else COLOURS.get(name, 0)
 
 
 def put(win, y, x, text, attr=0):
@@ -250,22 +286,46 @@ def put(win, y, x, text, attr=0):
             pass
 
 
-def menu(win, title, items, footer, at=0, note=""):
-    """Return the chosen index, or None to go back."""
+def wrap(lines, width):
+    out = []
+    for line in lines:
+        indent = " " * (len(line) - len(line.lstrip()))
+        out += textwrap.wrap(line, max(20, width), subsequent_indent=indent) or [""]
+    return out
+
+
+def menu(win, title, items, footer, at=0, note="", status="", hint=None, styles=None):
+    """Return the chosen index, or None to go back. Number keys move; enter selects."""
     while True:
         win.erase()
+        height, width = win.getmaxyx()
         put(win, 0, 1, title, curses.A_BOLD)
         put(win, 1, 1, note)
-        room = max(1, win.getmaxyx()[0] - 4)
+        put(win, 2, 1, status, curses.A_DIM)
+        panel = wrap(hint(at), width - 4) if hint else []
+        panel = panel[:max(0, min(7, height - 10))]
+        bottom = height - 1 - (len(panel) + 1 if panel else 0)
+        room = max(1, bottom - 4)
         top = max(0, at - room + 1)
         for row, item in enumerate(items[top:top + room]):
-            put(win, row + 2, 2, item, curses.A_REVERSE if row + top == at else 0)
-        put(win, win.getmaxyx()[0] - 1, 1, footer)
+            index = row + top
+            attr = style(styles[index]) if styles else 0
+            put(win, row + 4, 2, item, attr | (curses.A_REVERSE if index == at else 0))
+        if panel:
+            put(win, bottom, 1, "-" * (width - 3), curses.A_DIM)
+            for row, line in enumerate(panel):
+                put(win, bottom + 1 + row, 2, line)
+        put(win, height - 1, 1, footer, curses.A_DIM)
         key = win.getch()
+        number = "1234567890".find(chr(key)) if 0 <= key < 256 else -1
         if key in (curses.KEY_UP, ord("k")):
             at = (at - 1) % len(items)
         elif key in (curses.KEY_DOWN, ord("j")):
             at = (at + 1) % len(items)
+        elif 0 <= number < len(items):
+            at = number
+        elif key == ord("?"):
+            show(win, "Help", hints.CHEAT_SHEET)
         elif key in (curses.KEY_ENTER, 10, 13):
             return at
         elif key in (ord("q"), 27, curses.KEY_LEFT):
@@ -273,24 +333,38 @@ def menu(win, title, items, footer, at=0, note=""):
 
 
 def show(win, title, lines):
+    """A scrollable page. Enter moves down and leaves from the last page."""
     top = 0
     while True:
         win.erase()
         height, width = win.getmaxyx()
-        wrapped = []
-        for line in lines:
-            indent = " " * (len(line) - len(line.lstrip()))
-            wrapped += textwrap.wrap(line, max(20, width - 3), subsequent_indent=indent) or [""]
+        wrapped = wrap(lines, width - 3)
+        room = max(1, height - 3)
+        last = max(0, len(wrapped) - room)
+        top = min(top, last)
         put(win, 0, 1, title, curses.A_BOLD)
-        for row, line in enumerate(wrapped[top:top + height - 3]):
+        for row, line in enumerate(wrapped[top:top + room]):
             put(win, row + 2, 2, line)
-        put(win, height - 1, 1, "up/down scroll   q back")
+        where = f"lines {top + 1}-{min(top + room, len(wrapped))} of {len(wrapped)}"
+        put(win, height - 1, 1, f"{where}   up/down PgUp/PgDn   q back", curses.A_DIM)
         key = win.getch()
         if key in (curses.KEY_UP, ord("k")):
             top = max(0, top - 1)
         elif key in (curses.KEY_DOWN, ord("j")):
-            top = min(max(0, len(wrapped) - (height - 3)), top + 1)
-        elif key in (ord("q"), 27, curses.KEY_LEFT, 10, 13):
+            top = min(last, top + 1)
+        elif key == curses.KEY_PPAGE:
+            top = max(0, top - room)
+        elif key in (curses.KEY_NPAGE, ord(" ")):
+            top = min(last, top + room)
+        elif key == curses.KEY_HOME:
+            top = 0
+        elif key == curses.KEY_END:
+            top = last
+        elif key in (curses.KEY_ENTER, 10, 13):
+            if top == last:
+                return
+            top = min(last, top + room)
+        elif key in (ord("q"), 27, curses.KEY_LEFT):
             return
 
 
@@ -299,31 +373,41 @@ def app(win):
         curses.curs_set(0)
     except curses.error:
         pass
+    start_colours()
     distros = core.load_distros()
     pick = 0
     while True:
-        rows = [f"{d['name']:<14} {d['status']}" for d in distros]
+        rows = [f"{i}. {d['name']:<14} {d['status']}" for i, d in enumerate(distros, 1)]
         pick = menu(win, "Nothing Phone (2a): choose a distro", rows,
-                    "up/down move   enter select   q quit", pick or 0)
+                    "up/down or number   enter select   ? help   q quit", pick or 0,
+                    hint=lambda i: hints.distro_hint(distros[i]),
+                    styles=["safe" if core.ready_to_install(d) else "off" for d in distros])
         if pick is None:
             return
         distro = distros[pick]
         act, found = 0, look(win)
         while True:
-            act = menu(win, f"{distro['name']}: {distro['about']}",
-                       [name for name, _ in ACTIONS], "enter select   q back", act or 0,
-                       note=scan.describe(found))
+            badges = [hints.badge(a, distro) for a in hints.ACTIONS]
+            rows = [f"{(i + 1) % 10}. {'[' + b + ']':<15}{a[1]}"
+                    for i, (a, b) in enumerate(zip(hints.ACTIONS, badges))]
+            act = menu(win, f"{distro['name']}: {distro['about']}", rows,
+                       "up/down or number   enter select   ? help   q back", act or 0,
+                       note=scan.describe(found), status=hints.status_line(distro, SETTINGS),
+                       hint=lambda i: hints.action_hint(hints.ACTIONS[i], distro, SETTINGS),
+                       styles=[BADGE_STYLE[b] for b in badges])
             if act is None:
                 break
-            name, function = ACTIONS[act]
+            key, name = hints.ACTIONS[act][:2]
+            if not hints.available(hints.ACTIONS[act], distro):
+                show(win, f"{distro['name']}: {name}", hints.action_hint(hints.ACTIONS[act], distro, SETTINGS))
+                continue
             win.erase()
             put(win, 0, 1, "Working...")
             win.refresh()
-            result = function(win, distro)
+            result = RUN[key](win, distro)
             if result is not None:
                 show(win, f"{distro['name']}: {name}", result)
-            if name in ("Scan the phone", "Get the phone ready (find its mode)", "Install",
-                        "Watch the phone and check it"):
+            if key in CHANGES_PHONE:
                 found = look(win)
 
 

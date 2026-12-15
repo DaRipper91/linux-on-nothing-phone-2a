@@ -21,6 +21,9 @@ The menu entry runs the installer from this folder, so it follows whatever is ch
 After the first start, "make the system storage bigger" grows Droidian's system image from
 8 GB to as much as safely fits.
 
+Every menu has a help panel for the highlighted entry, a badge saying whether it writes to the
+phone, number keys, and `?` for button combinations. `NO_COLOR=1` turns colour off.
+
 Features being considered, including backups: [FEATURES.md](FEATURES.md).
 
 ## Adding a distro
@@ -39,7 +42,7 @@ Put an `installer.json` in the distro's folder. The menu picks it up.
 
 ## Files
 
-`scan.py` works out which system is installed, `phone.py` finds the phone's mode, `core.py` holds the checks, `flash.py` runs the scripts, `firstboot.py` and `phone_checks.sh`
+`scan.py` works out which system is installed, `phone.py` finds the phone's mode, `hints.py` holds the menu text and badges, `core.py` holds the checks, `flash.py` runs the scripts, `firstboot.py` and `phone_checks.sh`
 watch and check the phone, `tui.py` is the menu, `stock-U2.6.sha256` the pinned checksums of
 the stock images, taken from the list published with that firmware.
 
