@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -19,8 +20,10 @@ import (
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/core"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/firstboot"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/flash"
+	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/rescue"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/scan"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/setup"
+	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/stream"
 )
 
 type screenKind int
@@ -35,6 +38,9 @@ const (
 	screenInstallHow
 	screenSetupForm
 	screenLogPicker
+	screenRescueMenu
+	screenConfirmYES
+	screenPostFlashReboot
 )
 
 // Options controls startup flags for the TUI.
@@ -60,25 +66,35 @@ type checkDoneMsg struct {
 }
 
 type progressUpdateMsg struct {
-	label   string
-	percent float64
-	logLine string
-	rescue  bool
+	label      string
+	percent    float64
+	hasPercent bool
+	logLine    string
+	rescue     bool
+}
+
+type ptyPromptMsg struct {
+	prompt  string
+	replyCh chan string
 }
 
 type taskFinishedMsg struct {
-	key     string
-	title   string
-	lines   []string
-	openLog bool
+	key        string
+	title      string
+	lines      []string
+	openLog    bool
+	askReboot  bool
+	rescan     bool
+	logPath    string
 }
 
 type execFinishedMsg struct {
-	key       string
-	title     string
-	lines     []string
-	wantWatch bool
-	rescan    bool
+	key              string
+	title            string
+	lines            []string
+	rescan           bool
+	continueRealExec bool
+	bootReady        bool
 }
 
 // Model is the Bubble Tea state machine for the Nothing Phone (2a) installer.
@@ -103,13 +119,21 @@ type Model struct {
 	doneKeys map[string]bool
 
 	// Live progress + streaming log
-	spin         spinner.Model
-	prog         progress.Model
-	taskLabel    string
-	rescueAlert  string
-	logs         []string
-	progressCh   chan tea.Msg
-	watchCancel  context.CancelFunc
+	spin        spinner.Model
+	prog        progress.Model
+	taskLabel   string
+	rescueAlert string
+	logs        []string
+	progressCh  chan tea.Msg
+	taskCancel  context.CancelFunc
+
+	// In-TUI YES confirmation modal state (for PTY flash scripts)
+	yesPromptText string
+	yesInput      textinput.Model
+	yesReplyCh    chan string
+
+	// Post-flash reboot prompt state
+	postFlashLog string
 
 	// Sub-screen state
 	viewerTitle string
@@ -144,7 +168,7 @@ type Model struct {
 
 	// Shared storage for interactiveExec return values
 	execLines     []string
-	execWantWatch bool
+	execBootReady bool
 }
 
 // New constructs the Bubble Tea Model from repository manifests.
@@ -188,6 +212,10 @@ func New(opts Options) (Model, error) {
 	keyIn.Placeholder = "optional path to ~/.ssh/id_ed25519.pub (Enter to skip)"
 	keyIn.Width = 52
 
+	yesIn := textinput.New()
+	yesIn.Placeholder = "Type YES and press Enter (or Esc to abort)"
+	yesIn.Width = 44
+
 	vp := viewport.New(80, 20)
 
 	m := Model{
@@ -202,12 +230,13 @@ func New(opts Options) (Model, error) {
 		doneKeys:      map[string]bool{},
 		spin:          sp,
 		prog:          pr,
-		taskLabel:     "Ready — select a step with ↑/↓ or 1-9 and press Enter",
+		taskLabel:     "Ready — select a step with ↑/↓ or 1-9/0 and press Enter",
 		logs: []string{
 			fmt.Sprintf("Loaded %d distros from %s", len(distros), repo),
-			fmt.Sprintf("Workspace: %s  ·  Press ? for hardware buttons & safety cheat sheet", root),
+			fmt.Sprintf("Workspace: %s  ·  Press ? for cheat sheet, x for rescue tools", root),
 		},
 		vp:            vp,
+		yesInput:      yesIn,
 		setupSSH:      true,
 		setupPass:     passIn,
 		setupConfirm:  confIn,
@@ -243,8 +272,8 @@ func (m Model) currentDistro() core.Distro {
 
 func (m *Model) appendLog(line string) {
 	m.logs = append(m.logs, line)
-	if len(m.logs) > 200 {
-		m.logs = m.logs[len(m.logs)-200:]
+	if len(m.logs) > 250 {
+		m.logs = m.logs[len(m.logs)-250:]
 	}
 }
 
@@ -360,16 +389,18 @@ func (m *Model) startVerifyFiles() tea.Cmd {
 					mbps = (float64(done) / (1024 * 1024)) / sec
 				}
 				ch <- progressUpdateMsg{
-					label:   fmt.Sprintf("SHA-256 [%d/%d] %s (%.0f MB/s)", gi+1, totalGroups, file, mbps),
-					percent: overall,
+					label:      fmt.Sprintf("SHA-256 [%d/%d] %s (%.0f MB/s)", gi+1, totalGroups, file, mbps),
+					percent:    overall,
+					hasPercent: true,
 				}
 			})
 			allLines = append(allLines, lines...)
 			for _, l := range lines {
 				ch <- progressUpdateMsg{
-					label:   fmt.Sprintf("Verified group %d/%d: %s", gi+1, totalGroups, grp.Label),
-					percent: float64(gi+1) / float64(totalGroups),
-					logLine: l,
+					label:      fmt.Sprintf("Verified group %d/%d: %s", gi+1, totalGroups, grp.Label),
+					percent:    float64(gi+1) / float64(totalGroups),
+					hasPercent: true,
+					logLine:    l,
 				}
 			}
 		}
@@ -384,17 +415,182 @@ func (m *Model) startVerifyFiles() tea.Cmd {
 	return tea.Batch(m.prog.SetPercent(0), waitProgressMsg(ch))
 }
 
+// startStreamBuild streams 60-build-userdata.sh over a PTY with live 5-stage progress bar.
+func (m *Model) startStreamBuild() tea.Cmd {
+	d := m.currentDistro()
+	if d.Build == "" {
+		m.openViewer(d.Name+": Build", []string{"There is no image builder for this distro yet."})
+		return nil
+	}
+	if freeGB, err := core.DiskFreeGB(m.workRoot); err == nil && freeGB < core.MinBuildFreeGB {
+		m.openViewer(d.Name+": Build cancelled", []string{
+			"Insufficient disk space under " + m.workRoot,
+			fmt.Sprintf("Available: %.1f GiB (need at least %.0f GiB to build safely).", freeGB, core.MinBuildFreeGB),
+		})
+		return nil
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	m.taskCancel = cancel
+	m.busy = true
+	m.rescueAlert = ""
+	m.taskLabel = fmt.Sprintf("BUILD %s — starting... (Esc to cancel)", d.Name)
+	ch := make(chan tea.Msg, 128)
+	m.progressCh = ch
+	repo, root, st := m.repo, m.workRoot, m.settings
+
+	go func() {
+		defer close(ch)
+		logPath, _ := flash.NewLog("build", root)
+		if !st.Configured {
+			ch <- progressUpdateMsg{logLine: "Note: no password set in this session — image would keep 1234."}
+		}
+		env := append(os.Environ(), "WORK_ROOT="+root)
+		env = append(env, st.EnvVars()...)
+		cmds := [][]string{{"bash", filepath.Join(repo, d.Build)}}
+		var captured []string
+		code := stream.RunPTY(ctx, cmds, env, "", logPath, func(ev stream.Event) {
+			if ev.Line != "" {
+				captured = append(captured, ev.Line)
+			}
+			ch <- progressUpdateMsg{
+				label:      ev.Label,
+				percent:    ev.Percent,
+				hasPercent: ev.HasPercent,
+				logLine:    ev.Line,
+			}
+		})
+		if ctx.Err() != nil {
+			ch <- taskFinishedMsg{key: "build", title: d.Name + ": Build cancelled", lines: []string{"Build stopped by user.", "Log: " + logPath}, openLog: true}
+			return
+		}
+		head := "The image was built."
+		if code != 0 {
+			head = fmt.Sprintf("Building failed (exit %d). See %s", code, logPath)
+		}
+		lines := append([]string{head, "Log: " + logPath, ""}, captured...)
+		ch <- taskFinishedMsg{key: "build", title: d.Name + ": Build userdata image", lines: lines, openLog: true}
+	}()
+
+	return tea.Batch(m.prog.SetPercent(0), waitProgressMsg(ch))
+}
+
+// startStreamInstall runs preflight (if real write) and streams all flash commands live over a PTY
+// with fastboot sparse-chunk progress and in-TUI YES confirmation modals.
+func (m *Model) startStreamInstall(dry bool) tea.Cmd {
+	d := m.currentDistro()
+	mode := m.installMode
+	ctx, cancel := context.WithCancel(context.Background())
+	m.taskCancel = cancel
+	m.busy = true
+	m.rescueAlert = ""
+	kind := "install"
+	if dry {
+		kind = "dry-run"
+	}
+	m.taskLabel = fmt.Sprintf("%s: %s (Esc to cancel)", strings.ToUpper(kind), mode.Name)
+	ch := make(chan tea.Msg, 128)
+	m.progressCh = ch
+	repo, root := m.repo, m.workRoot
+
+	go func() {
+		defer close(ch)
+		logPath, err := flash.NewLog(kind, root)
+		if err != nil {
+			ch <- taskFinishedMsg{key: "install", title: "Install error", lines: []string{err.Error()}, openLog: true}
+			return
+		}
+		var captured []string
+		if !dry {
+			ch <- progressUpdateMsg{label: "Running preflight checks (model, unlocked, battery, SHA-256)...", logLine: "Running preflight checks..."}
+			ok, msgs := flash.Preflight(d, mode, root, nil, func(file string, done, total int64) {
+				if total > 0 {
+					ch <- progressUpdateMsg{
+						label:      fmt.Sprintf("Preflight SHA-256: %s (%.0f%%)", file, 100*float64(done)/float64(total)),
+						percent:    0.15 * float64(done) / float64(total),
+						hasPercent: true,
+					}
+				}
+			})
+			captured = append(captured, msgs...)
+			for _, msg := range msgs {
+				ch <- progressUpdateMsg{logLine: msg}
+			}
+			if !ok {
+				ch <- taskFinishedMsg{
+					key:     "install",
+					title:   d.Name + ": Preflight failed",
+					lines:   append([]string{"Nothing was written.", ""}, msgs...),
+					openLog: true,
+					rescan:  true,
+				}
+				return
+			}
+		}
+
+		cmds := flash.Commands(d, mode, repo, root)
+		dryPrefix := "DRY_RUN=0 "
+		if dry {
+			dryPrefix = "DRY_RUN=1 "
+		}
+		code := stream.RunPTY(ctx, cmds, flash.ScriptEnv(dry, root), dryPrefix, logPath, func(ev stream.Event) {
+			if ev.Line != "" {
+				captured = append(captured, ev.Line)
+			}
+			if ev.Prompt != "" && ev.ReplyCh != nil {
+				ch <- ptyPromptMsg{prompt: ev.Prompt, replyCh: ev.ReplyCh}
+				return
+			}
+			ch <- progressUpdateMsg{
+				label:      ev.Label,
+				percent:    ev.Percent,
+				hasPercent: ev.HasPercent,
+				logLine:    ev.Line,
+			}
+		})
+
+		if ctx.Err() != nil {
+			ch <- taskFinishedMsg{key: "install", title: d.Name + ": Cancelled", lines: []string{"Stopped by user.", "Log: " + logPath}, openLog: true, rescan: true}
+			return
+		}
+		if code != 0 {
+			lines := append([]string{fmt.Sprintf("Stopped with an error (exit %d). See %s", code, logPath), ""}, captured...)
+			ch <- taskFinishedMsg{key: "install", title: d.Name + ": Install stopped", lines: lines, openLog: true, rescan: true}
+			return
+		}
+		if dry {
+			lines := append([]string{fmt.Sprintf("Dry run finished; nothing was written. Log: %s", logPath), ""}, captured...)
+			ch <- taskFinishedMsg{key: "install", title: d.Name + ": Dry run complete", lines: lines, openLog: true}
+			return
+		}
+		if mode.Leaves != "" {
+			_ = scan.Remember(mode.Leaves, root)
+		}
+		lines := append([]string{fmt.Sprintf("Written successfully. Log: %s", logPath), ""}, captured...)
+		ch <- taskFinishedMsg{
+			key:       "install",
+			title:     d.Name + ": Flash complete",
+			lines:     lines,
+			askReboot: true,
+			logPath:   logPath,
+			rescan:    true,
+		}
+	}()
+
+	return tea.Batch(m.prog.SetPercent(0), waitProgressMsg(ch))
+}
+
 func (m *Model) startWatch() tea.Cmd {
 	d := m.currentDistro()
 	if d.Image == "" {
 		m.openViewer(d.Name+": Watch first boot", []string{"Watching is not set up for this distro."})
 		return nil
 	}
-	if m.watchCancel != nil {
-		m.watchCancel()
+	if m.taskCancel != nil {
+		m.taskCancel()
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	m.watchCancel = cancel
+	m.taskCancel = cancel
 	m.busy = true
 	m.rescueAlert = ""
 	m.taskLabel = "Watching USB (10.15.19.82:22) — press Esc to cancel"
@@ -405,7 +601,9 @@ func (m *Model) startWatch() tea.Cmd {
 	go func() {
 		defer close(ch)
 		total := 25 * time.Minute
-		answered := firstboot.Watch(ctx, total, firstboot.Listening, func(st firstboot.WatchStatus) {
+		answered := firstboot.Watch(ctx, total, firstboot.Listening, func() bool {
+			return firstboot.KeyLoginWorks(root)
+		}, func(st firstboot.WatchStatus) {
 			pct := 0.0
 			if st.Total > 0 {
 				pct = float64(st.Elapsed) / float64(st.Total)
@@ -415,11 +613,16 @@ func (m *Model) startWatch() tea.Cmd {
 			}
 			mins := int(st.Elapsed.Minutes())
 			secs := int(st.Elapsed.Seconds()) % 60
+			logLine := ""
+			if st.StateChanged {
+				logLine = fmt.Sprintf("%s  %s", time.Now().Format("15:04:05"), st.Message)
+			}
 			ch <- progressUpdateMsg{
-				label:   fmt.Sprintf("WATCH [%02d:%02d / 25:00] %s", mins, secs, st.Message),
-				percent: pct,
-				logLine: fmt.Sprintf("%s  %s", time.Now().Format("15:04:05"), st.Message),
-				rescue:  st.State == "rescue",
+				label:      fmt.Sprintf("WATCH [%02d:%02d / 25:00] %s", mins, secs, st.Message),
+				percent:    pct,
+				hasPercent: true,
+				logLine:    logLine,
+				rescue:     st.State == "rescue",
 			}
 		}, nil, nil)
 		if ctx.Err() != nil {
@@ -432,13 +635,13 @@ func (m *Model) startWatch() tea.Cmd {
 				title: d.Name + ": Watch the phone and check it",
 				lines: []string{
 					"The phone did not answer. Note what the screen shows.",
-					"Then choose 'Watch the phone and check it' again, or repair the startup files.",
+					"Then choose 'Watch the phone and check it' again, or press 'x' for Rescue tools.",
 				},
 				openLog: true,
 			}
 			return
 		}
-		ch <- progressUpdateMsg{label: "SSH answered — running phone_checks.sh...", percent: 0.95, logLine: "SSH answered. Running phone_checks.sh..."}
+		ch <- progressUpdateMsg{label: "SSH answered — running phone_checks.sh...", percent: 0.95, hasPercent: true, logLine: "SSH answered. Running phone_checks.sh..."}
 		ok, output := firstboot.CheckPhoneSystem(repo, root)
 		repPath, _ := flash.NewLog("report", root)
 		if repPath != "" {
@@ -446,7 +649,7 @@ func (m *Model) startWatch() tea.Cmd {
 		}
 		head := "SSH answered but the check could not log in."
 		if ok {
-			head = "Checks finished."
+			head = "Checks finished. Tip: run Step 10 (Grow system storage) if you want more than 8 GB."
 		}
 		lines := append([]string{head, fmt.Sprintf("Report, with identifiers removed: %s", repPath), ""}, strings.Split(output, "\n")...)
 		ch <- taskFinishedMsg{
@@ -454,6 +657,7 @@ func (m *Model) startWatch() tea.Cmd {
 			title:   d.Name + ": First-boot check report",
 			lines:   lines,
 			openLog: true,
+			rescan:  true,
 		}
 	}()
 
@@ -475,6 +679,27 @@ func (m *Model) openScanFix() {
 	}
 	m.subCursor = 0
 	m.screen = screenScanFix
+}
+
+func (m *Model) openRescueMenu() {
+	m.subTitle = "Rescue & Bug-Report Tools"
+	m.subNote = fmt.Sprintf("Phone mode: %s · Logs dir: %s", m.phone.Mode, filepath.Join(m.workRoot, "logs"))
+	m.subItems = []string{
+		"Open Rescue Telnet shell (192.168.2.15)",
+		"Pull crash & boot logs over SSH (pstore + journalctl)",
+		"Export scrubbed bug-report bundle (for XDA / GitHub)",
+		"Quick Repair startup files (slot a — keeps userdata)",
+	}
+	m.subKeys = []string{"telnet", "crash", "report", "repair"}
+	m.subAbouts = []string{
+		"Connects to the initramfs rescue shell at telnet 192.168.2.15 when a startup image cannot boot.",
+		"Reads /sys/fs/pstore, journalctl -b -p err, and dmesg over USB SSH (10.15.19.82), scrubs identifiers, and saves to workshop/logs/.",
+		"Bundles host tool status, disk space, phone-system.json, and up to 3 latest logs with MAC/IMEI/serial/IPs scrubbed.",
+		"Jumps straight to Droidian's 'Repair the startup files' mode (rewrites boot/init_boot/vendor_boot/vbmeta on slot a, keeps your data).",
+	}
+	m.subBadges = []string{"SAFE", "SAFE", "PC ONLY", "WRITES PHONE"}
+	m.subCursor = 0
+	m.screen = screenRescueMenu
 }
 
 func (m *Model) openInstallFlow() {
@@ -532,8 +757,13 @@ func (m *Model) openInstallModePicker() {
 		f := scan.Fit(mode, m.installSystem)
 		m.subItems = append(m.subItems, mode.Name)
 		about := mode.About
+		if f == "recommended" {
+			about += "  Recommended for the system on your phone."
+		} else if f == "not suitable" {
+			about += "  Not suitable: this phone's startup files are Android's, so it would not start."
+		}
 		if mode.NeedsSlot {
-			about += "  (Requires active slot a.)"
+			about += "  Needs slot a to be the active slot."
 		}
 		m.subAbouts = append(m.subAbouts, about)
 		badge := "WRITES PHONE"
@@ -558,11 +788,11 @@ func (m *Model) openInstallHow() {
 	m.subNote = m.installMode.About
 	m.subItems = []string{
 		"Dry run: show every command, write nothing",
-		"Do it: write to the phone (each script asks for YES)",
+		"Do it: write to the phone (streams live; each script asks for YES)",
 	}
 	m.subAbouts = []string{
-		"Runs with DRY_RUN=1. Prints every fastboot/flash command and writes a full log without touching the phone.",
-		"Runs full preflight checks (product k6886v1_64, unlocked bootloader, battery, image SHA-256), then asks YES at each script.",
+		"Runs with DRY_RUN=1 inside the TUI. Prints every fastboot/flash command and writes a full log without touching the phone.",
+		"Verifies model k6886v1_64, lock state, battery, and image SHA-256, then streams fastboot chunk progress with an in-TUI YES confirmation modal.",
 	}
 	m.subBadges = []string{"SAFE", "WRITES PHONE"}
 	m.subCursor = 0
@@ -681,15 +911,28 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.openViewer(m.currentDistro().Name+": "+msg.title, msg.lines)
 		return m, m.prog.SetPercent(1.0)
 
+	case ptyPromptMsg:
+		m.yesPromptText = msg.prompt
+		m.yesReplyCh = msg.replyCh
+		m.yesInput.SetValue("")
+		m.yesInput.Focus()
+		m.screen = screenConfirmYES
+		return m, nil
+
 	case progressUpdateMsg:
-		m.taskLabel = msg.label
+		if msg.label != "" {
+			m.taskLabel = msg.label
+		}
 		if msg.logLine != "" {
 			m.appendLog("  " + msg.logLine)
 		}
 		if msg.rescue {
-			m.rescueAlert = "RESCUE SHELL DETECTED — run: telnet 192.168.2.15"
+			m.rescueAlert = "RESCUE SHELL DETECTED — press 'x' to open telnet 192.168.2.15"
 		}
-		cmds := []tea.Cmd{m.prog.SetPercent(msg.percent)}
+		var cmds []tea.Cmd
+		if msg.hasPercent {
+			cmds = append(cmds, m.prog.SetPercent(msg.percent))
+		}
 		if m.progressCh != nil {
 			cmds = append(cmds, waitProgressMsg(m.progressCh))
 		}
@@ -698,23 +941,34 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case taskFinishedMsg:
 		m.busy = false
 		m.progressCh = nil
-		m.watchCancel = nil
+		m.taskCancel = nil
 		m.doneKeys[msg.key] = true
 		m.taskLabel = "✓ " + msg.title
-		if msg.openLog {
+		if msg.askReboot {
+			m.postFlashLog = msg.logPath
+			m.screen = screenPostFlashReboot
+		} else if msg.openLog {
 			m.openViewer(msg.title, msg.lines)
 		}
-		return m, tea.Batch(m.prog.SetPercent(1.0), m.scanCmd())
+		cmds := []tea.Cmd{m.prog.SetPercent(1.0)}
+		if msg.rescan {
+			cmds = append(cmds, m.scanCmd())
+		}
+		return m, tea.Batch(cmds...)
 
 	case execFinishedMsg:
 		m.busy = false
+		if msg.continueRealExec {
+			if !msg.bootReady {
+				m.openViewer("Install cancelled", []string{"Nothing was written: the phone is not in the bootloader."})
+				return m, m.scanCmd()
+			}
+			return m, m.startStreamInstall(false)
+		}
 		m.doneKeys[msg.key] = true
 		m.taskLabel = "✓ " + msg.title
 		for _, l := range msg.lines {
 			m.appendLog("  " + l)
-		}
-		if msg.wantWatch {
-			return m, m.startWatch()
 		}
 		m.openViewer(msg.title, msg.lines)
 		if msg.rescan {
@@ -731,13 +985,56 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	k := msg.String()
 	if k == "ctrl+c" {
-		if m.watchCancel != nil {
-			m.watchCancel()
+		if m.taskCancel != nil {
+			m.taskCancel()
 		}
 		return m, tea.Quit
 	}
 
 	switch m.screen {
+	case screenConfirmYES:
+		switch k {
+		case "esc":
+			if m.taskCancel != nil {
+				m.taskCancel()
+			}
+			if m.yesReplyCh != nil {
+				m.yesReplyCh <- "NO"
+				m.yesReplyCh = nil
+			}
+			m.yesInput.Blur()
+			m.screen = screenMain
+			return m, waitProgressMsg(m.progressCh)
+		case "enter":
+			ans := strings.TrimSpace(m.yesInput.Value())
+			if m.yesReplyCh != nil {
+				m.yesReplyCh <- ans
+				m.yesReplyCh = nil
+			}
+			m.yesInput.Blur()
+			m.screen = screenMain
+			return m, waitProgressMsg(m.progressCh)
+		}
+		var cmd tea.Cmd
+		m.yesInput, cmd = m.yesInput.Update(msg)
+		return m, cmd
+
+	case screenPostFlashReboot:
+		switch strings.ToLower(k) {
+		case "y", "enter":
+			m.screen = screenMain
+			_ = exec.Command("fastboot", "reboot").Run()
+			m.appendLog("Rebooting phone via fastboot reboot — starting first-boot watcher...")
+			return m, m.startWatch()
+		case "n", "esc", "q":
+			m.openViewer("Flash complete", []string{
+				"Written. Restart when ready with: fastboot reboot",
+				"Log: " + m.postFlashLog,
+			})
+			return m, nil
+		}
+		return m, nil
+
 	case screenHelp:
 		if k == "esc" || k == "q" || k == "?" || k == "enter" {
 			m.screen = screenMain
@@ -763,19 +1060,19 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case screenSetupForm:
 		return m.handleSetupFormKey(msg)
 
-	case screenScanFix, screenInstallSystem, screenInstallMode, screenInstallHow, screenLogPicker:
+	case screenScanFix, screenInstallSystem, screenInstallMode, screenInstallHow, screenLogPicker, screenRescueMenu:
 		return m.handleSubMenuKey(k)
 	}
 
 	// Main screen keys
 	if m.busy {
-		if k == "esc" && m.watchCancel != nil {
-			m.watchCancel()
-			m.taskLabel = "Cancelling watch..."
+		if k == "esc" && m.taskCancel != nil {
+			m.taskCancel()
+			m.taskLabel = "Cancelling active task..."
 		}
 		if k == "q" {
-			if m.watchCancel != nil {
-				m.watchCancel()
+			if m.taskCancel != nil {
+				m.taskCancel()
 			}
 			return m, tea.Quit
 		}
@@ -810,10 +1107,16 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, m.scanCmd()
 	case "l":
 		m.openLogPicker()
+	case "x":
+		m.openRescueMenu()
 	case "?":
 		m.screen = screenHelp
 	case "1", "2", "3", "4", "5", "6", "7", "8", "9":
 		m.cursor = int(k[0] - '1')
+	case "0":
+		if len(Actions) >= 10 {
+			m.cursor = 9
+		}
 	case "enter":
 		return m.activateAction(Actions[m.cursor])
 	}
@@ -853,6 +1156,53 @@ func (m Model) handleSubMenuKey(k string) (tea.Model, tea.Cmd) {
 			m.screen = screenMain
 			return m, nil
 
+		case screenRescueMenu:
+			choice := m.subKeys[m.subCursor]
+			switch choice {
+			case "telnet":
+				m.screen = screenMain
+				m.execLines = nil
+				cmd := newRescueTelnetExec(&m.execLines)
+				return m, tea.Exec(cmd, func(err error) tea.Msg {
+					return execFinishedMsg{key: "rescue", title: "Rescue Telnet", lines: m.execLines, rescan: true}
+				})
+			case "crash":
+				m.screen = screenMain
+				m.busy = true
+				m.taskLabel = "Pulling scrubbed crash logs over SSH..."
+				root := m.workRoot
+				return m, func() tea.Msg {
+					_, lines, err := rescue.PullCrashLogs(root)
+					if err != nil {
+						return checkDoneMsg{title: "Crash logs", lines: []string{err.Error()}, key: "rescue"}
+					}
+					return checkDoneMsg{title: "Crash & boot logs (scrubbed)", lines: lines, key: "rescue"}
+				}
+			case "report":
+				m.screen = screenMain
+				_, lines, err := rescue.ExportBugReport(m.repo, m.workRoot)
+				if err != nil {
+					m.openViewer("Bug Report Error", []string{err.Error()})
+				} else {
+					m.appendLog(lines[0])
+					m.openViewer("Scrubbed Bug Report", lines)
+				}
+				return m, nil
+			case "repair":
+				d := m.currentDistro()
+				for _, mode := range d.Modes {
+					if strings.Contains(strings.ToLower(mode.Name), "repair") {
+						m.installSystem = m.phone.System
+						m.installMode = mode
+						m.installFit = scan.Fit(mode, m.installSystem)
+						m.openInstallHow()
+						return m, nil
+					}
+				}
+				m.openViewer("Repair Startup Files", []string{"No repair mode is defined for " + d.Name + " yet. Switch to Droidian with [ / ]."})
+				return m, nil
+			}
+
 		case screenInstallSystem:
 			if m.subCursor < len(m.subKeys) && m.subKeys[m.subCursor] != "" {
 				m.installSystem = m.subKeys[m.subCursor]
@@ -886,18 +1236,20 @@ func (m Model) handleSubMenuKey(k string) (tea.Model, tea.Cmd) {
 				return m, nil
 			}
 			m.screen = screenMain
+			if dry || m.phone.Mode == "bootloader" {
+				return m, m.startStreamInstall(dry)
+			}
+			// Phone not in bootloader yet: hand off TTY to phone.ToBootloader first, then stream flash.
 			m.execLines = nil
-			m.execWantWatch = false
-			d := m.currentDistro()
-			title := fmt.Sprintf("%s: %s", d.Name, m.installMode.Name)
-			cmd := newInstallExec(m.repo, m.workRoot, d, m.installMode, dry, m.installSystem, &m.execWantWatch, &m.execLines)
+			m.execBootReady = false
+			cmd := newPhoneModeExec(m.workRoot, m.installSystem, &m.execBootReady, &m.execLines)
 			return m, tea.Exec(cmd, func(err error) tea.Msg {
 				return execFinishedMsg{
-					key:       "install",
-					title:     title,
-					lines:     m.execLines,
-					wantWatch: m.execWantWatch,
-					rescan:    true,
+					key:              "install",
+					title:            "Bootloader check",
+					lines:            m.execLines,
+					continueRealExec: true,
+					bootReady:        m.execBootReady,
 				}
 			})
 
@@ -1002,7 +1354,7 @@ func (m Model) activateAction(a Action) (tea.Model, tea.Cmd) {
 		return m, m.scanCmd()
 	case "mode":
 		m.execLines = nil
-		cmd := newPhoneModeExec(m.workRoot, &m.execLines)
+		cmd := newPhoneModeExec(m.workRoot, m.phone.System, nil, &m.execLines)
 		return m, tea.Exec(cmd, func(err error) tea.Msg {
 			return execFinishedMsg{key: "mode", title: "Get the phone ready", lines: m.execLines, rescan: true}
 		})
@@ -1016,20 +1368,22 @@ func (m Model) activateAction(a Action) (tea.Model, tea.Cmd) {
 		m.openSetupForm()
 		return m, nil
 	case "build":
-		if d.Build == "" {
-			m.openViewer(d.Name+": Build", []string{"There is no image builder for this distro yet."})
-			return m, nil
-		}
-		m.execLines = nil
-		cmd := newBuildExec(m.repo, m.workRoot, d, m.settings, &m.execLines)
-		return m, tea.Exec(cmd, func(err error) tea.Msg {
-			return execFinishedMsg{key: "build", title: d.Name + ": Build userdata image", lines: m.execLines}
-		})
+		return m, m.startStreamBuild()
 	case "install":
 		m.openInstallFlow()
 		return m, nil
 	case "watch":
 		return m, m.startWatch()
+	case "grow":
+		if d.Image == "" {
+			m.openViewer(d.Name+": Grow storage", []string{"This is only set up for Droidian."})
+			return m, nil
+		}
+		m.execLines = nil
+		cmd := newGrowExec(m.repo, m.workRoot, &m.execLines)
+		return m, tea.Exec(cmd, func(err error) tea.Msg {
+			return execFinishedMsg{key: "grow", title: d.Name + ": Grow system storage", lines: m.execLines}
+		})
 	}
 	return m, nil
 }
@@ -1042,11 +1396,15 @@ func (m Model) View() string {
 	switch m.screen {
 	case screenHelp:
 		return m.renderHelpModal(th, w)
+	case screenConfirmYES:
+		return m.renderConfirmYES(th, w)
+	case screenPostFlashReboot:
+		return m.renderPostFlashReboot(th, w)
 	case screenViewer:
 		return m.renderViewer(th, w)
 	case screenSetupForm:
 		return m.renderSetupForm(th, w)
-	case screenScanFix, screenInstallSystem, screenInstallMode, screenInstallHow, screenLogPicker:
+	case screenScanFix, screenInstallSystem, screenInstallMode, screenInstallHow, screenLogPicker, screenRescueMenu:
 		return m.renderSubMenu(th, w)
 	default:
 		return m.renderMain(th, w)
@@ -1121,10 +1479,10 @@ func (m Model) renderMain(th Theme, w int) string {
 		lipgloss.NewStyle().Foreground(stColor).Bold(true).Render(stText),
 	))
 
-	leftW := 59
+	leftW := 60
 	var rows []string
 	rows = append(rows, lipgloss.NewStyle().Bold(true).Render("WORKFLOW STEPS")+
-		lipgloss.NewStyle().Foreground(th.Subtext).Render("  (↑/↓ · 1-9 · Enter)"))
+		lipgloss.NewStyle().Foreground(th.Subtext).Render("  (↑/↓ · 1-9/0 · Enter)"))
 	rows = append(rows, "")
 	for i, a := range Actions {
 		avail := a.Available(d)
@@ -1136,7 +1494,7 @@ func (m Model) renderMain(th Theme, w int) string {
 		if m.doneKeys[a.Key] {
 			mark = lipgloss.NewStyle().Foreground(th.Success).Render("✓ ")
 		}
-		label := fmt.Sprintf("%d. %-36s", a.Num, a.Name)
+		label := fmt.Sprintf("%s. %-36s", a.Hotkey, a.Name)
 		if !avail {
 			label = lipgloss.NewStyle().Foreground(th.Dim).Render(label)
 		} else if i == m.cursor {
@@ -1152,7 +1510,7 @@ func (m Model) renderMain(th Theme, w int) string {
 		}
 		rows = append(rows, line)
 	}
-	bodyH := max(16, m.height-11)
+	bodyH := max(17, m.height-11)
 	leftPane := lipgloss.NewStyle().
 		Border(th.boxBorder()).
 		BorderForeground(th.Border).
@@ -1208,9 +1566,39 @@ func (m Model) renderMain(th Theme, w int) string {
 	rightPane := lipgloss.JoinVertical(lipgloss.Left, hintCard, actCard)
 	body := lipgloss.JoinHorizontal(lipgloss.Top, leftPane, " ", rightPane)
 	footer := lipgloss.NewStyle().Foreground(th.Subtext).Padding(0, 2).Render(
-		"q quit  ·  t theme  ·  [ / ] distro  ·  r rescan  ·  l logs  ·  1-9 jump  ·  Enter run  ·  ? cheat sheet",
+		"q quit  ·  t theme  ·  [ / ] distro  ·  r rescan  ·  l logs  ·  x rescue  ·  1-9/0 jump  ·  ? cheat sheet",
 	)
 	return lipgloss.JoinVertical(lipgloss.Left, banner, strip, body, footer)
+}
+
+func (m Model) renderConfirmYES(th Theme, w int) string {
+	box := lipgloss.NewStyle().
+		Border(th.modalBorder()).
+		BorderForeground(th.Danger).
+		Padding(1, 2).
+		Width(min(80, w)).
+		Render(
+			lipgloss.NewStyle().Foreground(th.Danger).Bold(true).Render("⚠ CONFIRM WRITE TO PHONE") + "\n\n" +
+				m.yesPromptText + "\n\n" +
+				m.yesInput.View() + "\n\n" +
+				lipgloss.NewStyle().Foreground(th.Subtext).Render("Type YES and press Enter to proceed · Any other input or Esc aborts safely."),
+		)
+	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, box)
+}
+
+func (m Model) renderPostFlashReboot(th Theme, w int) string {
+	box := lipgloss.NewStyle().
+		Border(th.modalBorder()).
+		BorderForeground(th.Success).
+		Padding(1, 2).
+		Width(min(74, w)).
+		Render(
+			lipgloss.NewStyle().Foreground(th.Success).Bold(true).Render("✓ FLASH COMPLETE") + "\n\n" +
+				"Log saved to: " + m.postFlashLog + "\n\n" +
+				lipgloss.NewStyle().Bold(true).Render("Restart the phone now and watch its first start? [Y/n]") + "\n\n" +
+				lipgloss.NewStyle().Foreground(th.Subtext).Render("Press Y / Enter to run fastboot reboot & watch · Press N / Esc to stay in bootloader."),
+		)
+	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, box)
 }
 
 func (m Model) renderSubMenu(th Theme, w int) string {
@@ -1342,14 +1730,14 @@ func (m Model) renderHelpModal(th Theme, w int) string {
 		Width(min(82, w)).
 		Render(
 			lipgloss.NewStyle().Bold(true).Render("NOTHING PHONE (2a) // HARDWARE & SAFETY CHEAT SHEET") + "\n\n" +
-				"Recommended Workflow Order:\n" +
-				"  1. Check PC & phone  →  2. Scan phone       →  3. Get to bootloader\n" +
-				"  4. Check files       →  5. Review plan      →  6. Set password & SSH\n" +
-				"  7. Build image       →  8. Install (Dry Run first!)  →  9. Watch first boot\n\n" +
+				"Recommended First-Install Order:\n" +
+				"  1. Check PC & phone  →  2. Scan phone       →  4. Check files\n" +
+				"  6. Set password/SSH  →  7. Build image      →  3. Get to bootloader\n" +
+				"  8. Install (Dry Run first!)  →  9. Watch    →  0. Grow storage\n\n" +
 				"Hardware Button Combos (pacman / MT6886):\n" +
-				"  • Force power off : Hold Power for ~10 seconds\n" +
-				"  • Bootloader mode : Power off, hold Volume Down + Power with USB plugged in\n" +
-				"  • Rescue shell    : telnet 192.168.2.15 (if startup image fails to boot)\n" +
+				"  • Bootloader mode : Power off, hold Volume Down + Power with USB connected\n" +
+				"  • Stuck / looping : Hold Volume Down + Power until Fastboot stays (not Recovery)\n" +
+				"  • Rescue shell    : telnet 192.168.2.15 (or press 'x' for Rescue Tools)\n" +
 				"  • Linux USB SSH   : ssh droidian@10.15.19.82\n\n" +
 				"Hard Safety Guarantees:\n" +
 				"  • Never writes preloader or lk\n" +

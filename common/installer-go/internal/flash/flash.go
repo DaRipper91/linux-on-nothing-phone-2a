@@ -130,8 +130,12 @@ func Preflight(d core.Distro, mode core.InstallMode, root string, run core.Runne
 	if !ok {
 		return false, msgs
 	}
-	if core.FastbootVar("battery-soc-ok", run([]string{"fastboot", "getvar", "battery-soc-ok"})) == "no" {
+	battery := core.FastbootVar("battery-soc-ok", run([]string{"fastboot", "getvar", "battery-soc-ok"}))
+	if battery == "no" {
 		return false, append(msgs, "The battery is too low to flash safely. Charge it first.")
+	}
+	if battery == "" {
+		msgs = append(msgs, "The phone did not report its battery level. Make sure it is well charged.")
 	}
 	if mode.NeedsSlot {
 		slot := core.FastbootVar("current-slot", run([]string{"fastboot", "getvar", "current-slot"}))

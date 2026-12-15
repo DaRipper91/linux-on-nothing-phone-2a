@@ -99,25 +99,84 @@ func CheckPhoneSystem(repo, root string) (bool, string) {
 	return runErr == nil, Scrub(string(out))
 }
 
-// WatchStatus describes one tick of the first-boot watcher for TUI progress rendering.
-type WatchStatus struct {
-	State   string // "waiting", "rescue", "ssh", "timeout"
-	Message string
-	Elapsed time.Duration
-	Total   time.Duration
+// GrowSystem uploads common/installer/grow-system.py to the phone and runs it interactively via sudo.
+func GrowSystem(repo, root, size string) bool {
+	scriptPath := filepath.Join(repo, "common", "installer", "grow-system.py")
+	script, err := os.ReadFile(scriptPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Cannot read grow-system.py: %v\n", err)
+		return false
+	}
+	baseSSH := []string{
+		"ssh", "-i", KeyPath(root),
+		"-o", "StrictHostKeyChecking=no",
+		"-o", "UserKnownHostsFile=/dev/null",
+		"-o", "LogLevel=ERROR",
+	}
+	target := fmt.Sprintf("droidian@%s", phone.PhoneIP)
+	upload := exec.Command(baseSSH[0], append(append([]string{}, baseSSH[1:]...), target, "cat > .n2a-grow.py")...)
+	upload.Stdin = bytes.NewReader(script)
+	upload.Stdout = os.Stdout
+	upload.Stderr = os.Stderr
+	if err := upload.Run(); err != nil {
+		return false
+	}
+	remoteCmd := "sudo python3 -I .n2a-grow.py"
+	if strings.TrimSpace(size) != "" {
+		remoteCmd += " " + strings.TrimSpace(size)
+	}
+	remoteCmd += "; r=$?; rm -f .n2a-grow.py; exit $r"
+	runArgs := append(append([]string{}, baseSSH[1:]...), "-t", target, remoteCmd)
+	runCmd := exec.Command(baseSSH[0], runArgs...)
+	runCmd.Stdin = os.Stdin
+	runCmd.Stdout = os.Stdout
+	runCmd.Stderr = os.Stderr
+	return runCmd.Run() == nil
 }
 
-// Watch polls USB SSH (port 22) and Rescue Telnet (port 23) until SSH answers or timeout expires.
+// KeyLoginWorks returns true when the installer's key gets a shell over SSH.
+// The SSH port answers a while before key login works during first boot.
+func KeyLoginWorks(root string) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "ssh",
+		"-i", KeyPath(root),
+		"-o", "BatchMode=yes",
+		"-o", "ConnectTimeout=5",
+		"-o", "StrictHostKeyChecking=no",
+		"-o", "UserKnownHostsFile=/dev/null",
+		"-o", "LogLevel=ERROR",
+		fmt.Sprintf("droidian@%s", phone.PhoneIP),
+		"true",
+	)
+	return cmd.Run() == nil
+}
+
+// WatchStatus describes one tick of the first-boot watcher for TUI/GUI progress rendering.
+type WatchStatus struct {
+	State        string // "waiting", "ssh_wait", "rescue", "ssh", "timeout"
+	Message      string
+	StateChanged bool
+	Elapsed      time.Duration
+	Total        time.Duration
+}
+
+// Watch polls USB SSH (port 22) + working key login and Rescue Telnet (port 23)
+// until key login works or timeout expires.
 func Watch(
 	ctx context.Context,
 	total time.Duration,
 	listening phone.ListeningFunc,
+	login func() bool,
 	onStatus func(WatchStatus),
 	sleep func(time.Duration),
 	now func() time.Time,
 ) bool {
 	if listening == nil {
 		listening = Listening
+	}
+	if login == nil {
+		login = func() bool { return true }
 	}
 	if sleep == nil {
 		sleep = time.Sleep
@@ -134,10 +193,35 @@ func Watch(
 		}
 		elapsed := now().Sub(start)
 		if listening(phone.PhoneIP, 22) {
-			if onStatus != nil {
-				onStatus(WatchStatus{State: "ssh", Message: "SSH answers.", Elapsed: elapsed, Total: total})
+			if login() {
+				if onStatus != nil {
+					onStatus(WatchStatus{
+						State:        "ssh",
+						Message:      "SSH answers and the key login works.",
+						StateChanged: true,
+						Elapsed:      elapsed,
+						Total:        total,
+					})
+				}
+				return true
 			}
-			return true
+			state := "ssh_wait"
+			msg := "SSH answers, but the key login is not ready yet (first start is still running)."
+			if onStatus != nil {
+				onStatus(WatchStatus{
+					State:        state,
+					Message:      msg,
+					StateChanged: state != lastState,
+					Elapsed:      elapsed,
+					Total:        total,
+				})
+			}
+			lastState = state
+			if !now().Before(end) {
+				break
+			}
+			sleep(5 * time.Second)
+			continue
 		}
 		state := "waiting"
 		msg := "Waiting (the phone restarts itself twice; SSH comes last)."
@@ -146,9 +230,13 @@ func Watch(
 			msg = fmt.Sprintf("The startup image could not boot. Its shell is at: telnet %s", phone.RescueIP)
 		}
 		if onStatus != nil {
-			if state != lastState || true {
-				onStatus(WatchStatus{State: state, Message: msg, Elapsed: elapsed, Total: total})
-			}
+			onStatus(WatchStatus{
+				State:        state,
+				Message:      msg,
+				StateChanged: state != lastState,
+				Elapsed:      elapsed,
+				Total:        total,
+			})
 		}
 		lastState = state
 		if !now().Before(end) {
@@ -158,10 +246,11 @@ func Watch(
 	}
 	if onStatus != nil {
 		onStatus(WatchStatus{
-			State:   "timeout",
-			Message: "Gave up waiting. Note what the screen shows.",
-			Elapsed: total,
-			Total:   total,
+			State:        "timeout",
+			Message:      "Gave up waiting. Note what the screen shows.",
+			StateChanged: true,
+			Elapsed:      total,
+			Total:        total,
 		})
 	}
 	return false
