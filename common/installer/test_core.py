@@ -117,6 +117,13 @@ assert move(adb="x\tdevice\n", device="Pacman\n") and sent == [["adb", "reboot",
 assert not move(adb="x\tdevice\n", device="blazer\n") and not sent      # another phone
 assert not move(answer="n", adb="x\tdevice\n", device="Pacman\n") and not sent
 assert move(fast="x\tfastboot\n", userspace="yes") and sent == [["fastboot", "reboot", "bootloader"]]
-assert move(ssh=True, answer="y") and sent[0][0] == "ssh"
+up = iter([True, False])                       # answers, then goes down to restart
+assert modes.to_bootloader(state()[0], lambda h, p: next(up), ask=lambda q: "y", say=lambda t: None,
+                           call=sent.append, wait=lambda: True, sleep=lambda s: None)
+assert sent[-1][0] == "ssh"
+said = []                                      # still answering: the login was refused
+assert not modes.to_bootloader(*state(ssh=True), ask=lambda q: "y", say=said.append,
+                               call=sent.append, wait=lambda: False, sleep=lambda s: None)
+assert any("refused" in line for line in said)
 
 print("all checks passed")

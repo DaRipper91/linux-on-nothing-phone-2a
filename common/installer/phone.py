@@ -85,7 +85,7 @@ def yes(ask, question):
 
 
 def to_bootloader(run=core.run, listening=firstboot.listening, ask=input, say=print,
-                  call=subprocess.run, wait=wait_for_bootloader):
+                  call=subprocess.run, wait=wait_for_bootloader, sleep=time.sleep):
     """Show the phone's state and restart it into the bootloader after asking. True when there."""
     mode = detect(run, listening)
     say(MODES[mode])
@@ -106,6 +106,7 @@ def to_bootloader(run=core.run, listening=firstboot.listening, ask=input, say=pr
             return False
         command = ["adb", "reboot", "bootloader"]
     elif mode == "linux":
+        say("User names: droidian, defaultuser (Sailfish), phablet (Ubuntu Touch).")
         user = ask("Linux user name on the phone [droidian]: ").strip() or "droidian"
         command = linux_command(user)
 
@@ -113,13 +114,27 @@ def to_bootloader(run=core.run, listening=firstboot.listening, ask=input, say=pr
         if not yes(ask, "Restart the phone into the bootloader now?"):
             return False
         call(command)
-        say("Waiting for the bootloader...")
+        # A system that is restarting stops answering; one that refused the login does not.
+        if mode == "linux":
+            sleep(15)
+        if mode == "linux" and listening(firstboot.PHONE, 22):
+            say("The phone did not restart: the login or password was refused. Use the buttons:")
+        else:
+            say("Waiting for the bootloader...")
+            if wait():
+                say("The phone is in the bootloader.")
+                return True
+            say("It did not appear. Use the buttons instead:")
+        for line in BUTTONS:
+            say("  " + line)
+        ask("Press Enter once you have done that. ")
         if wait():
             say("The phone is in the bootloader.")
             return True
-        say("It did not appear. Use the buttons instead:")
-    else:
-        say("No command can move it from here. Use the buttons:")
+        say("Still not seen. Try another cable or port.")
+        return False
+
+    say("No command can move it from here. Use the buttons:")
     for line in BUTTONS:
         say("  " + line)
     ask("Press Enter once you have done that. ")
