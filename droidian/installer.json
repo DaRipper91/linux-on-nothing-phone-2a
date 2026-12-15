@@ -10,6 +10,11 @@
       "pinned": "common/installer/stock-U2.6.sha256"
     },
     {
+      "label": "Droidian downloads",
+      "dir": "downloads/droidian-101.20261023",
+      "pinned": "droidian/downloads.sha256"
+    },
+    {
       "label": "Droidian boot images",
       "dir": "images",
       "sums": "SHA256SUMS",
@@ -31,8 +36,8 @@
       "built": true
     },
     {
-      "text": "Build the userdata image on the computer: Droidian, SSH, drivers and fixes",
-      "built": false
+      "text": "Build the userdata image on the computer: Droidian, SSH, drivers and fixes (not yet booted on a phone)",
+      "built": true
     },
     {
       "text": "Flash the stock 2.6 base, the boot images, then userdata",
@@ -42,5 +47,6 @@
       "text": "Wait for the first start and check screen, Wi-Fi and sound",
       "built": false
     }
-  ]
+  ],
+  "build": "droidian/scripts/60-build-userdata.sh"
 }

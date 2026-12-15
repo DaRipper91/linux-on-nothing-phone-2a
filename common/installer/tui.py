@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Text menu for installing Linux on the Nothing Phone (2a).
 
-This version only checks and explains. It cannot write to the phone.
+This version checks, explains and builds images. It cannot write to the phone.
 
     python3 common/installer/tui.py            menu
     python3 common/installer/tui.py --list     list distros without the menu
 """
 import curses
+import subprocess
 import sys
 import textwrap
 
@@ -31,6 +32,16 @@ def check_files(distro):
     return lines
 
 
+def build(distro):
+    if "build" not in distro:
+        return ["There is no image builder for this distro yet."]
+    curses.endwin()
+    print(f"Building the {distro['name']} image. This writes nothing to the phone.\n", flush=True)
+    code = subprocess.run(["bash", str(core.REPO / distro["build"])]).returncode
+    input("\nPress Enter to return to the menu.")
+    return ["The image was built." if code == 0 else "Building failed. The messages above say why."]
+
+
 def install(distro):
     if not core.ready_to_install(distro):
         return ["Installing is not available yet.", "",
@@ -43,6 +54,7 @@ ACTIONS = [
     ("Check computer and phone", lambda d: check_computer()),
     ("Check downloaded files", check_files),
     ("Show the install plan", core.plan),
+    ("Build the userdata image", build),
     ("Install", install),
 ]
 

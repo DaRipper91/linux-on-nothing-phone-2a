@@ -30,8 +30,8 @@ Ubuntu Touch keeps its own, slightly different copies of the loader and Wi-Fi fi
 - `android-rootfs.img` (Android 13, API 33, Halium 13) is too large for git. It needs a
   fetch-and-extract step from a documented upstream download, verified by checksum. A
   renamed copy of a parked Droidian install does not count.
-- `drivers/mali/mali_kbase_mt6886.ko` predates `patches/mali-pid-namespace.patch`. An
-  image must not ship it: Sailfish's sandboxed apps (Camera, Weather) fail with it.
+- `drivers/mali/mali_kbase_mt6886.ko` must include `patches/mali-pid-namespace.patch`, or
+  sandboxed apps (Sailfish's Camera and Weather) fail.
 
 **Guards the installer must keep**
 - `DRY_RUN=1` by default, and a typed `YES` before any write.

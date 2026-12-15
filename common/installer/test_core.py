@@ -36,6 +36,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not core.verify_group({**group, "names": ["gone.img"]}, root=root)[0]
     assert not core.verify_group({**group, "sums": "none"}, root=root)[0]
 
+for d in distros:
+    assert "build" not in d or (core.REPO / d["build"]).is_file(), d["build"]
+
 pinned = core.read_sums(core.REPO / "common/installer/stock-U2.6.sha256")
 assert len(pinned) == 15 and all(len(v) == 64 for v in pinned.values())
 assert not {"preloader.img", "lk.img"} & set(pinned)
