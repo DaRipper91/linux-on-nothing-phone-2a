@@ -68,14 +68,33 @@ def grow_system(size="", run=subprocess.run):
     return run(ssh + ["-t", target, command + "; r=$?; rm -f .n2a-grow.py; exit $r"]).returncode == 0
 
 
-def watch(minutes=25, say=print, listening=listening, sleep=time.sleep, clock=time.monotonic):
+def key_login_works(root=None):
+    """True when the installer's key gets a shell. The SSH port answers a while before this does."""
+    cmd = ["ssh", "-i", str(key_path(root)), "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
+           "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
+           "-o", "LogLevel=ERROR", f"droidian@{PHONE}", "true"]
+    try:
+        return subprocess.run(cmd, capture_output=True, timeout=15).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def watch(minutes=25, say=print, listening=listening, sleep=time.sleep, clock=time.monotonic,
+          login=key_login_works):
     """Report what answers over USB until SSH comes up. Returns True when it does."""
     last = None
     end = clock() + minutes * 60
     while clock() < end:
         if listening(PHONE, 22):
-            say("SSH answers.")
-            return True
+            if login():
+                say("SSH answers and the key login works.")
+                return True
+            state = "SSH answers, but the key login is not ready yet (first start is still running)."
+            if state != last:
+                say(f"{time.strftime('%H:%M:%S')}  {state}")
+                last = state
+            sleep(5)
+            continue
         if listening(RESCUE, 23):
             state = f"The startup image could not boot. Its shell is at: telnet {RESCUE}"
         else:

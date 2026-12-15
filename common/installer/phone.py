@@ -71,7 +71,7 @@ def linux_command(user):
                       "else sudo reboot bootloader; fi"]
 
 
-def wait_for_bootloader(seconds=90, run=core.run, sleep=time.sleep, clock=time.monotonic):
+def wait_for_bootloader(seconds=240, run=core.run, sleep=time.sleep, clock=time.monotonic):
     end = clock() + seconds
     while clock() < end:
         if listed(run(["fastboot", "devices"])):

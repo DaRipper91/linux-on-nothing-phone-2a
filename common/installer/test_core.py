@@ -91,7 +91,9 @@ assert firstboot.scrub(dirty) == "<mac> <number> serialno=<serial> <ip> 10.15.19
 said = []
 times = iter(range(0, 10000, 5))
 assert not firstboot.watch(1, said.append, lambda h, p: False, lambda s: None, lambda: next(times))
-assert firstboot.watch(1, said.append, lambda h, p: p == 22, lambda s: None, lambda: 0)
+assert firstboot.watch(1, said.append, lambda h, p: p == 22, lambda s: None, lambda: 0, lambda: True)
+logins = iter([False, False, True])
+assert firstboot.watch(1, said.append, lambda h, p: p == 22, lambda s: None, lambda: 0, lambda: next(logins))
 
 def state(fast="", adb="", userspace="no", device="", ssh=False):
     return (fake({"fastboot devices": fast, "adb devices": "List of devices attached\n" + adb,
