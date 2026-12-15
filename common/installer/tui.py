@@ -12,7 +12,6 @@ import os
 import subprocess
 import sys
 import textwrap
-from pathlib import Path
 
 import core
 import firstboot
@@ -20,11 +19,11 @@ import flash
 import hints
 import phone
 import scan
+import session
 
 # Choices for the next image build. Kept in memory only.
 SETTINGS = {}
-# Passwords shorter than this may not be used to log in over the network.
-SHORT = 6
+SHORT = session.SHORT
 
 
 def check_computer():
@@ -86,23 +85,13 @@ def setup(distro):
         now = "set" if "PASSWORD_HASH" in SETTINGS else "not set"
         print(f"Password now: {now}\n")
         choice = input("SSH server on the phone? [Y/n] ").strip().lower()
-        SETTINGS["SSH"] = "off" if choice == "n" else "on"
         first = getpass.getpass("New password for the phone (digits are easiest on the lock screen): ")
         if not first or first != getpass.getpass("Again: "):
             return ["Not set: empty, or the two entries differ."]
-        SETTINGS["SSH_PASSWORD"] = "off" if len(first) < SHORT else "on"
-        SETTINGS["PASSWORD_HASH"] = subprocess.run(
-            ["openssl", "passwd", "-6", "-stdin"], input=first + "\n",
-            capture_output=True, text=True, check=True).stdout.strip()
-        keys = [firstboot.ensure_key().with_suffix(".pub").read_text()]
         extra = input("Path of your own SSH public key to add (Enter to skip): ").strip()
-        if extra:
-            keys.append(Path(extra).expanduser().read_text())
-        keyfile = core.work_root() / "installer_authorized_keys"
-        keyfile.write_text("".join(k.rstrip("\n") + "\n" for k in keys))
-        SETTINGS["SSH_KEYS"] = str(keyfile)
-        short = ["That is a short password, so SSH will accept keys only."] if len(first) < SHORT else []
-        return ["Set. Now choose 'Build the userdata image'."] + short
+        settings, notes = session.make_settings(first, choice != "n", extra or None)
+        SETTINGS.update(settings)
+        return ["Set. Now choose 'Build the userdata image'."] + notes
     try:
         return outside_menu(ask)
     except (OSError, subprocess.CalledProcessError) as error:
