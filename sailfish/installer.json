@@ -1,0 +1,35 @@
+{
+  "order": 2,
+  "name": "Sailfish OS",
+  "status": "needs standalone work",
+  "about": "Lipstick, Android graphics layer",
+  "files": [
+    {
+      "label": "Stock firmware 2.6",
+      "dir": "stock/U2.6",
+      "pinned": "common/installer/stock-U2.6.sha256"
+    }
+  ],
+  "plan": [
+    {
+      "text": "Check the computer and the phone",
+      "built": true
+    },
+    {
+      "text": "Check the downloaded files against checksums",
+      "built": true
+    },
+    {
+      "text": "Build the userdata image on the computer: Sailfish without a parked Droidian",
+      "built": false
+    },
+    {
+      "text": "Flash the stock 2.6 base, the boot images, then userdata",
+      "built": false
+    },
+    {
+      "text": "Wait for the first start and check screen, Wi-Fi and sound",
+      "built": false
+    }
+  ]
+}

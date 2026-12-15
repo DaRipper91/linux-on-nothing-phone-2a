@@ -20,6 +20,10 @@ parked Droidian image on the phone, and `arch/build-arch.sh` is run inside Ubunt
 Ubuntu Touch keeps its own, slightly different copies of the loader and Wi-Fi files in
 `ubuntu-touch/port/overlay`; they have not been merged.
 
+## Installer
+
+[`installer/`](installer/) is the menu program that will install each distro.
+
 ## Requirements for the installer and standalone images
 
 **Inputs**

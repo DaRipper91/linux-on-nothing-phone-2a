@@ -53,6 +53,7 @@ OS. See section 7 of the handbook.
 ```sh
 for f in $(git ls-files '*.sh'); do case "$(head -1 "$f")" in *bash*) bash -n "$f";; *) sh -n "$f";; esac; done
 python3 furios/test_extract.py
+python3 common/installer/test_core.py
 (cd ubuntu-touch/tweaks && python3 test_aptpick.py)
 python3 droidian/docs/build_handbook_pdf.py   # only if droidian/docs/HANDBOOK.md changed
 ```
