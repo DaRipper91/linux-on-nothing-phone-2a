@@ -1,7 +1,7 @@
 # Device-Distro Map: Nothing Phone (2a)
 
 Where every distro stands, what is patched, what is broken and what is left before a beta.
-**Snapshot: 2026-12-14.** The goal and the definition of *standalone* and *beta* are in
+**Snapshot: 2026-12-15.** The goal and the definition of *standalone* and *beta* are in
 [PROJECT_HANDBOOK.md](PROJECT_HANDBOOK.md). Distro READMEs hold the how-to detail.
 **This file is the only place that records status.** Other documents link here.
 
@@ -124,7 +124,7 @@ covers release assets too. The owner does the posting.
 | Sound | 🟥 | 🟥 | 🟥 | 🟥 | ⬜ |
 | Calls | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
 | Mobile data | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
-| Bluetooth | 🟨 | 🟥 | ⬜ | ⬜ | ⬜ |
+| Bluetooth | 🟥 | 🟥 | ⬜ | ⬜ | ⬜ |
 | Camera photos | ⬜ | 🟩 | ⬜ | ⬜ | ⬜ |
 | Video recording | ⬜ | 🟥 | ⬜ | ⬜ | ⬜ |
 | Location (GNSS) | ⬜ | 🟥 no fix | ⬜ | ⬜ | ⬜ |
@@ -134,7 +134,7 @@ covers release assets too. The owner does the posting.
 | Suspend and wake | 🟨 | ⬜ | ⬜ | ⬜ | ⬜ |
 | Battery level | ⬜ | ⬜ | ⬜ | ⬜ | 🟥 reads -1 |
 
-Charging behaviour, brightness, flashlight and Glyph lights are untested everywhere.
+Brightness, flashlight and Glyph lights are untested everywhere. Charging works on Droidian (owner); its behaviour is untested elsewhere.
 
 ## Desktops and shells
 

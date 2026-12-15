@@ -54,7 +54,8 @@ Also: `mtk_gpufreq_mt6835` auto-loads ahead of the mt6886 one and is blacklisted
 - Never restart `lxc@android` on a running system: it leaves the shared filesystem unwritable until reboot.
 - No sound card. The audio drivers are kept from loading because they crashed the kernel before: `snd_soc_mt6886_afe` and `mt6886-mt6368` (the machine driver, which pulls the AFE in) are blacklisted, and `adsp_v1`/`adsp_v2` crash the phone. Loaded by hand without trouble on 2026-12-15: `snd-soc-mtk-common` and `snd-soc-tfa98xx` (both speaker amplifiers probed). The AFE and machine driver are untested.
 - `ofono`, `ModemManager`, `lxc-net` (no IPv6 NAT in the kernel), `droidian-fpd` (waits for a HIDL fingerprint service, the vendor image has only AIDL) and `iio-sensor-proxy` (sensorfw cannot reach the sensors service) failed in the recorded Droidian session. `device/install.sh` masks or reconfigures the last three, which was not yet run on the phone. A loaded kernel driver alone does not prove the corresponding userspace feature.
-- Plasma Mobile runs on Wayfire with the navigation/keyboard patches, but the window manager crashed twice. `bluebinder` restarts in a loop (about 2000 times in 10 h on 2026-12-15); `device/install.sh` now masks it.
+- Plasma Mobile runs on Wayfire with the navigation/keyboard patches, but the window manager crashed twice.
+- `bluebinder` (Bluetooth over the Android binder) restarts in a loop on Droidian with Phosh (about 2000 times in 10 h on 2026-12-15); `device/install.sh` now masks it, so Bluetooth does not work.
 - Current installation scripts collect manually applied fixes; a clean installation using them has not been verified end to end.
 - The display once stayed black after the idle blank and a reboot; a home screen restart brought it back. Not reproduced since.
 - The default password is `1234`. Change it.
