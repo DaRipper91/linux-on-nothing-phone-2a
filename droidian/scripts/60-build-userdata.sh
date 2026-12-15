@@ -3,7 +3,7 @@
 # Writes only into $WORK_ROOT/build/droidian. It does not touch the phone and needs no root.
 # The image has not been booted on a phone yet.
 source "$(dirname "$0")/lib.sh"
-need unzip tar ar fuse2fs fusermount3 mountpoint debugfs e2fsck resize2fs mke2fs fakeroot img2simg sha256sum
+need unzip tar ar fuse2fs fusermount3 mountpoint debugfs e2fsck resize2fs mke2fs img2simg sha256sum
 
 DL="$WORK_ROOT/downloads/droidian-101.20261023"
 OUT="$WORK_ROOT/build/droidian"
@@ -30,6 +30,7 @@ info "adding drivers, fixes and the first-start service"
 "$STARTER_ROOT/scripts/stage-fixes.sh" "$OUT/payload"
 unzip -p "${devtools[0]}" payload.tar > "$OUT/payload/payload.tar"
 cp "$STARTER_ROOT/firstboot/pacman-firstboot.sh" "$OUT/payload/firstboot.sh"
+cp "$STARTER_ROOT/firstboot/grow-userdata.py" "$OUT/payload/"
 
 mnt="$OUT/mnt"
 fuse_pid=
@@ -39,12 +40,15 @@ unmount() {
   if [[ -n "$fuse_pid" ]]; then wait "$fuse_pid"; fuse_pid=; fi
 }
 trap unmount EXIT
-fuse2fs -f -o fakeroot "$root" "$mnt" >/dev/null &
-fuse_pid=$!
-until mountpoint -q "$mnt"; do
-  kill -0 "$fuse_pid" 2>/dev/null || die "could not mount the root filesystem"
-  sleep 0.2
-done
+mount_image() {
+  fuse2fs -f -o fakeroot "$1" "$mnt" >/dev/null &
+  fuse_pid=$!
+  until mountpoint -q "$mnt"; do
+    kill -0 "$fuse_pid" 2>/dev/null || die "could not mount $1"
+    sleep 0.2
+  done
+}
+mount_image "$root"
 # A link inside the image would be followed on this computer, not inside the image.
 for p in var var/lib etc etc/systemd etc/systemd/system etc/systemd/system/multi-user.target.wants \
   var/lib/pacman-install etc/systemd/system/pacman-firstboot.service .writable_image; do
@@ -60,18 +64,23 @@ ln -sf ../pacman-firstboot.service "$mnt/etc/systemd/system/multi-user.target.wa
 chown 0:0 "$mnt/etc/systemd/system/pacman-firstboot.service"
 chown -h 0:0 "$mnt/etc/systemd/system/multi-user.target.wants/pacman-firstboot.service"
 unmount
-rm -rf "$OUT/payload" "$mnt"
+rm -rf "$OUT/payload"
 e2fsck -fn "$root" >/dev/null || die "root filesystem check failed after editing"
 
 info "packing userdata"
-ln -s /halium-system/var/lib/lxc/android/android-rootfs.img "$OUT/stage/android-rootfs.img"
 truncate -s "$IMAGE_SIZE" "$OUT/userdata.img"
-# fakeroot makes the files inside belong to root. The two features left out are newer than
-# older e2fsck versions.
-fakeroot sh -c 'chown -Rh 0:0 "$1" && mke2fs -q -F -t ext4 -O ^orphan_file,^metadata_csum_seed -L userdata -E root_owner=0:0 -d "$1" "$2"' \
-  _ "$OUT/stage" "$OUT/userdata.img"
+# The two features left out are newer than older e2fsck versions.
+mke2fs -q -F -t ext4 -O ^orphan_file,^metadata_csum_seed -L userdata -E root_owner=0:0 "$OUT/userdata.img"
+# Not "mke2fs -d": it failed on files that reach past 2 GB.
+mount_image "$OUT/userdata.img"
+cp --sparse=always "$root" "$mnt/rootfs.img"
+ln -s /halium-system/var/lib/lxc/android/android-rootfs.img "$mnt/android-rootfs.img"
+chown -h 0:0 "$mnt/rootfs.img" "$mnt/android-rootfs.img"
+unmount
+[[ "$(sha256sum < "$root")" == "$(debugfs -R 'cat /rootfs.img' "$OUT/userdata.img" 2>/dev/null | sha256sum)" ]] \
+  || die "the root filesystem did not copy correctly"
 e2fsck -fn "$OUT/userdata.img" >/dev/null || die "userdata image check failed"
 img2simg "$OUT/userdata.img" "$OUT/userdata.sparse.img"
-rm -rf "$OUT/stage" "$OUT/userdata.img"
+rm -rf "$OUT/stage" "$OUT/userdata.img" "$mnt"
 (cd "$OUT" && sha256sum userdata.sparse.img > SHA256SUMS)
 ok "built $OUT/userdata.sparse.img ($(du -h "$OUT/userdata.sparse.img" | cut -f1))"

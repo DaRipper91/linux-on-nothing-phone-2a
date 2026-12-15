@@ -90,8 +90,8 @@ Then set a new one in Settings → Device lock (at least 5 digits).
 - SSH is socket-activated; a second `sshd` service only fails to bind.
 - Sandboxed apps (Camera, Weather) could not create a GPU context: `mali_kbase` looked the
   process up by its global ID inside a PID namespace (`Failed to get pid pointer`). Fixed by
-  `common/patches/mali-pid-namespace.patch`, applied by `32-build-mali.sh`. The published
-  driver binaries do **not** contain it: build the module and copy it over
+  `common/patches/mali-pid-namespace.patch`, applied by `32-build-mali.sh`. The released
+  driver binaries do **not** contain it (the copy in `common/drivers` does): build the module and copy it over
   `/lib/modules/$(uname -r)/extra/mali_kbase_mt6886.ko`. CFI is on, so use the kernel's
   compiler (Android clang r450784d).
 - A plugin list cached while graphics were broken made the camera show test bars: delete

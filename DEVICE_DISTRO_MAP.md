@@ -210,8 +210,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
   for Halium 13; Mali r38p1 built to match the vendor; `mtk_gpufreq_mt6835` blacklisted;
   Mali container fix in `common/patches/`; Plasma Mobile bar and keyboard patch with a fixed `wvkbd`;
   `install.sh` now copies the Wi-Fi drivers, which it missed before (not yet run on a phone).
-  `60-build-userdata.sh` builds a userdata image on the computer that installs the fixes on first
-  start (never booted).
+  `60-build-userdata.sh` builds a userdata image on the computer from the pinned Droidian
+  101.20261023 files (built and inspected, never booted). The first start installs the fixes, the
+  next one the developer tools with SSH.
 - **Testing and bugs:** audio driver panics the kernel; `ofono`, `droidian-fpd`,
   `iio-sensor-proxy` and `lxc-net` fail; `bluebinder` is switched off after restart loops;
   never restart `lxc@android` on a running system; default password `1234`.
@@ -231,7 +232,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
   and `extras.sh` have not been run start to finish. Borrows the parked Droidian image.
 - **Patch notes:** sensor hub fix (`pacman-no-sar.conf`); autofocus fix (`pacman-pda.conf`);
   video memory permissions; Mali container fix (the camera and Weather need it, and the
-  published drivers do not contain it); keeps itself selected after a good boot and falls
+  released drivers do not contain it); keeps itself selected after a good boot and falls
   back to Ubuntu Touch after a bad one.
 - **Testing and bugs:** photos and Weather work. Video recording fails in the hardware
   encoder. `sailfish/fixes/pacman-video.service` switches to the software encoder, which

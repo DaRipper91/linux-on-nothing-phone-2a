@@ -702,7 +702,7 @@ Phosh → phoc → libhybris → Halium hwc2 layer → composer@2.3 (HIDL) → v
 
 Two halves must match the vendor partition: the composer interface version, and the Mali driver release.
 
-**PID-namespace note:** inside PID namespaces (Sailfish Sailjail), stock `mali_kbase` context setup calls `find_get_pid(kctx->tgid)` and fails with `Failed to get pid pointer`. [`../common/patches/mali-pid-namespace.patch`](../../common/patches/mali-pid-namespace.patch), applied by `32-build-mali.sh`, uses `get_pid(task_tgid(current))` instead. A locally built module with this change fixed the sandboxed apps on the test phone. The published driver binaries predate it, and the changed build script has not been run end to end.
+**PID-namespace note:** inside PID namespaces (Sailfish Sailjail), stock `mali_kbase` context setup calls `find_get_pid(kctx->tgid)` and fails with `Failed to get pid pointer`. [`../common/patches/mali-pid-namespace.patch`](../../common/patches/mali-pid-namespace.patch), applied by `32-build-mali.sh`, uses `get_pid(task_tgid(current))` instead. A locally built module with this change fixed the sandboxed apps on the test phone. The released driver binaries predate it (the copy in `common/drivers` includes it), and the changed build script has not been run end to end.
 
 ## 4.7 The vendor overlay
 
