@@ -62,7 +62,7 @@ Four agents work here, all on `hcom`. The owner decides what reaches `main`.
 | Claude Code | `cc-py` | The main builder and lead: Python installer, distro builds, scripts, all phone testing and debugging. Final say on the Python build, the phone and the status of anything. | Everything outside `common/installer-go/` | The only one |
 | Antigravity | `ag-go` | Builds the Go installer from Claude's work and follows it. Reports anything Claude missed. | `common/installer-go/` (and its own CI file and notes) | Never |
 | OpenCode, research | `oc-rd` | Reviews the work of Claude and Antigravity and recommends features and next actions that are not too heavy. Not an auditor. | Nothing in the repo: recommendations go by message or in `agent_notes/` | Never |
-| OpenCode, repo upkeep | `oc-docs` | Reviews and audits the repository and its branches, researches the docs, and keeps `README.md` and the other docs current with no stale statements. | Documentation only, on a branch with a pull request | Never |
+| OpenCode, repo upkeep | `oc-doc` | Reviews and audits the repository and its branches, researches the docs, and keeps `README.md` and the other docs current with no stale statements. | Documentation only, on a branch with a pull request | Never |
 
 - **Claude leads, the others follow.** Most work builds on Claude's. Claude says when something changes and
   the others adapt. If an agent needs something Claude's side lacks, it asks first.
@@ -74,7 +74,7 @@ Four agents work here, all on `hcom`. The owner decides what reaches `main`.
 - **Recommendations are not audits.** `oc-rd` suggests, with a reason and a rough size. It does not block
   anything, and it does not repeat checks Claude and the tests already run.
 - **No invented status.** Only `DEVICE_DISTRO_MAP.md` records what works. A status line changes only when
-  the agent that ran the test says so, with what was run. `oc-docs` may find a line that is stale or
+  the agent that ran the test says so, with what was run. `oc-doc` may find a line that is stale or
   contradicts the code, and reports it to `cc-py` with evidence; it does not guess a new status. It removes
   wording that is plainly out of date (old dates, finished work still called pending) and marks what it
   could not check.
