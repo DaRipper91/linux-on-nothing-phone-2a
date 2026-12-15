@@ -18,8 +18,15 @@ depmod "$V"
 # The setup wizard's time zone page is wider than the screen and hides its Next button (seen on every
 # flash). Skip it; the time zone can be set in Settings. A package update may restore the original file,
 # so this runs again whenever the fixes are installed.
-if [ -f /etc/gnome-initial-setup/vendor.conf ]; then
-  sed -i '/^skip=/{/timezone/!s/$/;timezone/}' /etc/gnome-initial-setup/vendor.conf
+vc=/etc/gnome-initial-setup/vendor.conf
+if [ -f "$vc" ] && ! grep -q '^skip=.*timezone' "$vc"; then
+  if grep -q '^skip=' "$vc"; then
+    sed -i '/^skip=/{s/;*$//;s/$/;timezone/}' "$vc"
+  elif grep -q '^\[pages\]' "$vc"; then
+    sed -i 's/^\[pages\]$/[pages]\nskip=timezone/' "$vc"
+  else
+    printf '[pages]\nskip=timezone\n' >> "$vc"
+  fi
 fi
 # Services that fail on this kernel and vendor image, so they do not show up as failed:
 # - lxc-net needs IPv6 NAT, which this kernel does not have (CONFIG_IP6_NF_NAT is not set).
