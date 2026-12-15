@@ -46,6 +46,14 @@ cp -a $D/etc/udev/rules.d/70-droidian.rules $M/etc/udev/rules.d/
 mv $M/var/lib/lxc/android/android-rootfs.img $M/root/flx1/
 cp --remove-destination $D/var/lib/lxc/android/android-rootfs.img $M/var/lib/lxc/android/
 
+echo "== show this phone's name instead of the FLX1's"
+if [ -f $M/usr/lib/hw-release ]; then
+    sed -i 's/^NAME=.*/NAME="Nothing Phone (2a)"/; s/^PRETTY_NAME=.*/PRETTY_NAME="Nothing Phone (2a)"/' $M/usr/lib/hw-release
+fi
+for f in $M/usr/share/ssu/board-mappings.d/*krypton*.ini; do
+    [ -f "$f" ] && sed -i 's/^prettyModel=.*/prettyModel=Nothing Phone (2a)/; s/^deviceManufacturer=.*/deviceManufacturer=Nothing/' "$f"
+done
+
 echo "== kernel modules and this phone's loader"
 mkdir -p $M/lib/modules $M/etc/modprobe.d $M/usr/local/sbin $E/multi-user.target.wants \
     $E/local-fs.target.wants $E/sysinit.target.wants $E/timers.target.wants
@@ -238,7 +246,9 @@ ln -sf /dev/null $E/sensorfwd.service
 echo "== hardware fixes (see README)"
 F=$(dirname "$0")/fixes
 cp --no-preserve=ownership "$F/pacman-no-sar.conf" "$F/pacman-pda.conf" $M/etc/modprobe.d/
-cp --no-preserve=ownership "$F/72-pacman-devices.rules" $M/etc/udev/rules.d/
+cp --no-preserve=ownership "$F/71-pacman-audio.rules" "$F/72-pacman-dmaheap.rules" $M/etc/udev/rules.d/
+cp --no-preserve=ownership "$F/pacman-video.service" $E/
+ln -sf ../pacman-video.service $E/multi-user.target.wants/pacman-video.service
 mkdir -p $M/etc/pulse/default_sailfish.pa.d
 cp --no-preserve=ownership "$F/droid.pa" $M/etc/pulse/default_sailfish.pa.d/droid.pa
 

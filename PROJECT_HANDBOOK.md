@@ -110,6 +110,10 @@ A distro is released as beta when it is standalone (section 2) and also:
 2. Was built from the repository and then tested from a clean start.
 3. Has a documented way back to stock.
 4. States plainly what does not work.
+5. Has working **Wi-Fi and sound**. Calls and mobile data are not required; the test phone
+   has no SIM card, so they cannot be tested.
+
+The installer is a text-menu program on the computer that lists each distro it can install.
 
 **Still to settle**
 
@@ -117,8 +121,6 @@ A distro is released as beta when it is standalone (section 2) and also:
   The installer has to bring them to that base. On the test phone, Android 2.6 itself did
   not finish booting after the downgrade, and the firmware partitions were left on the
   newer version.
-- **"Daily driver".** No distro here has sound or working calls and mobile data yet. What
-  a beta must do to earn that name is not decided.
 
 ## 8. How we got here
 

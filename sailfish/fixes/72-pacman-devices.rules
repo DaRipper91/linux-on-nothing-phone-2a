@@ -1,4 +1,0 @@
-# 70-droidian.rules gives ccci_aud to a group Sailfish does not have, and matches
-# KERNEL=="dma_heap/..." which never matches. Modes follow Android's ueventd.rc.
-KERNEL=="ccci_aud", OWNER="1005", GROUP="audio", MODE="0660"
-SUBSYSTEM=="dma_heap", KERNEL=="system|system-uncached|mtk_mm|mtk_mm-uncached", OWNER="system", GROUP="system", MODE="0444"

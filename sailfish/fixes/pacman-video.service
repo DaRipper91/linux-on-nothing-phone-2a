@@ -1,0 +1,13 @@
+# The MediaTek hardware H.264 encoder fails on this port (it returns an empty header).
+# Make Android's recorder prefer the software encoder. Good up to 1920x1080.
+[Unit]
+Description=Use the software H.264 encoder for camera video
+After=droid-hal-init.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'i=0; until /usr/bin/setprop debug.stagefright.swcodec true; do i=$$((i+1)); [ $$i -lt 60 ] || exit 1; sleep 2; done'
+
+[Install]
+WantedBy=multi-user.target

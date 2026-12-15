@@ -51,3 +51,19 @@ their steps as written: they use FuriLabs' partition tool and `mkfs`.
 
 A port built from source with Jolla's HADK (<https://hadk.sailfishos.org>) against a
 `hybris-20.0` Android tree: a much larger job.
+
+## Video recording findings (2026-12-14)
+
+- The hardware encoder `c2.mtk.avc.encoder` returns a zero-length SPS/PPS header at 720p,
+  1080p and 4K (`mtk_venc_encode_header failed`). A mismatch between the phone's newer
+  `vcp` firmware and the Android 14 driver is a suspicion, not a finding.
+- Setting `debug.stagefright.swcodec true` selects the software encoder; 720p and 1080p
+  then record and play back. 4K still fails.
+- The raw recorder path in `gst-droid` is also broken: it never registers callbacks on the
+  recording buffer queue, so frames are rejected and stopping hangs.
+
+## Audio modules
+
+One Sailfish start reset about 18 seconds in, while the MediaTek audio modules
+(`snd_soc_mt6886_afe` among them) were loading. A later start succeeded. Treat audio
+module loading as unsafe on every distro until the cause is found.
