@@ -1,6 +1,6 @@
 # ROMs and stock firmware
 
-**Historical host download inventory, recorded 2026-12-12.** Sizes and completion states below are not current availability checks or proof of compatibility. Only the Nothing OS 2.6/API 33 vendor stack is the documented Linux bring-up base. For this project's current release contents, read [REPORT.md](../../REPORT.md).
+**Historical host download inventory, recorded 2026-12-12.** Sizes and completion states below are not current availability checks or proof of compatibility. Only the Nothing OS 2.6/API 33 vendor stack is the documented Linux bring-up base. For this project's current release contents, read [Device-Distro Map](../../DEVICE_DISTRO_MAP.md).
 
 Not stored in this repo. All are for the Nothing Phone (2a), `Pacman`. Never flash a `PacmanPro` file.
 

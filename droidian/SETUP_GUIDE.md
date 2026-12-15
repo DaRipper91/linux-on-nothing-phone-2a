@@ -1,6 +1,6 @@
 # Setup guide: Droidian on the Nothing Phone (2a)
 
-This is the original gated build plan. The [handbook](docs/HANDBOOK.md) records the manually proven rootfs-copy route and subsequent fixes; [REPORT.md](../REPORT.md) distinguishes observed phone results from unverified current builds. No complete rebuild has been validated since the directory move.
+This is the original gated build plan. The [handbook](docs/HANDBOOK.md) records the manually proven rootfs-copy route and subsequent fixes; [Device-Distro Map](../DEVICE_DISTRO_MAP.md) distinguishes observed phone results from unverified current builds. No complete rebuild has been validated since the directory move.
 
 Run the commands below from `droidian/`. The numbered host scripts use dry-run guards; read their output before setting `DRY_RUN=0`. `40-flash.sh` and `45-flash-stock.sh` write partitions. `55-device-fixes.sh` installs files over SSH and `50-fedora-distrobox.sh` installs packages on the phone. Direct device installers and the sibling distro scripts do not inherit these guards.
 

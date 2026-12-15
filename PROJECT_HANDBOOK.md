@@ -52,41 +52,19 @@ Arch is different: it does not use the Android layer for its display.
 
 ## 4. Where each distro stands
 
-| | Droidian | Ubuntu Touch | Sailfish | FuriOS | Arch |
-|---|---|---|---|---|---|
-| Installs by itself | 🟨 hand copy | 🟥 | 🟥 | 🟥 | 🟥 |
-| Stays selected | 🟩 | 🟨 only if Droidian's image is moved away | 🟩 | 🟥 one boot | 🟥 one boot |
-| USB access | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
-| Display, touch, Wi-Fi | 🟩 | 🟨 after hand fixes | 🟩 | 🟩 | 🟥 test pattern only |
-| Needs no other distro | 🟩 | 🟥 | 🟥 | 🟥 | 🟥 |
-| Reproducible from the repo | 🟥 | 🟥 | 🟥 | 🟥 | 🟥 |
-
-**What each one borrows**
-
-- **Ubuntu Touch:** Droidian's boot partitions. Its own boot images loop.
-- **Sailfish:** Droidian's boot partitions and parked image; Ubuntu Touch's Android overlay
-  and fallback; modules from the running system.
-- **FuriOS:** Droidian's boot partitions and parked image; Ubuntu Touch to run the script
-  and to fall back to; modules from the running system.
-- **Arch:** Droidian's boot partitions; Ubuntu Touch to build in; modules from the running
-  system.
-
-Hardware support per distro is in each README and in [REPORT.md](REPORT.md).
-
-Per-distro detail, desktops, bugs, remaining steps and time estimates are in
-[DEVICE_DISTRO_MAP.md](DEVICE_DISTRO_MAP.md).
+What works, what is broken and what is left: [Device-Distro Map](DEVICE_DISTRO_MAP.md).
 
 ## 5. The plan
 
-| Step | Work | State |
-|---|---|---|
-| 1 | Move the shared files into `common/` | Done |
-| 2 | One installer, run from a computer. Standalone boot by default; the fallback timers become an opt-in test mode. A fetch step for the Android layer | Next |
-| 3 | Sailfish standalone | |
-| 4 | FuriOS standalone | |
-| 5 | Ubuntu Touch standalone on the shared kernel. Its own boot loop and AppArmor come after | |
-| 6 | Arch standalone, with a plain Linux initramfs | Paused |
-| 7 | Beta pre-releases, one distro at a time, as each passes section 7 | |
+| Step | Work |
+|---|---|
+| 1 | Move the shared files into `common/` |
+| 2 | One installer, run from a computer. Standalone boot by default; the fallback timers become an opt-in test mode. A fetch step for the Android layer |
+| 3 | Sailfish standalone |
+| 4 | FuriOS standalone |
+| 5 | Ubuntu Touch standalone on the shared kernel. Its own boot loop and AppArmor come after |
+| 6 | Arch standalone, with a plain Linux initramfs (paused) |
+| 7 | Beta pre-releases, one distro at a time, as each passes section 7 |
 
 The installer's requirements are in [`common/README.md`](common/README.md).
 

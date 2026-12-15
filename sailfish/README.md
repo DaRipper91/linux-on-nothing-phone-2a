@@ -5,20 +5,9 @@ from a file on `/userdata` and runs on your existing kernel. The prepared-image 
 
 The [experimental release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/sailfish-20261214-experimental) contains build/preparation scripts in source archives, not a prepared image. These scripts run as root and act directly; `DRY_RUN` does not guard them.
 
-| Item | State |
-|---|---|
-| Boot, display, setup wizard, restart | Works |
-| Wi-Fi | Works, including after a restart |
-| SSH over USB | `root@10.15.19.82`, key only (developer-mode password logins are off) |
-| Jolla Store | Needs a Jolla account; downloads not yet confirmed on this build |
-| Chum, Storeman, Flathub | Sources added manually; `extras.sh` records those steps but has not been run end to end. No Flathub app has been run yet |
-| Sound | **No.** No sound card, and the Android audio modules are switched off |
-| Rotation, proximity and light sensors | **No.** The Sailfish sensor service is switched off; not retried since the sensor-hub fix below |
-| Camera | **Photos work**, front and rear, after the fixes below; focus is a little slow. **Video:** the hardware H.264 encoder fails. `fixes/pacman-video.service` switches to the software encoder, which recorded 720p and 1080p in a command-line test (about 17 frames a second; 4K fails). Not yet tried in the Camera app |
-| Location (GNSS) and Weather | Weather works, including city search. GNSS: **no position fix seen** |
-| Bluetooth | **No.** The switch tries to turn on and does not; cause not yet diagnosed |
-| Mobile service, suspend | Not tested |
-| Android apps | No: Android App Support is not available for community builds |
+What works, what is broken and what is left: [Device-Distro Map](../DEVICE_DISTRO_MAP.md#2-sailfish-os).
+
+SSH over USB is `root@10.15.19.82`, key only (developer-mode password logins are off).
 
 ## Read first
 

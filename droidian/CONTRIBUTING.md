@@ -11,7 +11,7 @@ This repo is a hardware bring-up kit. Changes should be small, evidence-backed, 
 
 ## Useful checks
 
-Run these from `droidian/`. A static check or generated image is not a device boot test. Update the [multi-distro report](../REPORT.md) and the relevant distro status notes without marking untested features as working.
+Run these from `droidian/`. A static check or generated image is not a device boot test. Update the [Device-Distro Map](../DEVICE_DISTRO_MAP.md) and the relevant distro status notes without marking untested features as working.
 
 ```bash
 for f in scripts/*.sh scripts/tools/team.sh; do bash -n "$f"; done

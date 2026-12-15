@@ -8,7 +8,7 @@
 
 Installation, operation, troubleshooting and internals of Droidian (Debian with the Phosh mobile interface) on the Nothing Phone (2a). The project reached a working home screen on real hardware on 2026-12-13. Ubuntu Touch also boots on the phone: see [SOP-16](#sop-16-ubuntu-touch-).
 
-**Documentation reconciled 2026-12-14.** This handbook covers Droidian and its shared boot stack. The [development report](../../REPORT.md) records all five distros and release contents. [Sailfish](../../sailfish/README.md) and [FuriOS](../../furios/README.md) reached working mobile interfaces; [Arch](../../arch/README.md) boots and draws a panel test pattern, but no desktop/login screen has appeared and development is paused. No new hardware test or complete rebuild was performed for this documentation update. The PDF is generated from this Markdown; see [PDF generation](#pdf-generation).
+**Documentation reconciled 2026-12-14.** This handbook covers Droidian and its shared boot stack. The [Device-Distro Map](../../DEVICE_DISTRO_MAP.md) records all five distros and release contents. [Sailfish](../../sailfish/README.md) and [FuriOS](../../furios/README.md) reached working mobile interfaces; [Arch](../../arch/README.md) boots and draws a panel test pattern, but no desktop/login screen has appeared and development is paused. No new hardware test or complete rebuild was performed for this documentation update. The PDF is generated from this Markdown; see [PDF generation](#pdf-generation).
 
 > ⚠️ **Watch Out:** this procedure erases the phone and replaces its operating system. A mistake can cost you the phone, or its IMEI and radio calibration. Read Part 2 to the end before you type anything.
 
@@ -46,23 +46,7 @@ It is not Android. Play Store apps do not run.
 
 ## 1.2 What works today
 
-| Subsystem | State | Notes |
-|---|---|---|
-| Display and GPU | 🟩 works | Lock screen and home screen |
-| Touch | 🟨 partial | Detected and usable; first-run setup was rough |
-| Screen off and on (Power) | 🟨 partial | Works; deep sleep untested |
-| USB networking and SSH | 🟩 works | `droidian@10.15.19.82` |
-| Sensors | 🟥 / ⬜ | `iio-sensor-proxy` failed; auto-rotation unavailable, individual sensor behavior untested |
-| Audio | 🟥 broken | The sound card driver crashes the kernel, so it stays unloaded |
-| Brightness, battery, charging | ⬜ untested | |
-| Wi-Fi | 🟩 connects | Loads at boot, not yet checked through a restart. See SOP-14 |
-| Bluetooth | 🟨 adapter appears | Pairing untested |
-| GPS | ⬜ untested | |
-| Mobile data, calls | 🟥 unavailable | `ofono` failed; no working telephony demonstrated |
-| SMS | ⬜ untested | Failed telephony service is not a successful SMS test |
-| Fingerprint | 🟥 unavailable | `droidian-fpd` failed |
-| Camera, flashlight, vibration, Glyph | ⬜ untested | |
-| Fedora container | ⬜ untested | |
+What works, what is broken and what is left: [Device-Distro Map](../../DEVICE_DISTRO_MAP.md#feature-test-matrix).
 
 > ⚠️ **Watch Out:** do not rely on this phone for calls or emergencies. The telephony service failed and audio is off.
 

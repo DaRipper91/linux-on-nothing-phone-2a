@@ -1,26 +1,11 @@
 # Arch Linux ARM on the Nothing Phone (2a): work in progress
 
-**Paused on 2026-12-13.** Arch Linux ARM boots natively and is reachable over USB, and
-Linux can draw on the panel directly. The native boot was confirmed by USB SSH from an Asahi Linux MacBook; the color-test photo shows the direct display test. No desktop or login screen has been seen on screen yet.
+**Paused.** What works, what is broken and what is left: [Device-Distro Map](../DEVICE_DISTRO_MAP.md#9-arch-linux-arm).
 
 The [paused work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) provides build/setup scripts in source archives, not a prepared Arch image. The scripts act directly as root; `DRY_RUN` does not guard them.
 
 Ubuntu Touch and Droidian are untouched: Arch is one extra image file on `/userdata`,
 and no partition is flashed.
-
-## What was seen
-
-| Item | Result |
-|---|---|
-| Boot | Came up first try, SSH over USB about 44 s after the restart |
-| Kernel | The Nothing 5.15.104 kernel and boot images already used for Droidian and Ubuntu Touch |
-| Display | `mediatek-drm` KMS; `modetest -M mediatek -s 32@60:1084x2412` showed a clean 1084x2412 test pattern, confirmed by eye. No libhybris needed for that |
-| Internet | Through the laptop with `ssh -R 1080` (SOCKS). Wi-Fi not set up |
-| Packages | Full update, Phosh (installed, then removed), KDE Plasma 6.8.4 and SDDM installed |
-| Login screen | **Not seen.** KWin was refused `/dev/dri/card0` and quit. Group membership was added afterwards but never tested on screen |
-| Stability | One **kernel panic** seconds after the second boot. Cause unknown |
-| Battery | Level reads `-1` (the Android fuel-gauge service is not running). It reports charging |
-| Touch, Wi-Fi, audio, Bluetooth, modem | Not tested |
 
 ## How it boots
 
@@ -71,10 +56,3 @@ In Arch, with `ALL_PROXY=socks5h://127.0.0.1:1080` set: `sh setup-kde.sh yournam
 - `tar` drops file capabilities from the tarball (`security.capability` warnings).
 - Arch's udev logs a harmless `mtk-gauge` error during package installs.
 
-## Next steps
-
-1. Find the panic: get a persistent kernel log (nothing was left in `/sys/fs/pstore`).
-   The `aw32280_charger` crash noted on Ubuntu Touch is a suspect, not a finding.
-2. Boot once more and check that SDDM shows, then touch and the on-screen keyboard.
-3. GPU acceleration (drawing is done by the processor so far).
-4. GNOME Mobile, which needs its patched shell and window manager built.

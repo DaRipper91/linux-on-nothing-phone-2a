@@ -13,19 +13,20 @@
 # Linux on Nothing Phone (2a)
 
 **Linux on a real Nothing Phone (2a): codename `pacman`, MediaTek MT6886.**  
-As of the 2026-12-14 evidence review, Droidian boots to a working touchscreen. Ubuntu Touch, Sailfish OS and FuriOS boot too, experimentally, each from its own file on the data partition. Arch Linux ARM also boots natively and draws a panel test pattern, but has no working desktop yet. The repository contains kernel packaging, device patches, preparation scripts and evidence from the test phone. Droidian’s host flashing scripts default to dry-run; the other distro scripts modify image files directly and must be used according to their own instructions.
+Droidian, Ubuntu Touch, Sailfish OS, FuriOS and Arch Linux ARM have booted on the test phone, all experimentally. What works, what is broken and what is left: [Device-Distro Map](DEVICE_DISTRO_MAP.md).
+The repository contains kernel packaging, device patches, preparation scripts and evidence from the test phone. Droidian’s host flashing scripts default to dry-run; the other distro scripts modify image files directly and must be used according to their own instructions.
 
-| Build | Folder | Interface | State |
-|---|---|---|---|
-| **Droidian** | [`droidian/`](droidian/) | Phosh, or KDE Plasma Mobile | 🟩 Phosh boots with touch. 🟨 Plasma Mobile runs with patched buttons and keyboard; the window manager has crashed twice ([SOP-15](droidian/docs/HANDBOOK.md#sop-15-kde-plasma-mobile-)) |
-| **Ubuntu Touch** | [`ubuntu-touch/`](ubuntu-touch/) | Lomiri | 🟨 Lomiri works after manual fixes with Droidian’s boot images. Published rootfs predates fixes; no sound, random reboots |
-| **Sailfish OS** | [`sailfish/`](sailfish/) | Lipstick (Silica) | 🟨 Boots, touch and Wi-Fi work, survives restarts. Photos work; no sound, video recording or Bluetooth; GNSS no fix; mobile service untested |
-| **FuriOS** | [`furios/`](furios/) | Phosh | 🟨 Boots, touch and Wi-Fi work. No sound, no mobile service |
-| **Arch Linux ARM** | [`arch/`](arch/) | KDE Plasma | 🟨 Native boot and display test pattern work; no desktop or login screen yet. Development paused ([notes](arch/README.md)) |
+| Build | Folder | Interface |
+|---|---|---|
+| **Droidian** | [`droidian/`](droidian/) | Phosh, or KDE Plasma Mobile |
+| **Ubuntu Touch** | [`ubuntu-touch/`](ubuntu-touch/) | Lomiri |
+| **Sailfish OS** | [`sailfish/`](sailfish/) | Lipstick (Silica) |
+| **FuriOS** | [`furios/`](furios/) | Phosh |
+| **Arch Linux ARM** | [`arch/`](arch/) | KDE Plasma |
 
 > 🎯 **The goal:** each distro installs, boots and works by itself. Where that stands and the plan: [project handbook](PROJECT_HANDBOOK.md). Working rules: [AGENTS.md](AGENTS.md).
 
-> 📘 **Start here: the [Master Handbook](droidian/docs/HANDBOOK.md)** ([PDF](droidian/docs/HANDBOOK.pdf)). Installation step by step, troubleshooting by symptom (black screen, boot loops, no SSH, flashing and build errors), how the port works, and a command reference. Each procedure is marked proven, assembled or untested. [REPORT.md](REPORT.md) tracks the dated evidence, known failures and remaining verification across all five distros. The handbook covers the Droidian installation and shared boot stack; follow each distro’s own README for its preparation and switching behavior.
+> 📘 **Start here: the [Master Handbook](droidian/docs/HANDBOOK.md)** ([PDF](droidian/docs/HANDBOOK.pdf)). Installation step by step, troubleshooting by symptom (black screen, boot loops, no SSH, flashing and build errors), how the port works, and a command reference. Each procedure is marked proven, assembled or untested. The [Device-Distro Map](DEVICE_DISTRO_MAP.md) tracks status, known failures and what remains for every distro. The handbook covers the Droidian installation and shared boot stack; follow each distro’s own README for its preparation and switching behavior.
 
 It is built for two audiences at once: the human holding the device, and the agent executing kernel/adaptation work through PRs under [`AGENT_BRIEF.md`](droidian/AGENT_BRIEF.md).
 
@@ -58,7 +59,7 @@ It is built for two audiences at once: the human holding the device, and the age
 
 ## Contents
 
-- [Builds](#nothing-2a-linux)
+- [Builds](#linux-on-nothing-phone-2a)
 - [Screenshots](#screenshots)
 - [Release downloads](#release-downloads)
 - [Stack](#stack)
@@ -119,15 +120,7 @@ Arch Linux ARM booted natively, confirmed over USB SSH from an Asahi Linux MacBo
 
 ## Release downloads
 
-All five releases are experimental prereleases. The attached artifacts differ:
-
-| Distro | Published artifacts | Verification limit |
-|---|---|---|
-| [Droidian](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/droidian-20261214-experimental) | Eight kernel modules plus source archives | Modules target `5.15.104-nothing-pacman`; no complete installation image is attached. Current build/install scripts have not been verified end to end |
-| [Ubuntu Touch](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/ut-20261213-experimental) | Compressed rootfs, historical boot artifacts and checksums | Rootfs predates the manual display/service fixes. Its boot images boot-looped: retain Droidian’s working boot stack |
-| [Sailfish OS](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/sailfish-20261214-experimental) | Source/build scripts | Prepare the upstream FLX1 community image before boot; current scripts not tested end to end |
-| [FuriOS](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/furios-20261214-experimental) | Source/build scripts | Prepare only the upstream FLX1s userdata payload; never flash its firmware. Current scripts not tested end to end |
-| [Arch Linux ARM](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) | Source/build scripts | Native boot and panel test observed; no desktop/login screen. Development paused |
+Releases are experimental pre-releases. What each one holds and its limits: [Published releases](DEVICE_DISTRO_MAP.md#published-releases).
 
 <p align="center">
   <img src="droidian/docs/assets/demo-dry-run.gif" alt="Illustrated release artifact inventory: Droidian modules, outdated Ubuntu Touch rootfs, and source scripts for Sailfish OS, FuriOS and Arch" width="100%">
@@ -182,7 +175,7 @@ The gallery shows the manually prepared test phone. It does not establish that t
 | **Gate 2** — Droidian boots | Droidian rootfs boots and SSH answers | `ssh droidian@10.15.19.82` (verify address via `ip neigh` if needed); change default password `1234` immediately |
 | **Gate 3** — UI usable | Phosh renders on screen and touch responds | screen + touch confirmation; then proceed through [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md) hardware checklist |
 
-These are Droidian bring-up checkpoints, not uncompleted milestones: USB SSH and a working Phosh touchscreen have been observed. For a fresh installation, stop at a failed checkpoint and capture logs before proceeding. The tested rootfs route copied the official API 33 image and devtools onto the data partition manually; it did not validate the full rootfs-builder/fastboot workflow. Arch has separate native-boot and panel-test evidence, with no desktop checkpoint passed.
+These are Droidian bring-up checkpoints. For a fresh installation, stop at a failed checkpoint and capture logs before proceeding. The tested rootfs route copied the official API 33 image and devtools onto the data partition manually; it did not validate the full rootfs-builder/fastboot workflow. Arch has separate native-boot and panel-test evidence, with no desktop checkpoint passed.
 
 <p align="center">
   <img src="droidian/docs/assets/divider.svg" alt="section divider" width="100%">
@@ -374,7 +367,7 @@ Key knobs in [`config/pacman.env`](droidian/config/pacman.env): `KERNEL_FORK`, `
 ```text
 .
 ├── README.md                  # this file
-├── REPORT.md                  # done, planned, next
+├── DEVICE_DISTRO_MAP.md       # the only place for status
 ├── common/                    # hardware layer every distro shares
 │   ├── sparse/                # files installed on the phone
 │   ├── kernel/                # kernel packaging, config fragments, patches
@@ -426,32 +419,7 @@ The docs suite carries guardrails and templates for the humans and agents doing 
   <img src="droidian/docs/assets/sec-hardware.svg" alt="06 Hardware Telemetry" width="100%">
 </p>
 
-<p align="center">
-  <img src="droidian/docs/assets/hardware-blueprint.svg" alt="Dated Droidian hardware observations and limitations on the Nothing Phone (2a), with failed services and untested features distinguished" width="100%">
-</p>
-
-This table is for **Droidian**; each of [Ubuntu Touch](ubuntu-touch/README.md), [Sailfish OS](sailfish/README.md), [FuriOS](furios/README.md) and [Arch](arch/README.md) has its own status list. Droidian first reached its home screen on a real 2a on 2026-12-13. Everything marked untested has not been tried. Details and known problems are in [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md).
-
-| Subsystem | State | Notes |
-|---|---|---|
-| Display / GPU (hybris) | 🟩 works | Needs `32-build-mali.sh` and `55-device-fixes.sh` |
-| Touch | 🟨 partial | Detected and usable; first-boot setup was rough |
-| Brightness / backlight | ⬜ untested | |
-| Battery / charging | ⬜ untested | |
-| Wi-Fi | 🟩 connects | `pacman-wifi.service` loads the drivers at boot; not yet checked through a restart |
-| Bluetooth | 🟨 adapter appears | pairing untested; `bluebinder` is masked because it restarted non-stop |
-| Audio (speaker / mic / earpiece) | 🟥 broken | Sound card driver panics the kernel, so it is not loaded |
-| Modem: data | 🟥 unavailable | `ofono` failed; working mobile data not established |
-| Modem: calls / SMS | 🟨 service failed | `ofono` failed; calls unavailable, SMS functionality untested |
-| GPS | ⬜ untested | |
-| Sensors (accel, prox, light) | 🟨 service failed | `iio-sensor-proxy` failed; rotation unavailable. Proximity module loads; sensor functions untested |
-| Vibration | ⬜ untested | |
-| Flashlight | ⬜ untested | |
-| Camera (back / front) | ⬜ untested | |
-| Fingerprint | 🟥 service failed | `droidian-fpd` failed; fingerprint functionality not established |
-| Glyph lights | ⬜ untested | |
-| Suspend / resume | 🟨 partial | Screen off and on with Power works; deep sleep untested |
-| Fedora distrobox | ⬜ untested | phase 4, after stable Droidian base |
+What works, what is broken and what is left: [Device-Distro Map](DEVICE_DISTRO_MAP.md#feature-test-matrix).
 
 ## Recovery & restore
 

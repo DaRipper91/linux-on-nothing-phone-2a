@@ -14,19 +14,11 @@ before the first boot. Never boot the downloaded image unprepared, never flash a
 from the download, and do not re-enable FuriLabs' update sources. The `debian.sources`
 list stays on so programs install; do not run a full upgrade without checking it first.
 
-## What works
+## Status
 
-| Item | State |
-|---|---|
-| Boot, display, touch, on-screen keyboard | Works (Phosh over the Android display service) |
-| First-run setup | Completes. Its current password is the factory `1234` |
-| Wi-Fi | Connects |
-| SSH over USB | `root@10.15.19.82`, key only |
-| Mobile calls, texts, data | **No.** oFono finds no `IRadio/slot1`; the phone app is switched off |
-| Sound | **No.** No sound card (its driver is skipped: it panicked the kernel under Droidian) |
-| Auto-rotate | **No.** `iio-sensor-proxy` fails |
-| Camera, Bluetooth, GPS, suspend | Not tested |
+What works, what is broken and what is left: [Device-Distro Map](../DEVICE_DISTRO_MAP.md#4-furios).
 
+SSH over USB is `root@10.15.19.82`, key only. The first-run password is the factory `1234`.
 Vibration is very strong out of the box. To turn it off:
 `gsettings set org.sigxcpu.feedbackd max-haptic-strength 0.0`
 
