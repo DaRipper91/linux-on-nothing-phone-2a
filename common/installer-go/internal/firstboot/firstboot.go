@@ -99,6 +99,41 @@ func CheckPhoneSystem(repo, root string) (bool, string) {
 	return runErr == nil, Scrub(string(out))
 }
 
+// GrowSystem uploads common/installer/grow-system.py to the phone and runs it interactively via sudo.
+func GrowSystem(repo, root, size string) bool {
+	scriptPath := filepath.Join(repo, "common", "installer", "grow-system.py")
+	script, err := os.ReadFile(scriptPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Cannot read grow-system.py: %v\n", err)
+		return false
+	}
+	baseSSH := []string{
+		"ssh", "-i", KeyPath(root),
+		"-o", "StrictHostKeyChecking=no",
+		"-o", "UserKnownHostsFile=/dev/null",
+		"-o", "LogLevel=ERROR",
+	}
+	target := fmt.Sprintf("droidian@%s", phone.PhoneIP)
+	upload := exec.Command(baseSSH[0], append(append([]string{}, baseSSH[1:]...), target, "cat > .n2a-grow.py")...)
+	upload.Stdin = bytes.NewReader(script)
+	upload.Stdout = os.Stdout
+	upload.Stderr = os.Stderr
+	if err := upload.Run(); err != nil {
+		return false
+	}
+	remoteCmd := "sudo python3 -I .n2a-grow.py"
+	if strings.TrimSpace(size) != "" {
+		remoteCmd += " " + strings.TrimSpace(size)
+	}
+	remoteCmd += "; r=$?; rm -f .n2a-grow.py; exit $r"
+	runArgs := append(append([]string{}, baseSSH[1:]...), "-t", target, remoteCmd)
+	runCmd := exec.Command(baseSSH[0], runArgs...)
+	runCmd.Stdin = os.Stdin
+	runCmd.Stdout = os.Stdout
+	runCmd.Stderr = os.Stderr
+	return runCmd.Run() == nil
+}
+
 // WatchStatus describes one tick of the first-boot watcher for TUI progress rendering.
 type WatchStatus struct {
 	State   string // "waiting", "rescue", "ssh", "timeout"

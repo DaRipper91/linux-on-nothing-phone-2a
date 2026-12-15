@@ -41,12 +41,21 @@ func TestModelNavigationThemesAndHelp(t *testing.T) {
 		t.Error("expected Step 7 dynamic tip to warn about default password 1234")
 	}
 
-	// Switch distro (]) -> Sailfish OS -> Step 7 should show unavailable hint
+	// Switch distro (]) -> FuriOS (new Wave 1 order) -> Step 7 should show unavailable hint
 	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{']'}})
 	m = next.(Model)
-	if !strings.Contains(m.View(), "Sailfish OS") || !strings.Contains(m.View(), "Unavailable") {
-		t.Error("expected Sailfish OS switch and unavailable hint on Step 7")
+	if !strings.Contains(m.View(), "FuriOS") || !strings.Contains(m.View(), "Unavailable") {
+		t.Error("expected FuriOS switch and unavailable hint on Step 7")
 	}
+
+	// Open & close Rescue menu (x)
+	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'x'}})
+	m = next.(Model)
+	if !strings.Contains(m.View(), "Rescue & Bug-Report Tools") {
+		t.Error("expected Rescue menu on 'x'")
+	}
+	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	m = next.(Model)
 
 	// Cycle theme (t) -> Niflheim Dusk
 	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'t'}})
