@@ -1,4 +1,4 @@
-"""Logic behind the installer menu. Everything here only reads."""
+"""Checks behind the installer menu. Everything here only reads."""
 import hashlib
 import json
 import os
@@ -52,6 +52,9 @@ def check_phone(run=run):
         msgs = [f"Phone is in fastboot. Product: {product or 'unknown'}"]
         if product != PRODUCT:
             return False, msgs + [f"This is not a Nothing Phone (2a) (expected {PRODUCT}). Stop."]
+        # "yes" means fastbootd, the recovery-side fastboot. The flash scripts start from the bootloader.
+        if fastboot_var("is-userspace", run(["fastboot", "getvar", "is-userspace"])) == "yes":
+            return False, msgs + ["The phone is in fastbootd. Run: fastboot reboot bootloader"]
         if unlocked != "yes":
             return False, msgs + ["The bootloader is locked. It must be unlocked first (this erases the phone)."]
         return True, msgs + ["Bootloader is unlocked."]
@@ -103,7 +106,7 @@ def plan(distro):
     for number, step in enumerate(distro["plan"], 1):
         mark = "built" if step["built"] else "NOT BUILT YET"
         lines.append(f"{number}. {step['text']}  [{mark}]")
-    lines += ["", "Writes only to slot A and userdata. Never preloader or lk."]
+    lines += ["", "Writes only to slot A, userdata and, for the stock base, the logical partitions. Never preloader or lk."]
     return lines
 
 

@@ -55,7 +55,7 @@ the IMEI: keep them off shared or cloud storage unless encrypted.
 | 20 | Choose how much space the system gets (now 8 GB) | Later | Build script variable |
 | 21 | Choose the desktop (Phosh, Plasma Mobile) | Later | |
 | 22 | Preset Wi-Fi, language, keyboard, time zone | Later | |
-| 23 | Ready-made images so users need not build them | Later | Needs publishing kernel and images |
+| 23 | Ready-made images so users need not build them | Later | Kernel files are published, system images are not |
 | 24 | Run on Windows or macOS | Later | |
 | 25 | Keep two systems installed at once | Unsure | Both slots share `userdata` |
 
