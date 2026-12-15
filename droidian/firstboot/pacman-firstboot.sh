@@ -35,6 +35,9 @@ step "drivers and fixes" sh "$d/install.sh"
 # The image is built small. The startup image cannot grow it on this phone's storage.
 step "grow userdata" python3 "$d/grow-userdata.py"
 
+# Lets the installer's check, which logs in as the normal user, read the system logs.
+step "log access" usermod -aG systemd-journal droidian
+
 # Never run twice, whatever happened: a restart loop is worse than a missing fix.
 systemctl disable pacman-firstboot.service
 if [ -z "$failed" ]; then echo "all steps worked"; rm -rf "$d"; else echo "kept $d for debugging"; fi

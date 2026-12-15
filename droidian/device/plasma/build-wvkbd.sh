@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -e
 sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/debian.sources
 apt-get -qq update >/dev/null

@@ -17,6 +17,8 @@ from pathlib import Path
 import core
 import firstboot
 import flash
+import phone
+import scan
 
 # Choices for the next image build. Kept in memory only.
 SETTINGS = {}
@@ -63,6 +65,25 @@ def outside_menu(work):
         input("\nPress Enter to return to the menu.")
 
 
+def look(win):
+    """Scan the phone, saying so because it can take a few seconds."""
+    win.erase()
+    put(win, 0, 1, "Looking at the phone...", curses.A_BOLD)
+    win.refresh()
+    try:
+        return scan.scan()
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return {"mode": "none", "system": None, "detail": str(error), "guess": [], "seen": ""}
+
+
+def phone_mode():
+    def work():
+        system = scan.recall()[0]
+        ready = phone.to_bootloader(default_user=scan.USERS.get(system, "droidian"))
+        return ["The phone is ready to install." if ready else "The phone is not in the bootloader."]
+    return outside_menu(work)
+
+
 def setup(distro):
     """Ask for the password and SSH choices used by the next image build."""
     def ask():
@@ -105,11 +126,13 @@ def build(distro):
     return outside_menu(work)
 
 
-def do_install(distro, mode, dry):
+def do_install(distro, mode, dry, system=None):
     def work():
         log = flash.new_log("dry-run" if dry else "install")
         print(f"{mode['name']}\n{mode['about']}\nLog: {log}\n")
         if not dry:
+            if not phone.to_bootloader(default_user=scan.USERS.get(system, "droidian")):
+                return ["Nothing was written: the phone is not in the bootloader."]
             ok, messages = flash.preflight(distro, mode)
             print("\n".join(messages))
             if not ok:
@@ -119,6 +142,8 @@ def do_install(distro, mode, dry):
             return [f"Stopped with an error. See {log}"]
         if dry:
             return [f"Dry run finished; nothing was written. Log: {log}"]
+        if "leaves" in mode:
+            scan.remember(mode["leaves"])
         if input("\nRestart the phone now and watch it start? [Y/n] ").strip().lower() != "n":
             subprocess.run(["fastboot", "reboot"])
             return follow(distro)
@@ -148,19 +173,56 @@ def install(win, distro):
     if not core.ready_to_install(distro):
         return ["Installing is not available yet.", "",
                 "The steps marked NOT BUILT YET in the plan must be built first."]
-    names = [m["name"] for m in flash.modes(distro)]
-    pick = menu(win, f"{distro['name']}: what to do", names, "enter select   q back")
+    found = look(win)
+    system = found["system"]
+    if not system:
+        keys = found["guess"] or list(scan.SYSTEMS)
+        pick = menu(win, "What is on the phone right now?",
+                    [scan.SYSTEMS[k] for k in keys] + ["I don't know"],
+                    "enter select   q back", note=scan.describe(found))
+        if pick is None:
+            return None
+        if pick < len(keys):
+            system = keys[pick]
+            scan.remember(system)
+    modes = flash.modes(distro)
+    fits = [scan.fit(m, system) for m in modes]
+    names = [m["name"] + (f"  [{f}]" if f else "") for m, f in zip(modes, fits)]
+    pick = menu(win, f"{distro['name']}: what to do", names, "enter select   q back",
+                at=fits.index("recommended") if "recommended" in fits else 0,
+                note=scan.describe({**found, "system": system}))
     if pick is None:
         return None
-    mode = flash.modes(distro)[pick]
+    mode = modes[pick]
     how = menu(win, mode["about"], ["Dry run: show every command, write nothing",
                                     "Do it: write to the phone (each script asks for YES)"],
                "enter select   q back")
-    return None if how is None else do_install(distro, mode, dry=how == 0)
+    if how is None:
+        return None
+    if how == 1 and fits[pick] == "not suitable":
+        return [f"Not done. This does not fit {scan.SYSTEMS[system]}:",
+                "its startup files are Android's, so the phone would not start.",
+                "Choose the mode marked [recommended].",
+                "", "If that system is wrong, choose 'Scan the phone'."]
+    return do_install(distro, mode, dry=how == 0, system=system)
+
+
+def rescan(win):
+    """Scan, and let the person correct the answer."""
+    found = look(win)
+    keys = list(scan.SYSTEMS)
+    pick = menu(win, "Scan result. Correct the system if it is wrong.",
+                ["Keep this"] + [scan.SYSTEMS[k] for k in keys], "enter select   q back",
+                note=scan.describe(found))
+    if pick:
+        scan.remember(keys[pick - 1])
+    return None
 
 
 ACTIONS = [
     ("Check computer and phone", lambda w, d: check_computer()),
+    ("Scan the phone", lambda w, d: rescan(w)),
+    ("Get the phone ready (find its mode)", lambda w, d: phone_mode()),
     ("Check downloaded files", lambda w, d: check_files(d)),
     ("Show the install plan", lambda w, d: core.plan(d)),
     ("Set password and SSH", lambda w, d: setup(d)),
@@ -179,11 +241,12 @@ def put(win, y, x, text, attr=0):
             pass
 
 
-def menu(win, title, items, footer, at=0):
+def menu(win, title, items, footer, at=0, note=""):
     """Return the chosen index, or None to go back."""
     while True:
         win.erase()
         put(win, 0, 1, title, curses.A_BOLD)
+        put(win, 1, 1, note)
         room = max(1, win.getmaxyx()[0] - 4)
         top = max(0, at - room + 1)
         for row, item in enumerate(items[top:top + room]):
@@ -236,10 +299,11 @@ def app(win):
         if pick is None:
             return
         distro = distros[pick]
-        act = 0
+        act, found = 0, look(win)
         while True:
             act = menu(win, f"{distro['name']}: {distro['about']}",
-                       [name for name, _ in ACTIONS], "enter select   q back", act or 0)
+                       [name for name, _ in ACTIONS], "enter select   q back", act or 0,
+                       note=scan.describe(found))
             if act is None:
                 break
             name, function = ACTIONS[act]
@@ -249,6 +313,9 @@ def app(win):
             result = function(win, distro)
             if result is not None:
                 show(win, f"{distro['name']}: {name}", result)
+            if name in ("Scan the phone", "Get the phone ready (find its mode)", "Install",
+                        "Watch the phone and check it"):
+                found = look(win)
 
 
 if __name__ == "__main__":

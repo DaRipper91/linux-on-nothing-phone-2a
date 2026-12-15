@@ -5,6 +5,8 @@ from pathlib import Path
 import core
 import firstboot
 import flash
+import phone as modes
+import scan
 
 
 def fake(answers):
@@ -89,5 +91,64 @@ said = []
 times = iter(range(0, 10000, 5))
 assert not firstboot.watch(1, said.append, lambda h, p: False, lambda s: None, lambda: next(times))
 assert firstboot.watch(1, said.append, lambda h, p: p == 22, lambda s: None, lambda: 0)
+
+def state(fast="", adb="", userspace="no", device="", ssh=False):
+    return (fake({"fastboot devices": fast, "adb devices": "List of devices attached\n" + adb,
+                  "fastboot getvar is-userspace": f"is-userspace: {userspace}\n",
+                  "adb shell getprop ro.product.device": device}),
+            lambda host, port: ssh and port == 22)
+
+
+assert modes.detect(*state(fast="x\tfastboot\n")) == "bootloader"
+assert modes.detect(*state(fast="x\tfastboot\n", userspace="yes")) == "fastbootd"
+assert modes.detect(*state(adb="x\tdevice\n")) == "android"
+assert modes.detect(*state(adb="x\trecovery\n")) == "recovery"
+assert modes.detect(*state(adb="x\tunauthorized\n")) == "unauthorized"
+assert modes.detect(*state(adb="x\tdevice\ny\tdevice\n")) == "several"
+assert modes.detect(*state(ssh=True)) == "linux"
+assert modes.detect(*state()) == "none"
+
+sent = []
+def move(answer="y", **kw):
+    sent.clear()
+    return modes.to_bootloader(*state(**kw), ask=lambda q: answer, say=lambda t: None,
+                               call=sent.append, wait=lambda: True)
+
+assert move(adb="x\tdevice\n", device="Pacman\n") and sent == [["adb", "reboot", "bootloader"]]
+assert not move(adb="x\tdevice\n", device="blazer\n") and not sent      # another phone
+assert not move(answer="n", adb="x\tdevice\n", device="Pacman\n") and not sent
+assert move(fast="x\tfastboot\n", userspace="yes") and sent == [["fastboot", "reboot", "bootloader"]]
+up = iter([True, False])                       # answers, then goes down to restart
+assert modes.to_bootloader(state()[0], lambda h, p: next(up), ask=lambda q: "y", say=lambda t: None,
+                           call=sent.append, wait=lambda: True, sleep=lambda s: None)
+assert sent[-1][0] == "ssh"
+said = []                                      # still answering: the login was refused
+assert not modes.to_bootloader(*state(ssh=True), ask=lambda q: "y", say=said.append,
+                               call=sent.append, wait=lambda: False, sleep=lambda s: None)
+assert any("refused" in line for line in said)
+
+assert scan.from_release('ID=sailfishos\nNAME="Sailfish OS"\n') == "sailfish"
+assert scan.from_release("ID=droidian\nID_LIKE=debian\n") == "droidian"
+assert scan.from_release("ID=ubuntu\n") == "ubuntu-touch"
+assert scan.from_release("") is None
+assert scan.from_banner("SSH-2.0-OpenSSH_10.3") == ["sailfish", "arch"]
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+
+    def look_at(seen_state, release="", banner=""):
+        return scan.scan(*seen_state, release=lambda: release, banner=lambda: banner, root=root)
+
+    assert look_at(state(fast="x\tfastboot\n"))["system"] is None              # nothing remembered
+    found = look_at(state(ssh=True), release="ID=sailfishos\n")
+    assert found["system"] == "sailfish" and not found["seen"]
+    found = look_at(state(fast="x\tfastboot\n"))                               # remembered
+    assert found["system"] == "sailfish" and found["seen"]
+    assert look_at(state(ssh=True), banner="SSH-2.0-OpenSSH_9 Debian-1")["system"] is None
+    droidian_modes = flash.modes(distros[0])
+    assert [scan.fit(m, "nothing-os") for m in droidian_modes] == [
+        "not suitable", "recommended", "not suitable", ""]
+    assert scan.fit(droidian_modes[0], "sailfish") == "recommended"
+    assert scan.fit(droidian_modes[0], None) == ""
 
 print("all checks passed")

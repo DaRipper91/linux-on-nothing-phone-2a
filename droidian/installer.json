@@ -61,7 +61,19 @@
           "rootfs",
           "{image}"
         ]
-      ]
+      ],
+      "recommended": [
+        "droidian",
+        "sailfish",
+        "ubuntu-touch",
+        "furios",
+        "arch"
+      ],
+      "not_for": [
+        "nothing-os",
+        "android"
+      ],
+      "leaves": "droidian"
     },
     {
       "name": "Full install, starting from stock Nothing OS",
@@ -83,7 +95,12 @@
           "rootfs",
           "{image}"
         ]
-      ]
+      ],
+      "recommended": [
+        "nothing-os",
+        "android"
+      ],
+      "leaves": "droidian"
     },
     {
       "name": "Repair the startup files",
@@ -93,6 +110,10 @@
           "droidian/scripts/40-flash.sh",
           "kernel"
         ]
+      ],
+      "not_for": [
+        "nothing-os",
+        "android"
       ]
     },
     {
@@ -106,7 +127,8 @@
           "droidian/scripts/45-flash-stock.sh",
           "os"
         ]
-      ]
+      ],
+      "leaves": "nothing-os"
     }
   ]
 }
