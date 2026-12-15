@@ -114,6 +114,13 @@
       $("st-img").style.color = cur.imageBuilt ? "var(--safe)" : "var(--muted)";
       $("st-ready").textContent = cur.ready ? "READY" : "WIP";
       $("st-ready").style.color = cur.ready ? "var(--safe)" : "var(--warn)";
+      $("st-next").textContent = cur.nextStepMsg || "--";
+      $("st-next-wrap").onclick = () => {
+        if (cur.nextStepNum >= 1 && cur.nextStepNum <= actions.length) {
+          selectedActionIdx = cur.nextStepNum - 1;
+          renderActions();
+        }
+      };
     }
   }
 
@@ -379,7 +386,13 @@
 
   function bindEvents() {
     $("btn-rescan").onclick = doRescan;
+    $("btn-fetch").onclick = async () => {
+      const cur = currentDistro();
+      if (!cur) return;
+      try { await api().StartFetchFiles(cur.folder); } catch (err) { appendTerm(String(err), "t-err"); }
+    };
     $("btn-set-os").onclick = openSetOSModal;
+    $("btn-unlock").onclick = () => openModal("modal-unlock");
     $("btn-rescue").onclick = openRescueModal;
     $("btn-help").onclick = () => openModal("modal-help");
     $("btn-run-selected").onclick = runSelectedAction;
@@ -408,7 +421,8 @@
           $("setup-ssh").checked,
           $("setup-pass").value,
           $("setup-confirm").value,
-          $("setup-key-path").value.trim()
+          $("setup-key-path").value.trim(),
+          Number($("setup-size").value || 8)
         );
         closeModals();
         appendTerm("\n=== Session Password & SSH ===", "t-cmd");
@@ -483,6 +497,31 @@
         appendTerm(String(err), "t-err");
       }
       setBusyUI(false, "Ready");
+    };
+
+    $("btn-r-verify-backup").onclick = async () => {
+      try {
+        const list = await api().ListBackups();
+        if (!list.length) {
+          appendTerm("\nNo partition backups with SHA256SUMS found under workshop/backup/.", "t-warn");
+          return;
+        }
+        closeModals();
+        setBusyUI(true, `Verifying backup ${list[0].name}...`);
+        const res = await api().VerifyBackup(list[0].name);
+        appendTerm("\n=== Partition Backup Verification ===", "t-cmd");
+        appendTerm(res.lines.join("\n"), res.ok ? "t-ok" : "t-warn");
+        setProgress(100);
+        setBusyUI(false, res.ok ? "✓ Backup verified" : "⚠ Backup verification finished with warnings");
+      } catch (err) {
+        appendTerm(String(err), "t-err");
+        setBusyUI(false, "Ready");
+      }
+    };
+
+    $("btn-r-backup-dry").onclick = async () => {
+      closeModals();
+      try { await api().StartPartitionBackup(true, false, ""); } catch (err) { appendTerm(String(err), "t-err"); }
     };
 
     $("btn-r-report").onclick = async () => {

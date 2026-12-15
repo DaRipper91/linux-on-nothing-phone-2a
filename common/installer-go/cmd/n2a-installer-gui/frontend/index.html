@@ -46,7 +46,9 @@
           </div>
         </div>
         <button class="btn btn-ghost" id="btn-rescan" title="Rescan USB phone">Rescan</button>
+        <button class="btn btn-ghost" id="btn-fetch" title="Download & SHA-256 verify missing pinned files">Download Files</button>
         <button class="btn btn-ghost" id="btn-set-os" title="Override remembered phone OS">Set OS</button>
+        <button class="btn btn-ghost" id="btn-unlock" title="Step-by-step Bootloader Unlock Guide">Unlock Guide</button>
         <button class="btn btn-ghost" id="btn-rescue" title="Rescue Telnet, Crash Logs & Bug Report">Rescue &amp; Logs</button>
         <button class="btn btn-ghost" id="btn-theme" title="Toggle Nothing Dark / Niflheim Dusk">Theme</button>
         <button class="btn btn-ghost" id="btn-help" title="Hardware buttons & safety cheat sheet">? Help</button>
@@ -59,6 +61,7 @@
       <div class="status-chip"><span class="k">IMAGE</span> <span class="v" id="st-img">checking...</span></div>
       <div class="status-chip"><span class="k">DISK FREE</span> <span class="v" id="st-disk">-- GiB</span></div>
       <div class="status-chip"><span class="k">INSTALLER</span> <span class="v" id="st-ready">--</span></div>
+      <div class="status-chip" style="cursor:pointer" id="st-next-wrap" title="Click to jump to the next recommended step"><span class="k">NEXT</span> <span class="v" id="st-next" style="color:var(--brand)">--</span></div>
       <div class="status-spacer"></div>
       <div class="status-path" id="st-workroot"></div>
     </div>
@@ -169,6 +172,16 @@
         <label class="check-field">
           <input type="checkbox" id="setup-ssh" checked />
           <span>Enable SSH server on the phone (<code>10.15.19.82</code>)</span>
+        </label>
+        <label class="field">
+          <span>System image size (<code>ROOTFS_SIZE</code> — outer image auto-sized +4 GB)</span>
+          <select id="setup-size">
+            <option value="8" selected>8 GB (default — grows later via Step 10)</option>
+            <option value="12">12 GB</option>
+            <option value="16">16 GB</option>
+            <option value="24">24 GB</option>
+            <option value="32">32 GB</option>
+          </select>
         </label>
         <label class="field">
           <span>Optional extra SSH public key (installer key is always added)</span>
@@ -297,6 +310,8 @@
         <div class="rescue-actions">
           <button class="btn btn-secondary" id="btn-r-telnet">Open Rescue Telnet (192.168.2.15)</button>
           <button class="btn btn-secondary" id="btn-r-crash">Pull Scrubbed Crash Logs (SSH)</button>
+          <button class="btn btn-secondary" id="btn-r-verify-backup">Verify Latest Backup</button>
+          <button class="btn btn-secondary" id="btn-r-backup-dry">Backup Partitions (Dry Run)</button>
           <button class="btn btn-primary" id="btn-r-report">Export Scrubbed Bug Report</button>
         </div>
         <div class="logs-split">
@@ -336,6 +351,7 @@
             <li><strong>Force power off:</strong> Hold <code>Power</code> ~10 seconds</li>
             <li><strong>Bootloader (fastboot):</strong> Phone off, hold <code>Volume Down + Power</code> with USB plugged in</li>
             <li><strong>Stuck / boot-looping:</strong> Hold <code>Volume Down + Power</code> until Fastboot stays (choose Fastboot, not Recovery)</li>
+            <li><strong>Startup / rescue shell:</strong> <code>reboot bootloader</code> is ignored there — use hardware buttons</li>
             <li><strong>USB SSH:</strong> <code>ssh droidian@10.15.19.82</code></li>
             <li><strong>Rescue shell:</strong> <code>telnet 192.168.2.15</code></li>
           </ul>
@@ -349,6 +365,27 @@
       </div>
       <div class="modal-foot">
         <button class="btn btn-primary" data-close>Got It</button>
+      </div>
+    </div>
+
+    <!-- Guided Bootloader Unlock Modal -->
+    <div class="modal modal-wide hidden" id="modal-unlock">
+      <div class="modal-head">
+        <h3>⚠ Nothing Phone (2a) — Bootloader Unlock Guide</h3>
+        <button class="btn-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="err-inline">WARNING: Unlocking the bootloader erases ALL Android apps, photos, and data. Copy personal files off the phone first.</div>
+        <ol style="padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
+          <li>In Nothing OS: <strong>Settings → About phone</strong> → tap <strong>Build number</strong> 7 times to unlock Developer options.</li>
+          <li>Go to <strong>Settings → System → Developer options</strong> and turn ON <strong>OEM unlocking</strong> and <strong>USB debugging</strong>.</li>
+          <li>Connect a data-capable USB cable and enter Bootloader mode via Step 3 (or power off and hold <code>Volume Down + Power</code>). <em>Note: <code>reboot bootloader</code> is ignored from the Linux startup shell — use buttons.</em></li>
+          <li>Verify product <code>k6886v1_64</code> in Step 1, then run <code>fastboot flashing unlock</code> and confirm on the phone screen with Volume + Power.</li>
+          <li><strong>Never relock the bootloader</strong> while Linux images are installed. Once in Linux/root, back up <code>nvram</code>, <code>nvdata</code>, <code>nvcfg</code>, <code>protect1</code>, and <code>protect2</code> (IMEI &amp; radio calibration).</li>
+        </ol>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" data-close>Understood</button>
       </div>
     </div>
   </div>

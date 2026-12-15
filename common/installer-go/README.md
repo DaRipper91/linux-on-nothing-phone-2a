@@ -49,11 +49,21 @@ sh common/installer-go/add-to-menu.sh
 - `[` / `]`: switch distro
 - `t`: cycle themes (`nothing-dark`, `niflheim-dusk`, `high-contrast`, `plain`)
 - `r`: rescan connected phone
+- `f`: download & SHA-256 verify missing pinned files (Droidian rootfs, devtools, boot images)
+- `u`: open Guided Bootloader Unlock modal
 - `l`: open in-TUI log browser (`workshop/logs/`)
-- `x`: open Rescue & Bug-Report submenu (Rescue Telnet `192.168.2.15`, SSH crash-log pull, scrubbed bug-report bundle, quick boot repair)
+- `x`: open Rescue, Backup & Bug-Report submenu (Rescue Telnet `192.168.2.15`, SSH crash-log pull, SHA-256 partition backup verification, dry-run partition backup via `05-backup-partitions.sh`, scrubbed bug-report bundle, quick boot repair)
 - `?`: open Hardware & Safety Cheat Sheet modal
-- `Enter`: run selected step (Build and Dry Run/Flash stream live inside the TUI with progress bars & in-TUI `YES` confirmation modal)
+- `Enter`: run selected step (Step 6 lets you pick `8–32 GB` `ROOTFS_SIZE`; Build and Dry Run/Flash stream live inside the TUI with progress bars & in-TUI `YES` confirmation modal)
 - `q` / `Esc`: back / cancel / quit
+
+## Cross-Arch Release Builds
+
+```sh
+sh common/installer-go/build-release.sh
+```
+
+Builds stripped `linux/arm64` and `linux/amd64` static TUI binaries plus the native Wails GUI binary and `SHA256SUMS` into `workshop/build/go-release/`.
 
 ## Test
 

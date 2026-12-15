@@ -74,10 +74,10 @@ func TestAppStateActionsSetupAndSafetyGuards(t *testing.T) {
 	}
 
 	// Setup password & SSH
-	if _, err := app.ConfigureSetup(true, "1234", "9999", ""); err == nil {
+	if _, err := app.ConfigureSetup(true, "1234", "9999", "", 8); err == nil {
 		t.Fatal("expected mismatched passwords to fail")
 	}
-	notes, err := app.ConfigureSetup(true, "1234", "1234", "")
+	notes, err := app.ConfigureSetup(true, "1234", "1234", "", 16)
 	if err != nil || len(notes) < 2 {
 		t.Fatalf("ConfigureSetup short: notes=%v err=%v", notes, err)
 	}
@@ -105,6 +105,14 @@ func TestAppStateActionsSetupAndSafetyGuards(t *testing.T) {
 	// Path traversal attempt stays confined to workshop/logs/
 	if _, err := app.ReadLog("../../etc/passwd"); err == nil {
 		t.Fatal("expected path traversal ReadLog to fail")
+	}
+
+	// Real partition backup without explicit YES confirmation must be refused in backend (PR #25 review finding #4)
+	if err := app.StartPartitionBackup(false, false, ""); err == nil {
+		t.Fatal("expected real partition backup without YES confirmation to be refused")
+	}
+	if err := app.StartPartitionBackup(false, false, "yes"); err == nil {
+		t.Fatal("expected lowercase 'yes' to be refused for real partition backup")
 	}
 
 	mu.Lock()

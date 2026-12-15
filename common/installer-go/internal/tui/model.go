@@ -17,7 +17,9 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
+	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/backup"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/core"
+	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/fetch"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/firstboot"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/flash"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/rescue"
@@ -41,6 +43,7 @@ const (
 	screenRescueMenu
 	screenConfirmYES
 	screenPostFlashReboot
+	screenUnlockGuide
 )
 
 // Options controls startup flags for the TUI.
@@ -155,12 +158,13 @@ type Model struct {
 
 	// Setup form state
 	setupSSH      bool
+	setupSizeIdx  int // index into setup.AllowedRootfsSizes
 	setupPass     textinput.Model
 	setupConfirm  textinput.Model
 	setupKeyInput textinput.Model
 	setupDiscKeys []string
 	setupKeyIdx   int
-	setupFocus    int // 0=SSH, 1=Pass, 2=Confirm, 3=Key, 4=Save
+	setupFocus    int // 0=SSH, 1=Size, 2=Pass, 3=Confirm, 4=Key, 5=Save
 	setupErr      string
 
 	// Log picker state
@@ -682,22 +686,31 @@ func (m *Model) openScanFix() {
 }
 
 func (m *Model) openRescueMenu() {
-	m.subTitle = "Rescue & Bug-Report Tools"
-	m.subNote = fmt.Sprintf("Phone mode: %s · Logs dir: %s", m.phone.Mode, filepath.Join(m.workRoot, "logs"))
+	backups := backup.ListBackups(m.workRoot)
+	bNote := "none found"
+	if len(backups) > 0 {
+		bNote = fmt.Sprintf("%d found (latest: %s)", len(backups), backups[0].Name)
+	}
+	m.subTitle = "Rescue, Backup & Bug-Report Tools"
+	m.subNote = fmt.Sprintf("Phone: %s · Backups: %s · Logs: %s", m.phone.Mode, bNote, filepath.Join(m.workRoot, "logs"))
 	m.subItems = []string{
 		"Open Rescue Telnet shell (192.168.2.15)",
 		"Pull crash & boot logs over SSH (pstore + journalctl)",
 		"Export scrubbed bug-report bundle (for XDA / GitHub)",
+		"Verify latest partition backup (SHA-256 + IMEI check)",
+		"Run partition backup (Dry Run via 05-backup-partitions.sh)",
 		"Quick Repair startup files (slot a — keeps userdata)",
 	}
-	m.subKeys = []string{"telnet", "crash", "report", "repair"}
+	m.subKeys = []string{"telnet", "crash", "report", "verify-backup", "backup-dry", "repair"}
 	m.subAbouts = []string{
 		"Connects to the initramfs rescue shell at telnet 192.168.2.15 when a startup image cannot boot.",
 		"Reads /sys/fs/pstore, journalctl -b -p err, and dmesg over USB SSH (10.15.19.82), scrubs identifiers, and saves to workshop/logs/.",
 		"Bundles host tool status, disk space, phone-system.json, and up to 3 latest logs with MAC/IMEI/serial/IPs scrubbed.",
+		"Verifies SHA256SUMS of the newest backup under workshop/backup/, checks all 7 IMEI/radio identity partitions, and flags preloader/lk as copy-only.",
+		"Runs droidian/scripts/05-backup-partitions.sh with DRY_RUN=1 (requires adb root or recovery) to preview what would be backed up.",
 		"Jumps straight to Droidian's 'Repair the startup files' mode (rewrites boot/init_boot/vendor_boot/vbmeta on slot a, keeps your data).",
 	}
-	m.subBadges = []string{"SAFE", "SAFE", "PC ONLY", "WRITES PHONE"}
+	m.subBadges = []string{"SAFE", "SAFE", "PC ONLY", "SAFE", "SAFE", "WRITES PHONE"}
 	m.subCursor = 0
 	m.screen = screenRescueMenu
 }
@@ -818,7 +831,7 @@ func (m *Model) openSetupForm() {
 		m.setupKeyInput.Placeholder = fmt.Sprintf("Tab cycles discovered keys (%d found) or type path", len(m.setupDiscKeys))
 	}
 	m.setupErr = ""
-	m.setupFocus = 1
+	m.setupFocus = 2
 	m.updateSetupFocus()
 	m.screen = screenSetupForm
 }
@@ -828,11 +841,11 @@ func (m *Model) updateSetupFocus() {
 	m.setupConfirm.Blur()
 	m.setupKeyInput.Blur()
 	switch m.setupFocus {
-	case 1:
-		m.setupPass.Focus()
 	case 2:
-		m.setupConfirm.Focus()
+		m.setupPass.Focus()
 	case 3:
+		m.setupConfirm.Focus()
+	case 4:
 		m.setupKeyInput.Focus()
 	}
 }
@@ -1035,8 +1048,8 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 
-	case screenHelp:
-		if k == "esc" || k == "q" || k == "?" || k == "enter" {
+	case screenHelp, screenUnlockGuide:
+		if k == "esc" || k == "q" || k == "?" || k == "u" || k == "enter" {
 			m.screen = screenMain
 		}
 		return m, nil
@@ -1107,6 +1120,10 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, m.scanCmd()
 	case "l":
 		m.openLogPicker()
+	case "f":
+		return m, m.startFetchFiles()
+	case "u":
+		m.screen = screenUnlockGuide
 	case "x":
 		m.openRescueMenu()
 	case "?":
@@ -1188,6 +1205,44 @@ func (m Model) handleSubMenuKey(k string) (tea.Model, tea.Cmd) {
 					m.openViewer("Scrubbed Bug Report", lines)
 				}
 				return m, nil
+			case "verify-backup":
+				m.screen = screenMain
+				backups := backup.ListBackups(m.workRoot)
+				if len(backups) == 0 {
+					m.openViewer("Partition Backups", []string{"No backups with SHA256SUMS found under " + filepath.Join(m.workRoot, "backup")})
+					return m, nil
+				}
+				m.busy = true
+				m.taskLabel = "Verifying backup " + backups[0].Name + "..."
+				dir := backups[0].Path
+				return m, func() tea.Msg {
+					res := backup.VerifyBackup(dir, nil)
+					return checkDoneMsg{title: "Backup verification", lines: res.Lines, key: "rescue"}
+				}
+			case "backup-dry":
+				m.screen = screenMain
+				cmd, env := backup.BackupCommand(m.repo, m.workRoot, true, false)
+				ctx, cancel := context.WithCancel(context.Background())
+				m.taskCancel = cancel
+				m.busy = true
+				m.taskLabel = "Partition backup Dry Run (05-backup-partitions.sh)..."
+				ch := make(chan tea.Msg, 64)
+				m.progressCh = ch
+				root := m.workRoot
+				go func() {
+					defer close(ch)
+					logPath, _ := flash.NewLog("backup-dry", root)
+					var lines []string
+					code := stream.RunPTY(ctx, [][]string{cmd}, env, "DRY_RUN=1 ", logPath, func(ev stream.Event) {
+						if ev.Line != "" {
+							lines = append(lines, ev.Line)
+							ch <- progressUpdateMsg{logLine: ev.Line}
+						}
+					})
+					head := fmt.Sprintf("Backup dry run finished (exit %d). Log: %s", code, logPath)
+					ch <- taskFinishedMsg{key: "rescue", title: "Partition backup (Dry Run)", lines: append([]string{head, ""}, lines...), openLog: true}
+				}()
+				return m, tea.Batch(m.prog.SetPercent(0), waitProgressMsg(ch))
 			case "repair":
 				d := m.currentDistro()
 				for _, mode := range d.Modes {
@@ -1276,15 +1331,15 @@ func (m Model) handleSetupFormKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.screen = screenMain
 		return m, nil
 	case "up", "shift+tab":
-		m.setupFocus = (m.setupFocus - 1 + 5) % 5
+		m.setupFocus = (m.setupFocus - 1 + 6) % 6
 		m.updateSetupFocus()
 		return m, nil
 	case "down":
-		m.setupFocus = (m.setupFocus + 1) % 5
+		m.setupFocus = (m.setupFocus + 1) % 6
 		m.updateSetupFocus()
 		return m, nil
 	case "tab":
-		if m.setupFocus == 3 && len(m.setupDiscKeys) > 0 {
+		if m.setupFocus == 4 && len(m.setupDiscKeys) > 0 {
 			m.setupKeyIdx = (m.setupKeyIdx + 1) % (len(m.setupDiscKeys) + 1)
 			if m.setupKeyIdx < len(m.setupDiscKeys) {
 				m.setupKeyInput.SetValue(m.setupDiscKeys[m.setupKeyIdx])
@@ -1293,7 +1348,7 @@ func (m Model) handleSetupFormKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			}
 			return m, nil
 		}
-		m.setupFocus = (m.setupFocus + 1) % 5
+		m.setupFocus = (m.setupFocus + 1) % 6
 		m.updateSetupFocus()
 		return m, nil
 	case " ":
@@ -1301,12 +1356,20 @@ func (m Model) handleSetupFormKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.setupSSH = !m.setupSSH
 			return m, nil
 		}
+		if m.setupFocus == 1 {
+			m.setupSizeIdx = (m.setupSizeIdx + 1) % len(setup.AllowedRootfsSizes)
+			return m, nil
+		}
 	case "enter":
 		if m.setupFocus == 0 {
 			m.setupSSH = !m.setupSSH
 			return m, nil
 		}
-		if m.setupFocus < 4 {
+		if m.setupFocus == 1 {
+			m.setupSizeIdx = (m.setupSizeIdx + 1) % len(setup.AllowedRootfsSizes)
+			return m, nil
+		}
+		if m.setupFocus < 5 {
 			m.setupFocus++
 			m.updateSetupFocus()
 			return m, nil
@@ -1317,6 +1380,7 @@ func (m Model) handleSetupFormKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.setupPass.Value(),
 			m.setupConfirm.Value(),
 			m.setupKeyInput.Value(),
+			setup.AllowedRootfsSizes[m.setupSizeIdx],
 		)
 		if err != nil {
 			m.setupErr = err.Error()
@@ -1334,11 +1398,11 @@ func (m Model) handleSetupFormKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 	var cmd tea.Cmd
 	switch m.setupFocus {
-	case 1:
-		m.setupPass, cmd = m.setupPass.Update(msg)
 	case 2:
-		m.setupConfirm, cmd = m.setupConfirm.Update(msg)
+		m.setupPass, cmd = m.setupPass.Update(msg)
 	case 3:
+		m.setupConfirm, cmd = m.setupConfirm.Update(msg)
+	case 4:
 		m.setupKeyInput, cmd = m.setupKeyInput.Update(msg)
 	}
 	return m, cmd
@@ -1396,6 +1460,8 @@ func (m Model) View() string {
 	switch m.screen {
 	case screenHelp:
 		return m.renderHelpModal(th, w)
+	case screenUnlockGuide:
+		return m.renderUnlockGuideModal(th, w)
 	case screenConfirmYES:
 		return m.renderConfirmYES(th, w)
 	case screenPostFlashReboot:
@@ -1463,20 +1529,18 @@ func (m Model) renderMain(th Theme, w int) string {
 	if m.settings.Configured {
 		pwStyle = th.Success
 	}
+	imgBuilt := flash.ImageBuilt(d, m.workRoot)
 	imgText, imgColor := "not built yet", th.Subtext
-	if flash.ImageBuilt(d, m.workRoot) {
+	if imgBuilt {
 		imgText, imgColor = "built (on disk)", th.Success
 	}
-	stText, stColor := "WIP (needs standalone)", th.Warn
-	if core.ReadyToInstall(d) {
-		stText, stColor = "READY", th.Success
-	}
+	_, nextHint := NextRecommendedStep(d, m.settings, m.phone.Mode, imgBuilt)
 	strip := lipgloss.NewStyle().Padding(0, 2).Render(fmt.Sprintf(
-		"Distro [%d/%d] ([ / ] switch)  │  Password: %s  │  Image: %s  │  Status: %s",
+		"Distro [%d/%d] ([ / ])  │  Pass: %s  │  Img: %s  │  Next: %s",
 		m.distroIdx+1, len(m.distros),
 		lipgloss.NewStyle().Foreground(pwStyle).Render(m.settings.Summary()),
 		lipgloss.NewStyle().Foreground(imgColor).Render(imgText),
-		lipgloss.NewStyle().Foreground(stColor).Bold(true).Render(stText),
+		lipgloss.NewStyle().Foreground(th.Info).Bold(true).Render(nextHint),
 	))
 
 	leftW := 60
@@ -1566,7 +1630,7 @@ func (m Model) renderMain(th Theme, w int) string {
 	rightPane := lipgloss.JoinVertical(lipgloss.Left, hintCard, actCard)
 	body := lipgloss.JoinHorizontal(lipgloss.Top, leftPane, " ", rightPane)
 	footer := lipgloss.NewStyle().Foreground(th.Subtext).Padding(0, 2).Render(
-		"q quit  ·  t theme  ·  [ / ] distro  ·  r rescan  ·  l logs  ·  x rescue  ·  1-9/0 jump  ·  ? cheat sheet",
+		"q quit  ·  t theme  ·  [ / ] distro  ·  r rescan  ·  f fetch  ·  u unlock  ·  l logs  ·  x rescue  ·  ? help",
 	)
 	return lipgloss.JoinVertical(lipgloss.Left, banner, strip, body, footer)
 }
@@ -1667,26 +1731,28 @@ func (m Model) renderSetupForm(th Theme, w int) string {
 		errLine = lipgloss.NewStyle().Foreground(th.Danger).Bold(true).Render("  ✗ " + m.setupErr)
 	}
 	saveBtn := "[ Save settings for next build ]"
-	if m.setupFocus == 4 {
+	if m.setupFocus == 5 {
 		saveBtn = lipgloss.NewStyle().Background(th.Accent).Foreground(lipgloss.Color("#ffffff")).Bold(true).Render(" " + saveBtn + " ")
 	}
+	sizeGB := setup.AllowedRootfsSizes[m.setupSizeIdx]
 	lines := []string{
 		lipgloss.NewStyle().Bold(true).Render("SESSION BUILD SETTINGS (Step 6)"),
 		lipgloss.NewStyle().Foreground(th.Subtext).Render(fmt.Sprintf("Current: %s · Stored in memory until Step 7 builds userdata.sparse.img.", m.settings.Summary())),
 		lipgloss.NewStyle().Foreground(th.Subtext).Render("Rule: digits are easiest on the phone lock screen; passwords < 6 chars force SSH key-only login."),
 		"",
 		fmt.Sprintf("%sSSH server on phone (Space/Enter toggle): %s", mark(0), lipgloss.NewStyle().Bold(true).Render(sshVal)),
-		fmt.Sprintf("%sNew password:      %s", mark(1), m.setupPass.View()),
-		fmt.Sprintf("%sConfirm password:  %s", mark(2), m.setupConfirm.View()),
+		fmt.Sprintf("%sSystem image size (Space/Enter cycle):    %s", mark(1), lipgloss.NewStyle().Bold(true).Render(fmt.Sprintf("%d GB (outer image: %d GB)", sizeGB, sizeGB+4))),
+		fmt.Sprintf("%sNew password:      %s", mark(2), m.setupPass.View()),
+		fmt.Sprintf("%sConfirm password:  %s", mark(3), m.setupConfirm.View()),
 	}
 	if warnLine != "" {
 		lines = append(lines, warnLine)
 	}
 	lines = append(lines,
-		fmt.Sprintf("%sExtra SSH .pub key: %s", mark(3), m.setupKeyInput.View()),
+		fmt.Sprintf("%sExtra SSH .pub key: %s", mark(4), m.setupKeyInput.View()),
 		lipgloss.NewStyle().Foreground(th.Subtext).Render(fmt.Sprintf("  (Installer key %s.pub is always included automatically; Tab cycles ~/.ssh/*.pub)", firstboot.KeyPath(m.workRoot))),
 		"",
-		mark(4)+saveBtn,
+		mark(5)+saveBtn,
 	)
 	if errLine != "" {
 		lines = append(lines, "", errLine)
@@ -1737,6 +1803,7 @@ func (m Model) renderHelpModal(th Theme, w int) string {
 				"Hardware Button Combos (pacman / MT6886):\n" +
 				"  • Bootloader mode : Power off, hold Volume Down + Power with USB connected\n" +
 				"  • Stuck / looping : Hold Volume Down + Power until Fastboot stays (not Recovery)\n" +
+				"  • Startup shell   : 'reboot bootloader' is ignored there — use Volume Down + Power\n" +
 				"  • Rescue shell    : telnet 192.168.2.15 (or press 'x' for Rescue Tools)\n" +
 				"  • Linux USB SSH   : ssh droidian@10.15.19.82\n\n" +
 				"Hard Safety Guarantees:\n" +
@@ -1745,6 +1812,83 @@ func (m Model) renderHelpModal(th Theme, w int) string {
 				"  • Defaults to Dry Run; real writes require typed YES at every script\n" +
 				"  • Logs & scrubbed reports saved under: " + filepath.Join(m.workRoot, "logs") + "\n\n" +
 				lipgloss.NewStyle().Foreground(th.Subtext).Render("Press Esc, Enter, q, or ? to close"),
+		)
+	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, box)
+}
+
+func (m *Model) startFetchFiles() tea.Cmd {
+	d := m.currentDistro()
+	ctx, cancel := context.WithCancel(context.Background())
+	m.taskCancel = cancel
+	m.busy = true
+	m.rescueAlert = ""
+	m.taskLabel = fmt.Sprintf("Fetching & verifying files for %s... (Esc to cancel)", d.Name)
+	ch := make(chan tea.Msg, 64)
+	m.progressCh = ch
+	repo, root := m.repo, m.workRoot
+
+	go func() {
+		defer close(ch)
+		sum, err := fetch.FetchDistro(ctx, d, fetch.Options{
+			Repo:     repo,
+			WorkRoot: root,
+			OnProgress: func(p fetch.Progress) {
+				pct := 0.0
+				if p.Total > 0 {
+					pct = float64(p.Done) / float64(p.Total)
+				}
+				overall := (float64(p.GroupIndex) + pct) / float64(max(1, p.GroupTotal))
+				ch <- progressUpdateMsg{
+					label:      fmt.Sprintf("FETCH [%d/%d] %s (%.1f MB/s)", p.GroupIndex+1, p.GroupTotal, p.File, p.MBPerSec),
+					percent:    overall,
+					hasPercent: true,
+				}
+			},
+			OnLog: func(line string) {
+				ch <- progressUpdateMsg{logLine: line}
+			},
+		})
+		if ctx.Err() != nil {
+			ch <- taskFinishedMsg{key: "files", title: d.Name + ": Fetch cancelled", lines: append(sum.Lines, "", "Download cancelled by user."), openLog: true}
+			return
+		}
+		head := fmt.Sprintf("Done: %d downloaded, %d verified, %d manual.", sum.Downloaded, sum.Verified, sum.Manual)
+		if err != nil {
+			head = "Download stopped: " + err.Error()
+		}
+		ch <- taskFinishedMsg{
+			key:     "files",
+			title:   d.Name + ": Fetch & verify files",
+			lines:   append([]string{head, ""}, sum.Lines...),
+			openLog: true,
+		}
+	}()
+
+	return tea.Batch(m.prog.SetPercent(0), waitProgressMsg(ch))
+}
+
+func (m Model) renderUnlockGuideModal(th Theme, w int) string {
+	box := lipgloss.NewStyle().
+		Border(th.modalBorder()).
+		BorderForeground(th.Warn).
+		Padding(1, 2).
+		Width(min(82, w)).
+		Render(
+			lipgloss.NewStyle().Foreground(th.Warn).Bold(true).Render("NOTHING PHONE (2a) // BOOTLOADER UNLOCK GUIDE") + "\n\n" +
+				"⚠ WARNING: Unlocking the bootloader ERASES ALL DATA on the phone.\n" +
+				"  Copy your photos, messages, and app data off Android BEFORE unlocking.\n\n" +
+				"Steps on Stock Nothing OS:\n" +
+				"  1. Settings → About phone → tap Build number 7 times (enables Developer options).\n" +
+				"  2. Settings → System → Developer options → turn ON 'OEM unlocking' and 'USB debugging'.\n" +
+				"  3. Connect USB, run Step 3 (Get the phone ready) or power off & hold Volume Down + Power.\n" +
+				"     (Note: 'reboot bootloader' is ignored from the Linux startup shell — use buttons.)\n" +
+				"  4. On your computer, confirm product k6886v1_64, then run:\n" +
+				"       fastboot flashing unlock\n" +
+				"  5. Confirm unlock on the phone screen using Volume keys + Power.\n\n" +
+				"After Unlocking:\n" +
+				"  • NEVER relock the bootloader while Linux images are installed.\n" +
+				"  • Once rooted or in Linux, back up nvram, nvdata, nvcfg, protect1, protect2 (IMEI/radio).\n\n" +
+				lipgloss.NewStyle().Foreground(th.Subtext).Render("Press Esc, Enter, q, or u to close"),
 		)
 	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, box)
 }

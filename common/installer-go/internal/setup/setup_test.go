@@ -38,12 +38,23 @@ func TestConfigureAndShortPasswordRule(t *testing.T) {
 		t.Fatalf("expected both installer and user keys in authorized_keys, got:\n%s", string(authRaw))
 	}
 
-	// Longer password (>= 6) enables SSH password login
-	st2, _, err := Configure(tmp, true, "123456", "123456", "")
+	// Longer password (>= 6) + custom 16 GB rootfs size -> IMAGE_SIZE=20G
+	st2, _, err := Configure(tmp, true, "123456", "123456", "", 16)
 	if err != nil {
 		t.Fatalf("Configure long: %v", err)
 	}
-	if st2.SSHPassword != "on" {
-		t.Fatalf("expected SSH_PASSWORD=on for 6+ char password, got %+v", st2)
+	if st2.SSHPassword != "on" || st2.RootfsSizeGB != 16 {
+		t.Fatalf("expected SSH_PASSWORD=on and RootfsSizeGB=16, got %+v", st2)
+	}
+	envJoined := strings.Join(st2.EnvVars(), "\n")
+	if !strings.Contains(envJoined, "ROOTFS_SIZE=16G") || !strings.Contains(envJoined, "IMAGE_SIZE=20G") {
+		t.Fatalf("expected ROOTFS_SIZE=16G and IMAGE_SIZE=20G in env, got:\n%s", envJoined)
+	}
+	// Unsupported ROOTFS_SIZE must be rejected in backend (PR #25 review finding #5)
+	if _, _, err := Configure(tmp, true, "123456", "123456", "", 999); err == nil {
+		t.Fatal("expected unsupported ROOTFS_SIZE=999 to be rejected")
+	}
+	if _, _, err := Configure(tmp, true, "123456", "123456", "", 7); err == nil {
+		t.Fatal("expected unsupported ROOTFS_SIZE=7 to be rejected")
 	}
 }
