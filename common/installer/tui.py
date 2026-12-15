@@ -151,6 +151,22 @@ def do_install(distro, mode, dry, system=None):
     return outside_menu(work)
 
 
+def ask_grow():
+    """Grow the system on a running phone. Returns the lines to show."""
+    size = input("Size in GB, or Enter for as big as safely possible: ").strip()
+    if size and not size.isdigit():
+        return ["That is not a number. Nothing was changed."]
+    print("The phone may ask for your password.")
+    ok = firstboot.grow_system(size)
+    return ["The system storage is done." if ok else "It did not work; the messages above say why."]
+
+
+def grow(distro):
+    if "image" not in distro:
+        return ["This is only set up for Droidian."]
+    return outside_menu(ask_grow)
+
+
 def follow(distro):
     if "image" not in distro:
         return ["Watching is not set up for this distro."]
@@ -161,6 +177,8 @@ def follow(distro):
     report = flash.new_log("report")
     report.write_text(output)
     print(output)
+    if ok and input("\nMake the system storage bigger now? [Y/n] ").strip().lower() != "n":
+        print("\n".join(ask_grow()))
     return ["Checks finished." if ok else "SSH answered but the check could not log in.",
             f"Report, with identifiers removed: {report}"] + output.splitlines()
 
@@ -229,6 +247,7 @@ ACTIONS = [
     ("Build the userdata image", lambda w, d: build(d)),
     ("Install", install),
     ("Watch the phone and check it", lambda w, d: watch(d)),
+    ("After install: make the system storage bigger", lambda w, d: grow(d)),
 ]
 
 

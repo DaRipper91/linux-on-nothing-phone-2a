@@ -151,4 +151,16 @@ with tempfile.TemporaryDirectory() as tmp:
     assert scan.fit(droidian_modes[0], "sailfish") == "recommended"
     assert scan.fit(droidian_modes[0], None) == ""
 
+import importlib.util
+spec = importlib.util.spec_from_file_location("grow_system", Path(__file__).parent / "grow-system.py")
+grow = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(grow)
+G = grow.GIB
+assert grow.target_size(8 * G, 5 * G, 101 * G) == 98 * G
+assert grow.target_size(8 * G, 5 * G, 101 * G, 32) == 32 * G
+assert grow.target_size(8 * G, 5 * G, 101 * G, 500) == 98 * G        # never past what fits
+assert grow.target_size(8 * G, 5 * G, 101 * G, 4) is None            # never shrinks
+assert grow.target_size(98 * G, 6 * G, 100 * G) is None
+assert firstboot.scrub("libhybris 0.0.5.53-1 at 0.0.53.1+git and 192.168.1.4.") .endswith("at 0.0.53.1+git and <ip>.")
+
 print("all checks passed")
