@@ -32,9 +32,9 @@ test phone has no SIM card, so they cannot be tested.
 | # | Distro | Track | Stage | Current step | Plan |
 |---|---|---|---|---|---|
 | 1 | [Droidian](#1-droidian) | Android layer | 3 | Installer | First beta |
-| 2 | [Sailfish OS](#2-sailfish-os) | Android layer | 3 | Wait for the installer | Second beta |
-| 3 | [Ubuntu Touch](#3-ubuntu-touch) | Android layer | 3 | Charger crash | Third beta |
-| 4 | [FuriOS](#4-furios) | Android layer | 3 | Wait for the installer | Fourth beta |
+| 2 | [Sailfish OS](#2-sailfish-os) | Android layer | 3 | Wait for the installer | Third beta |
+| 3 | [Ubuntu Touch](#3-ubuntu-touch) | Android layer | 3 | Charger crash | Fourth beta |
+| 4 | [FuriOS](#4-furios) | Android layer | 3 | Wait for the installer | Second beta |
 | 5 | [Debian](#5-debian-desktop-choices) | On Droidian | 0 | Not started | Desktop choices on Droidian |
 | 6 | [Kali](#6-kali) | On Droidian | 0 | Not started | Best new distro to add |
 | 7 | [Mobian](#7-mobian) | On Droidian | 0 | None | Skip: duplicates Droidian |
@@ -45,6 +45,22 @@ test phone has no SIM card, so they cannot be tested.
 | 12 | [Alpine](#12-alpine) | Plain Linux | 0 | Not started | Test system only |
 | 13 | [openSUSE](#13-opensuse) | Plain Linux | 0 | Not started | Later, if asked |
 | 14 | [NixOS](#14-nixos) | Plain Linux | 0 | Not started | Later |
+
+## Order of work
+
+The numbers in brackets are the distro's number in the overview.
+
+| Wave | Order |
+|---|---|
+| 1: already boot | Droidian (1), FuriOS (4), Sailfish OS (2), Ubuntu Touch (3) |
+| 2: added on Droidian | Fedora container (11), Debian desktop choices (5), Kali (6) |
+| 3: later | Ubuntu desktop flavours (8), Arch (9), Alpine (12), postmarketOS (10), openSUSE (13), NixOS (14) |
+| Skipped | Mobian (7), which duplicates Droidian |
+
+**First on Droidian:** boot the built image; check screen, touch, SSH, Wi-Fi after a restart and
+full storage; then sound, which every beta needs; then finish the installer (flashing, password
+setup, way back to stock). The plain Linux systems of wave 3 may never meet the Wi-Fi and sound
+bar; expect them to stay experimental.
 
 ## Standalone status
 

@@ -59,12 +59,17 @@ What works, what is broken and what is left: [Device-Distro Map](DEVICE_DISTRO_M
 | Step | Work |
 |---|---|
 | 1 | Move the shared files into `common/` |
-| 2 | One installer, run from a computer. Standalone boot by default; the fallback timers become an opt-in test mode. A fetch step for the Android layer |
-| 3 | Sailfish standalone |
-| 4 | FuriOS standalone |
+| 2 | Droidian, the first beta: boot the image built on the computer, get Wi-Fi and sound working, and finish the installer |
+| 3 | FuriOS standalone |
+| 4 | Sailfish standalone |
 | 5 | Ubuntu Touch standalone on the shared kernel. Its own boot loop and AppArmor come after |
-| 6 | Arch standalone, with a plain Linux initramfs (paused) |
-| 7 | Beta pre-releases, one distro at a time, as each passes section 7 |
+| 6 | Additions on Droidian: a Fedora container, Debian desktop choices, Kali |
+| 7 | Later: Ubuntu desktop flavours, then the plain Linux systems (Arch first, for its startup image). Mobian is skipped |
+
+The installer boots each distro standalone by default (the fallback timers become an opt-in
+test mode) and fetches the Android layer for the distros that need it. Each distro is released
+as a beta pre-release when it passes section 7. Sound is needed for every beta, so it is
+tackled on Droidian first.
 
 The installer's requirements are in [`common/README.md`](common/README.md).
 
@@ -78,6 +83,9 @@ Confirmed by the owner on 2026-12-14:
 - Section 2 is what standalone means.
 - Installing may require a Linux computer.
 - One distro on the phone at a time. Keeping several is for testing only.
+- A beta needs Wi-Fi and sound; calls and mobile data are not required.
+- The order in section 5: Droidian, FuriOS, Sailfish, Ubuntu Touch, then the rest.
+- Status is recorded only in the Device-Distro Map.
 
 ## 7. Releasing a beta
 
