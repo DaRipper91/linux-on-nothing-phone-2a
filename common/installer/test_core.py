@@ -6,6 +6,7 @@ import core
 import firstboot
 import flash
 import phone as modes
+import scan
 
 
 def fake(answers):
@@ -125,5 +126,29 @@ said = []                                      # still answering: the login was 
 assert not modes.to_bootloader(*state(ssh=True), ask=lambda q: "y", say=said.append,
                                call=sent.append, wait=lambda: False, sleep=lambda s: None)
 assert any("refused" in line for line in said)
+
+assert scan.from_release('ID=sailfishos\nNAME="Sailfish OS"\n') == "sailfish"
+assert scan.from_release("ID=droidian\nID_LIKE=debian\n") == "droidian"
+assert scan.from_release("ID=ubuntu\n") == "ubuntu-touch"
+assert scan.from_release("") is None
+assert scan.from_banner("SSH-2.0-OpenSSH_10.3") == ["sailfish", "arch"]
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+
+    def look_at(seen_state, release="", banner=""):
+        return scan.scan(*seen_state, release=lambda: release, banner=lambda: banner, root=root)
+
+    assert look_at(state(fast="x\tfastboot\n"))["system"] is None              # nothing remembered
+    found = look_at(state(ssh=True), release="ID=sailfishos\n")
+    assert found["system"] == "sailfish" and not found["seen"]
+    found = look_at(state(fast="x\tfastboot\n"))                               # remembered
+    assert found["system"] == "sailfish" and found["seen"]
+    assert look_at(state(ssh=True), banner="SSH-2.0-OpenSSH_9 Debian-1")["system"] is None
+    droidian_modes = flash.modes(distros[0])
+    assert [scan.fit(m, "nothing-os") for m in droidian_modes] == [
+        "not suitable", "recommended", "not suitable", ""]
+    assert scan.fit(droidian_modes[0], "sailfish") == "recommended"
+    assert scan.fit(droidian_modes[0], None) == ""
 
 print("all checks passed")

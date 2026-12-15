@@ -85,7 +85,8 @@ def yes(ask, question):
 
 
 def to_bootloader(run=core.run, listening=firstboot.listening, ask=input, say=print,
-                  call=subprocess.run, wait=wait_for_bootloader, sleep=time.sleep):
+                  call=subprocess.run, wait=wait_for_bootloader, sleep=time.sleep,
+                  default_user="droidian"):
     """Show the phone's state and restart it into the bootloader after asking. True when there."""
     mode = detect(run, listening)
     say(MODES[mode])
@@ -107,7 +108,7 @@ def to_bootloader(run=core.run, listening=firstboot.listening, ask=input, say=pr
         command = ["adb", "reboot", "bootloader"]
     elif mode == "linux":
         say("User names: droidian, defaultuser (Sailfish), phablet (Ubuntu Touch).")
-        user = ask("Linux user name on the phone [droidian]: ").strip() or "droidian"
+        user = ask(f"Linux user name on the phone [{default_user}]: ").strip() or default_user
         command = linux_command(user)
 
     if command:
