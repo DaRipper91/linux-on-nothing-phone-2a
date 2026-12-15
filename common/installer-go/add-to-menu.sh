@@ -1,10 +1,12 @@
 #!/bin/sh
-# Add the Go Bubble Tea installer to this user's app menu alongside the Python one.
+# Add the Go installers (Desktop GUI + Bubble Tea TUI) to this user's app menu
+# alongside the Python installer without colliding with n2a-installer.desktop.
 # Remove with:  sh add-to-menu.sh remove
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 data=${XDG_DATA_HOME:-$HOME/.local/share}
-entry=$data/applications/n2a-installer-go.desktop
+gui_entry=$data/applications/n2a-installer-go.desktop
+tui_entry=$data/applications/n2a-installer-go-tui.desktop
 icon_dir=$data/icons/hicolor
 icon=$icon_dir/scalable/apps/n2a-installer-go.svg
 png_sizes="32 48 64 128 256"
@@ -25,7 +27,7 @@ refresh() {
 }
 
 if [ "${1:-}" = remove ]; then
-  rm -f "$entry" "$icon"
+  rm -f "$gui_entry" "$tui_entry" "$icon"
   for s in $png_sizes; do
     rm -f "$icon_dir/${s}x${s}/apps/n2a-installer-go.png"
   done
@@ -34,7 +36,7 @@ if [ "${1:-}" = remove ]; then
   exit 0
 fi
 
-mkdir -p "$(dirname "$entry")" "$(dirname "$icon")"
+mkdir -p "$(dirname "$gui_entry")" "$(dirname "$icon")"
 cp "$here/icon.svg" "$icon"
 if command -v rsvg-convert >/dev/null 2>&1; then
   for s in $png_sizes; do
@@ -43,16 +45,29 @@ if command -v rsvg-convert >/dev/null 2>&1; then
   done
 fi
 
-cat > "$entry" <<DESKTOP
+cat > "$gui_entry" <<DESKTOP
 [Desktop Entry]
 Type=Application
 Name=Phone (2a) Linux Installer (Go)
+Comment=Install Linux on the Nothing Phone (2a) — Go Wails Desktop GUI
+Exec=sh "$here/start-gui.sh"
+Icon=n2a-installer-go
+Terminal=false
+Categories=System;
+Keywords=phone;flash;linux;droidian;go;wails;gui;
+DESKTOP
+
+cat > "$tui_entry" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Phone (2a) Linux Installer (Go TUI)
 Comment=Install Linux on the Nothing Phone (2a) — Go Bubble Tea TUI
 Exec=sh "$here/start.sh"
 Icon=n2a-installer-go
 Terminal=true
 Categories=System;
-Keywords=phone;flash;linux;droidian;go;bubbletea;
+Keywords=phone;flash;linux;droidian;go;bubbletea;tui;
 DESKTOP
+
 refresh
-echo "added to the app menu: Phone (2a) Linux Installer (Go)"
+echo "added to the app menu: Phone (2a) Linux Installer (Go) & (Go TUI)"

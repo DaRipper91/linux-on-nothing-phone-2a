@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nothing-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phone (2a) Linux Installer — Go</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Hardware Header Bar -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <div class="glyph-wrap" id="glyph-wrap" title="Nothing Phone (2a) Glyph Status">
+          <svg viewBox="0 0 64 64" width="46" height="46" class="glyph-svg">
+            <rect x="6" y="3" width="52" height="58" rx="12" class="g-body"/>
+            <circle cx="32" cy="26" r="13" class="g-nfc"/>
+            <!-- Three Nothing Phone (2a) Glyph LED arcs -->
+            <path d="M 17.5 32.5 A 16 16 0 0 1 25.2 11.4" class="g-arc g-arc-1"/>
+            <path d="M 37.5 10.9 A 16 16 0 0 1 47.4 21.8" class="g-arc g-arc-2"/>
+            <path d="M 47.6 29.4 A 16 16 0 0 1 40.0 39.8" class="g-arc g-arc-3"/>
+            <!-- Dual Horizontal Camera Pill -->
+            <rect x="21" y="21" width="22" height="10" rx="5" class="g-pill"/>
+            <circle cx="27" cy="26" r="3.1" class="g-lens"/>
+            <circle cx="37" cy="26" r="3.1" class="g-lens"/>
+            <!-- Nothing Red Accent Dot -->
+            <rect x="14" y="42" width="4" height="4" rx="1" class="g-red-dot"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">
+            <span class="dot-accent"></span>
+            NOTHING PHONE (2a) <span class="slash">//</span> LINUX INSTALLER
+            <span class="go-chip">GO · WAILS</span>
+          </div>
+          <div class="brand-sub" id="brand-sub">Loading distro manifests...</div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="phone-pill" id="phone-pill">
+          <span class="pill-dot" id="pill-dot"></span>
+          <div class="pill-info">
+            <div class="pill-mode" id="pill-mode">SCANNING...</div>
+            <div class="pill-sys" id="pill-sys">Detecting connected phone</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost" id="btn-rescan" title="Rescan USB phone">Rescan</button>
+        <button class="btn btn-ghost" id="btn-set-os" title="Override remembered phone OS">Set OS</button>
+        <button class="btn btn-ghost" id="btn-rescue" title="Rescue Telnet, Crash Logs & Bug Report">Rescue &amp; Logs</button>
+        <button class="btn btn-ghost" id="btn-theme" title="Toggle Nothing Dark / Niflheim Dusk">Theme</button>
+        <button class="btn btn-ghost" id="btn-help" title="Hardware buttons & safety cheat sheet">? Help</button>
+      </div>
+    </header>
+
+    <!-- Live Session Status Strip -->
+    <div class="status-strip">
+      <div class="status-chip"><span class="k">PASSWORD</span> <span class="v" id="st-pass">not set (1234)</span></div>
+      <div class="status-chip"><span class="k">IMAGE</span> <span class="v" id="st-img">checking...</span></div>
+      <div class="status-chip"><span class="k">DISK FREE</span> <span class="v" id="st-disk">-- GiB</span></div>
+      <div class="status-chip"><span class="k">INSTALLER</span> <span class="v" id="st-ready">--</span></div>
+      <div class="status-spacer"></div>
+      <div class="status-path" id="st-workroot"></div>
+    </div>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+      <!-- Left Sidebar: Distro Selector -->
+      <aside class="sidebar">
+        <div class="panel-header">
+          <span>DISTROS</span>
+          <span class="muted" id="distro-count">0</span>
+        </div>
+        <div class="distro-list" id="distro-list"></div>
+        <div class="distro-card" id="distro-info">
+          <div class="dc-title" id="dc-name">Droidian</div>
+          <div class="dc-about" id="dc-about"></div>
+          <div class="dc-meta" id="dc-meta"></div>
+        </div>
+      </aside>
+
+      <!-- Right Main Area: Actions + Live Hint + Progress/Terminal -->
+      <section class="main-col">
+        <div class="top-split">
+          <!-- Workflow Steps -->
+          <div class="panel actions-panel">
+            <div class="panel-header">
+              <span>WORKFLOW STEPS</span>
+              <span class="muted">Click or double-click · Keys 1–9, 0</span>
+            </div>
+            <div class="action-list" id="action-list"></div>
+          </div>
+
+          <!-- Live Contextual Hint & Quick Run Card -->
+          <div class="panel hint-panel">
+            <div class="panel-header">
+              <span id="hint-header">STEP DETAILS &amp; HINTS</span>
+              <span class="badge" id="hint-badge">SAFE</span>
+            </div>
+            <div class="hint-body">
+              <div class="hint-row">
+                <span class="hint-k">What it does</span>
+                <p id="hint-what">Select a step to see what it does.</p>
+              </div>
+              <div class="hint-row">
+                <span class="hint-k">Safety</span>
+                <p id="hint-safety"></p>
+              </div>
+              <div class="hint-row hint-tip-box">
+                <span class="hint-k">Live Tip</span>
+                <p id="hint-tip"></p>
+              </div>
+            </div>
+            <div class="hint-actions">
+              <button class="btn btn-primary" id="btn-run-selected">Run Selected Step</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Progress + Streaming PTY Terminal -->
+        <div class="panel terminal-panel">
+          <div class="term-header">
+            <div class="term-status">
+              <span class="spinner-dot" id="term-spinner"></span>
+              <span id="term-label">Ready — pick any step above to run</span>
+            </div>
+            <div class="term-right">
+              <span class="pct-label" id="term-pct">0%</span>
+              <button class="btn btn-sm btn-ghost" id="btn-clear-term">Clear</button>
+              <button class="btn btn-sm btn-danger" id="btn-stop" disabled>Stop (Ctrl+C)</button>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="rescue-banner hidden" id="rescue-banner">
+            <span>⚠ RESCUE SHELL DETECTED at <code>telnet 192.168.2.15</code></span>
+            <button class="btn btn-sm btn-danger" id="btn-banner-telnet">Open Rescue Telnet</button>
+          </div>
+          <pre class="terminal-out" id="terminal-out"></pre>
+          <form class="term-input-row" id="term-form">
+            <input type="text" id="term-input" placeholder="Interactive input (type YES, sudo/SSH password, etc.) when a script asks..." autocomplete="off" />
+            <button type="submit" class="btn btn-secondary" id="btn-send">Send</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <!-- Setup Password & SSH Modal -->
+    <div class="modal hidden" id="modal-setup">
+      <div class="modal-head">
+        <h3>Set Password &amp; SSH (Next Image Build)</h3>
+        <button class="btn-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">Kept in memory only until Step 7 builds <code>userdata.sparse.img</code>. Digits are easiest on the phone lock screen; passwords shorter than 6 characters enforce SSH key-only login.</p>
+        <label class="field">
+          <span>New phone password</span>
+          <input type="password" id="setup-pass" placeholder="e.g. 246810" />
+        </label>
+        <label class="field">
+          <span>Confirm password</span>
+          <input type="password" id="setup-confirm" placeholder="re-enter password" />
+        </label>
+        <div class="warn-inline hidden" id="setup-short-warn">⚠ Shorter than 6 characters: SSH will accept public keys only (no password SSH login).</div>
+        <label class="check-field">
+          <input type="checkbox" id="setup-ssh" checked />
+          <span>Enable SSH server on the phone (<code>10.15.19.82</code>)</span>
+        </label>
+        <label class="field">
+          <span>Optional extra SSH public key (installer key is always added)</span>
+          <select id="setup-key-select"><option value="">— None / enter custom path below —</option></select>
+          <input type="text" id="setup-key-path" placeholder="~/.ssh/id_ed25519.pub" />
+        </label>
+        <div class="err-inline hidden" id="setup-err"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close>Cancel</button>
+        <button class="btn btn-primary" id="btn-setup-save">Save for Next Build</button>
+      </div>
+    </div>
+
+    <!-- Install Mode & Dry-Run Modal -->
+    <div class="modal modal-wide hidden" id="modal-install">
+      <div class="modal-head">
+        <h3 id="install-title">Install Mode</h3>
+        <button class="btn-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="muted" id="install-phone-note"></div>
+        <div class="mode-list" id="install-mode-list"></div>
+        <div class="hint-tip-box" id="install-mode-hint"></div>
+        <div class="radio-group">
+          <label class="radio-card selected" id="opt-dry-card">
+            <input type="radio" name="install-how" value="dry" checked />
+            <div>
+              <strong>Dry Run (Recommended First)</strong>
+              <div class="muted">Runs with <code>DRY_RUN=1</code>. Prints every command and saves a log. Writes nothing to the phone.</div>
+            </div>
+          </label>
+          <label class="radio-card danger-card" id="opt-real-card">
+            <input type="radio" name="install-how" value="real" />
+            <div>
+              <strong>Do It — Write to the Phone</strong>
+              <div class="muted">Runs full preflight checks (model, unlocked, battery, SHA-256) and still asks you to type <code>YES</code> at each flash script.</div>
+            </div>
+          </label>
+        </div>
+        <div class="err-inline hidden" id="install-err"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close>Cancel</button>
+        <button class="btn btn-primary" id="btn-install-go">Start Dry Run</button>
+      </div>
+    </div>
+
+    <!-- In-Window YES Confirmation Modal (Real PTY Flash Script Prompt) -->
+    <div class="modal modal-danger hidden" id="modal-yes">
+      <div class="modal-head">
+        <h3>⚠ Confirm Write to Phone</h3>
+      </div>
+      <div class="modal-body">
+        <p class="yes-prompt-text" id="yes-prompt-text"></p>
+        <label class="field">
+          <span>Type <strong>YES</strong> in capital letters to proceed (anything else aborts safely):</span>
+          <input type="text" id="yes-input" placeholder="YES" autocomplete="off" />
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="btn-yes-abort">Abort Safely</button>
+        <button class="btn btn-danger" id="btn-yes-send">Send Confirmation</button>
+      </div>
+    </div>
+
+    <!-- Post-Flash Reboot Modal -->
+    <div class="modal hidden" id="modal-reboot">
+      <div class="modal-head">
+        <h3>✓ Flash Complete</h3>
+        <button class="btn-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Write finished cleanly. Log saved to:</p>
+        <code id="reboot-log-path"></code>
+        <p style="margin-top: 12px;">Restart the phone into the newly installed system now and watch its first boot over USB?</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close>Stay in Bootloader</button>
+        <button class="btn btn-primary" id="btn-reboot-watch">Reboot &amp; Watch First Boot</button>
+      </div>
+    </div>
+
+    <!-- Override Phone System Modal -->
+    <div class="modal hidden" id="modal-set-os">
+      <div class="modal-head">
+        <h3>Set / Override Installed Phone System</h3>
+        <button class="btn-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted" id="set-os-desc"></p>
+        <div class="sys-grid" id="set-os-list"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close>Close</button>
+      </div>
+    </div>
+
+    <!-- Grow System Storage Modal -->
+    <div class="modal hidden" id="modal-grow">
+      <div class="modal-head">
+        <h3>Grow System Storage (After Install)</h3>
+        <button class="btn-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">Runs <code>common/installer/grow-system.py</code> over USB SSH on a running Droidian phone. The phone may ask for your sudo password in the terminal below.</p>
+        <label class="field">
+          <span>Target size in GB (leave blank for as big as safely fits)</span>
+          <input type="text" id="grow-size" placeholder="e.g. 32 (or blank for max safe)" />
+        </label>
+        <div class="err-inline hidden" id="grow-err"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close>Cancel</button>
+        <button class="btn btn-primary" id="btn-grow-go">Grow Storage</button>
+      </div>
+    </div>
+
+    <!-- Rescue & Logs Modal -->
+    <div class="modal modal-wide hidden" id="modal-rescue">
+      <div class="modal-head">
+        <h3>Rescue Tools &amp; Installer Logs</h3>
+        <button class="btn-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="rescue-actions">
+          <button class="btn btn-secondary" id="btn-r-telnet">Open Rescue Telnet (192.168.2.15)</button>
+          <button class="btn btn-secondary" id="btn-r-crash">Pull Scrubbed Crash Logs (SSH)</button>
+          <button class="btn btn-primary" id="btn-r-report">Export Scrubbed Bug Report</button>
+        </div>
+        <div class="logs-split">
+          <div class="log-list" id="log-list"></div>
+          <pre class="log-preview" id="log-preview">Select a log file on the left to inspect it.</pre>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close>Close</button>
+      </div>
+    </div>
+
+    <!-- Help & Hardware Cheat Sheet Modal -->
+    <div class="modal modal-wide hidden" id="modal-help">
+      <div class="modal-head">
+        <h3>Nothing Phone (2a) // Hardware &amp; Safety Cheat Sheet</h3>
+        <button class="btn-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body help-grid">
+        <div>
+          <h4>Recommended First-Install Order</h4>
+          <ol>
+            <li>Check computer and phone (tools, USB, disk space)</li>
+            <li>Scan the phone (marks recommended install mode)</li>
+            <li>Check downloaded files (SHA-256)</li>
+            <li>Set password &amp; SSH (kept in memory for next build)</li>
+            <li>Build the userdata image (~18 GiB free)</li>
+            <li>Get the phone ready (bootloader mode)</li>
+            <li>Install — always run <strong>Dry Run</strong> first!</li>
+            <li>Watch first boot (~25 min; restarts twice)</li>
+            <li>Grow system storage (optional after first boot)</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Hardware Button Combos (pacman / MT6886)</h4>
+          <ul>
+            <li><strong>Force power off:</strong> Hold <code>Power</code> ~10 seconds</li>
+            <li><strong>Bootloader (fastboot):</strong> Phone off, hold <code>Volume Down + Power</code> with USB plugged in</li>
+            <li><strong>Stuck / boot-looping:</strong> Hold <code>Volume Down + Power</code> until Fastboot stays (choose Fastboot, not Recovery)</li>
+            <li><strong>USB SSH:</strong> <code>ssh droidian@10.15.19.82</code></li>
+            <li><strong>Rescue shell:</strong> <code>telnet 192.168.2.15</code></li>
+          </ul>
+          <h4>Hard Safety Guarantees</h4>
+          <ul>
+            <li><strong>Never writes</strong> <code>preloader</code> or <code>lk</code></li>
+            <li>Verifies product <code>k6886v1_64</code>, unlocked bootloader, battery, and SHA-256</li>
+            <li>Defaults to <code>DRY_RUN=1</code>; every flash script requires typed <code>YES</code></li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" data-close>Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

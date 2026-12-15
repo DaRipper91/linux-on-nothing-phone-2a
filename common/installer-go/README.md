@@ -1,6 +1,6 @@
-# Go Installer (`n2a-installer`)
+# Go Installer (`n2a-installer` & `n2a-installer-gui`)
 
-Pure Go Bubble Tea TUI for installing Linux on the Nothing Phone (2a) (`pacman` / `k6886v1_64`).
+Pure Go **Bubble Tea TUI** and **Wails v2 Desktop GUI** for installing Linux on the Nothing Phone (2a) (`pacman` / `k6886v1_64`), sharing one tested core under `internal/`.
 
 Shares the exact same on-disk contract as the Python reference installer in [`../installer/`](../installer/):
 - Distro manifests (`*/installer.json`)
@@ -9,7 +9,21 @@ Shares the exact same on-disk contract as the Python reference installer in [`..
 - Installer SSH key (`workshop/installer_key`) and logs (`workshop/logs/`)
 - Existing bash build/flash scripts (`60-build-userdata.sh`, `40-flash.sh`, `45-flash-stock.sh`, `extract-stock.sh`) and `grow-system.py`
 
-## Build, Run & Add to App Menu
+## Build & Run — Desktop GUI (Wails v2)
+
+Zero `npm` build step required — the Nothing OS frontend (`cmd/n2a-installer-gui/frontend/`) is embedded directly via `go:embed`. Requires GTK3 + WebKit2GTK dev packages (`webkit2gtk4.1-devel` / `gtk3-devel` on Fedora).
+
+```sh
+cd common/installer-go
+go build -tags "desktop,production,webkit2_41" -o n2a-installer-gui ./cmd/n2a-installer-gui
+./n2a-installer-gui
+```
+
+Or simply run `sh common/installer-go/start-gui.sh` (auto-rebuilds when sources change).
+
+## Build & Run — Terminal TUI (Bubble Tea)
+
+Zero CGO / zero GUI dependencies:
 
 ```sh
 cd common/installer-go
@@ -20,14 +34,16 @@ go build -o n2a-installer ./cmd/n2a-installer
 ./n2a-installer --theme plain --no-anim
 ```
 
-To add a separate KDE/XDG app menu entry (`Phone (2a) Linux Installer (Go)`) alongside the Python installer:
+## App Menu Entries (KDE / XDG)
+
+Adds both `Phone (2a) Linux Installer (Go)` (Wails window) and `Phone (2a) Linux Installer (Go TUI)` (terminal) alongside the Python installer with a distinct Nothing Phone (2a) + Go cyan badge icon:
 
 ```sh
 sh common/installer-go/add-to-menu.sh
 # Remove with: sh common/installer-go/add-to-menu.sh remove
 ```
 
-## Controls
+## TUI Controls
 
 - `↑` / `↓` (`j` / `k`) or `1`–`9` / `0`: navigate all 10 workflow steps and update the live Hint & Tip panel
 - `[` / `]`: switch distro
