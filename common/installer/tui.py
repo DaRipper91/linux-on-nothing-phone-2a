@@ -1,17 +1,27 @@
 #!/usr/bin/env python3
 """Text menu for installing Linux on the Nothing Phone (2a).
 
-This version checks, explains and builds images. It cannot write to the phone.
+It checks, builds images, and installs by running the distro's own flash scripts.
 
     python3 common/installer/tui.py            menu
     python3 common/installer/tui.py --list     list distros without the menu
 """
 import curses
+import getpass
+import os
 import subprocess
 import sys
 import textwrap
+from pathlib import Path
 
 import core
+import firstboot
+import flash
+
+# Choices for the next image build. Kept in memory only.
+SETTINGS = {}
+# Passwords shorter than this may not be used to log in over the network.
+SHORT = 6
 
 
 def check_computer():
@@ -42,20 +52,121 @@ def build(distro):
     return ["The image was built." if code == 0 else "Building failed. The messages above say why."]
 
 
-def install(distro):
+def outside_menu(work):
+    """Leave the menu screen so a script can print and ask questions."""
+    curses.endwin()
+    try:
+        return work()
+    except KeyboardInterrupt:
+        return ["Stopped."]
+    finally:
+        input("\nPress Enter to return to the menu.")
+
+
+def setup(distro):
+    """Ask for the password and SSH choices used by the next image build."""
+    def ask():
+        print("These go into the next image you build.\n")
+        choice = input("SSH server on the phone? [Y/n] ").strip().lower()
+        SETTINGS["SSH"] = "off" if choice == "n" else "on"
+        first = getpass.getpass("New password for the phone (digits are easiest on the lock screen): ")
+        if not first or first != getpass.getpass("Again: "):
+            return ["Not set: empty, or the two entries differ."]
+        SETTINGS["SSH_PASSWORD"] = "off" if len(first) < SHORT else "on"
+        SETTINGS["PASSWORD_HASH"] = subprocess.run(
+            ["openssl", "passwd", "-6", "-stdin"], input=first + "\n",
+            capture_output=True, text=True, check=True).stdout.strip()
+        keys = [firstboot.ensure_key().with_suffix(".pub").read_text()]
+        extra = input("Path of your own SSH public key to add (Enter to skip): ").strip()
+        if extra:
+            keys.append(Path(extra).expanduser().read_text())
+        keyfile = core.work_root() / "installer_authorized_keys"
+        keyfile.write_text("".join(k.rstrip("\n") + "\n" for k in keys))
+        SETTINGS["SSH_KEYS"] = str(keyfile)
+        short = ["That is a short password, so SSH will accept keys only."] if len(first) < SHORT else []
+        return ["Set. Now choose 'Build the userdata image'."] + short
+    try:
+        return outside_menu(ask)
+    except (OSError, subprocess.CalledProcessError) as error:
+        return [f"Not set: {error}"]
+
+
+def build(distro):
+    if "build" not in distro:
+        return ["There is no image builder for this distro yet."]
+
+    def work():
+        print(f"Building the {distro['name']} image. This writes nothing to the phone.\n", flush=True)
+        if "PASSWORD_HASH" not in SETTINGS:
+            print("No password set in this session: the phone would keep 1234.\n")
+        code = subprocess.run(["bash", str(core.REPO / distro["build"])],
+                              env={**os.environ, **SETTINGS}).returncode
+        return ["The image was built." if code == 0 else "Building failed. The messages above say why."]
+    return outside_menu(work)
+
+
+def do_install(distro, mode, dry):
+    def work():
+        log = flash.new_log("dry-run" if dry else "install")
+        print(f"{mode['name']}\n{mode['about']}\nLog: {log}\n")
+        if not dry:
+            ok, messages = flash.preflight(distro, mode)
+            print("\n".join(messages))
+            if not ok:
+                return ["Nothing was written.", ""] + messages
+        code = flash.run_steps(flash.commands(distro, mode), flash.script_env(dry), log)
+        if code != 0:
+            return [f"Stopped with an error. See {log}"]
+        if dry:
+            return [f"Dry run finished; nothing was written. Log: {log}"]
+        if input("\nRestart the phone now and watch it start? [Y/n] ").strip().lower() != "n":
+            subprocess.run(["fastboot", "reboot"])
+            return follow(distro)
+        return [f"Written. Restart with: fastboot reboot. Log: {log}"]
+    return outside_menu(work)
+
+
+def follow(distro):
+    if "image" not in distro:
+        return ["Watching is not set up for this distro."]
+    if not firstboot.watch():
+        return ["The phone did not answer. Note what the screen shows.",
+                "Then choose 'Watch the phone and check it' again, or repair the startup files."]
+    ok, output = firstboot.check_phone_system()
+    report = flash.new_log("report")
+    report.write_text(output)
+    print(output)
+    return ["Checks finished." if ok else "SSH answered but the check could not log in.",
+            f"Report, with identifiers removed: {report}"] + output.splitlines()
+
+
+def watch(distro):
+    return outside_menu(lambda: follow(distro))
+
+
+def install(win, distro):
     if not core.ready_to_install(distro):
         return ["Installing is not available yet.", "",
-                "The steps marked NOT BUILT YET in the plan must be built and",
-                "reviewed before this program is allowed to write to the phone."]
-    return ["Installing is not available in this version."]
+                "The steps marked NOT BUILT YET in the plan must be built first."]
+    names = [m["name"] for m in flash.modes(distro)]
+    pick = menu(win, f"{distro['name']}: what to do", names, "enter select   q back")
+    if pick is None:
+        return None
+    mode = flash.modes(distro)[pick]
+    how = menu(win, mode["about"], ["Dry run: show every command, write nothing",
+                                    "Do it: write to the phone (each script asks for YES)"],
+               "enter select   q back")
+    return None if how is None else do_install(distro, mode, dry=how == 0)
 
 
 ACTIONS = [
-    ("Check computer and phone", lambda d: check_computer()),
-    ("Check downloaded files", check_files),
-    ("Show the install plan", core.plan),
-    ("Build the userdata image", build),
+    ("Check computer and phone", lambda w, d: check_computer()),
+    ("Check downloaded files", lambda w, d: check_files(d)),
+    ("Show the install plan", lambda w, d: core.plan(d)),
+    ("Set password and SSH", lambda w, d: setup(d)),
+    ("Build the userdata image", lambda w, d: build(d)),
     ("Install", install),
+    ("Watch the phone and check it", lambda w, d: watch(d)),
 ]
 
 
@@ -135,7 +246,9 @@ def app(win):
             win.erase()
             put(win, 0, 1, "Working...")
             win.refresh()
-            show(win, f"{distro['name']}: {name}", function(distro))
+            result = function(win, distro)
+            if result is not None:
+                show(win, f"{distro['name']}: {name}", result)
 
 
 if __name__ == "__main__":

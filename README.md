@@ -502,6 +502,7 @@ This project is mostly other people's work, put together for one phone.
 |---|---|
 | [Droidian](https://droidian.org) ([GitHub](https://github.com/droidian)) | The Debian-based system, root filesystem, devtools, kernel packaging and build containers |
 | [Halium](https://halium.org) and [libhybris](https://github.com/libhybris/libhybris) | The layer that lets Linux use Android's hardware drivers |
+| [Linux](https://kernel.org) and Android's common kernel | The kernel everything here runs on |
 | [Debian](https://www.debian.org) | The distribution underneath |
 | [Phosh](https://phosh.mobi) and phoc | The mobile interface and compositor |
 | [KDE Plasma Mobile](https://plasma-mobile.org) and [Wayfire](https://wayfire.org) | The alternative interface and its compositor |
@@ -515,6 +516,8 @@ This project is mostly other people's work, put together for one phone.
 | [spike0en/nothing_archive](https://github.com/spike0en/nothing_archive) | Archived stock firmware |
 | [OrangeFox Recovery](https://orangefox.download) and [Magisk](https://github.com/topjohnwu/Magisk) | Recovery and root used for backups |
 | [Fedora](https://fedoraproject.org) and [distrobox](https://distrobox.it) | The proposed optional container; not yet demonstrated on this phone |
+
+Our part is the patches and the porting work; the systems, the kernel and the drivers are theirs.
 
 **Built by** [DaRipper91](https://github.com/DaRipper91), with assistance from Claude-Code (Anthropic), Antigravity (Google), Codex (OpenAI), GitHub Copilot (GitHub), and opencode (Various models).
 

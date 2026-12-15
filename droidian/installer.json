@@ -1,7 +1,7 @@
 {
   "order": 1,
   "name": "Droidian",
-  "status": "first beta; not installable yet",
+  "status": "first beta; installer untested",
   "about": "Debian with Phosh, Android graphics layer",
   "files": [
     {
@@ -17,13 +17,13 @@
     {
       "label": "Droidian boot images",
       "dir": "images",
-      "sums": "SHA256SUMS",
       "names": [
         "boot.img",
         "init_boot.img",
         "vendor_boot.img",
         "vbmeta.img"
-      ]
+      ],
+      "pinned": "droidian/boot-images.sha256"
     }
   ],
   "plan": [
@@ -40,13 +40,73 @@
       "built": true
     },
     {
-      "text": "Flash the stock 2.6 base, the boot images, then userdata",
-      "built": false
+      "text": "Flash the stock 2.6 base if needed, the startup files, then userdata (not yet tried on a phone)",
+      "built": true
     },
     {
-      "text": "Wait for the first start and check screen, Wi-Fi and sound",
-      "built": false
+      "text": "Wait for the first start over USB and check screen drivers, Wi-Fi and sound (not yet tried)",
+      "built": true
     }
   ],
-  "build": "droidian/scripts/60-build-userdata.sh"
+  "build": "droidian/scripts/60-build-userdata.sh",
+  "image": "build/droidian/userdata.sparse.img",
+  "modes": [
+    {
+      "name": "Install the system only (startup files already on the phone)",
+      "about": "Erases the data partition and writes the built image. Not yet tried on a phone.",
+      "needs_slot": true,
+      "steps": [
+        [
+          "droidian/scripts/40-flash.sh",
+          "rootfs",
+          "{image}"
+        ]
+      ]
+    },
+    {
+      "name": "Full install, starting from stock Nothing OS",
+      "about": "Erases the phone, writes the stock 2.6 base, the startup files and the image. These startup files have booted; this whole route has not been tried.",
+      "steps": [
+        [
+          "common/installer/extract-stock.sh"
+        ],
+        [
+          "droidian/scripts/45-flash-stock.sh",
+          "os"
+        ],
+        [
+          "droidian/scripts/40-flash.sh",
+          "kernel"
+        ],
+        [
+          "droidian/scripts/40-flash.sh",
+          "rootfs",
+          "{image}"
+        ]
+      ]
+    },
+    {
+      "name": "Repair the startup files",
+      "about": "Rewrites boot, init_boot, vendor_boot and vbmeta on slot a. Keeps your data.",
+      "steps": [
+        [
+          "droidian/scripts/40-flash.sh",
+          "kernel"
+        ]
+      ]
+    },
+    {
+      "name": "Return to stock Nothing OS",
+      "about": "Erases the phone and writes the stock 2.6 system to slot a.",
+      "steps": [
+        [
+          "common/installer/extract-stock.sh"
+        ],
+        [
+          "droidian/scripts/45-flash-stock.sh",
+          "os"
+        ]
+      ]
+    }
+  ]
 }

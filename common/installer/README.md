@@ -6,8 +6,10 @@ A text menu, run on a Linux computer, that will install a distro on the Nothing 
 python3 common/installer/tui.py
 ```
 
-**It cannot write to the phone yet.** It checks the computer and the phone, verifies
-downloaded files, shows what an install will do and builds Droidian's userdata image.
+It checks the computer and the phone, verifies downloads, sets the password and SSH choices,
+builds Droidian's image, installs by running the distro's own flash scripts, then watches the
+first start and saves a report. Every write can be run dry first, and each script asks for
+`YES`. **Writing to a phone has not been tried yet.**
 
 Features being considered, including backups: [FEATURES.md](FEATURES.md).
 
@@ -22,10 +24,13 @@ Put an `installer.json` in the distro's folder. The menu picks it up.
 | `files` | Groups to verify: `label`, `dir` (under `workshop/`), and either `pinned` (a checksum list in this repo) or `sums` (a list inside `dir`), plus optional `names` |
 | `plan` | Steps, each with `text` and `built` |
 | `build` | Optional script, from the repo root, that builds the userdata image on the computer |
+| `image` | Where the built image lands, under `workshop/` |
+| `modes` | What "Install" offers: `name`, `about`, `steps` (script and arguments, `{image}` is replaced), optional `needs_slot` |
 
 ## Files
 
-`core.py` holds the checks, `tui.py` the menu, `stock-U2.6.sha256` the pinned checksums of
+`core.py` holds the checks, `flash.py` runs the scripts, `firstboot.py` and `phone_checks.sh`
+watch and check the phone, `tui.py` is the menu, `stock-U2.6.sha256` the pinned checksums of
 the stock images, taken from the list published with that firmware.
 
 Test: `python3 common/installer/test_core.py`

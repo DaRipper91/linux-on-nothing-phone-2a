@@ -2,6 +2,9 @@
 # 60-build-userdata.sh — build Droidian's userdata image on the computer.
 # Writes only into $WORK_ROOT/build/droidian. It does not touch the phone and needs no root.
 # The image has not been booted on a phone yet.
+# Optional: PASSWORD_HASH (from "openssl passwd -6"), SSH_KEYS (a file of public keys),
+# SSH=off to leave out the developer tools that provide the SSH server,
+# SSH_PASSWORD=off to accept SSH keys only.
 source "$(dirname "$0")/lib.sh"
 need unzip tar ar fuse2fs fusermount3 mountpoint debugfs e2fsck resize2fs mke2fs img2simg sha256sum
 
@@ -28,7 +31,17 @@ resize2fs -f "$root" "$ROOTFS_SIZE" >/dev/null
 
 info "adding drivers, fixes and the first-start service"
 "$STARTER_ROOT/scripts/stage-fixes.sh" "$OUT/payload"
-unzip -p "${devtools[0]}" payload.tar > "$OUT/payload/payload.tar"
+if [[ "${SSH:-on}" != "off" ]]; then
+  unzip -p "${devtools[0]}" payload.tar > "$OUT/payload/payload.tar"
+fi
+if [[ -n "${PASSWORD_HASH:-}" ]]; then printf '%s\n' "$PASSWORD_HASH" > "$OUT/payload/password.hash"
+else warn "no password given: the image keeps the default 1234"
+fi
+if [[ -n "${SSH_KEYS:-}" ]]; then cp "$SSH_KEYS" "$OUT/payload/authorized_keys"; fi
+if [[ "${SSH_PASSWORD:-on}" == "off" ]]; then
+  [[ -n "${SSH_KEYS:-}" ]] || die "SSH_PASSWORD=off needs SSH_KEYS, or nothing could log in"
+  : > "$OUT/payload/keys-only"
+fi
 cp "$STARTER_ROOT/firstboot/pacman-firstboot.sh" "$OUT/payload/firstboot.sh"
 cp "$STARTER_ROOT/firstboot/grow-userdata.py" "$OUT/payload/"
 

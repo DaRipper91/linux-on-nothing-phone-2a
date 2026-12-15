@@ -3,6 +3,8 @@ import tempfile
 from pathlib import Path
 
 import core
+import firstboot
+import flash
 
 
 def fake(answers):
@@ -17,10 +19,14 @@ def phone(product, unlocked):
 
 distros = core.load_distros()
 assert [d["folder"] for d in distros] == ["droidian", "sailfish", "ubuntu-touch", "furios", "arch"]
-assert not any(core.ready_to_install(d) for d in distros), "nothing may claim it can install yet"
+assert [d["folder"] for d in distros if core.ready_to_install(d)] == ["droidian"]
 
 assert core.check_phone(phone(core.PRODUCT, "yes"))[0]
 assert not core.check_phone(phone(core.PRODUCT, "no"))[0]
+assert not core.check_phone(fake({"fastboot devices": "x\tfastboot\n",
+                                  "fastboot getvar product": f"product: {core.PRODUCT}\n",
+                                  "fastboot getvar unlocked": "unlocked: yes\n",
+                                  "fastboot getvar is-userspace": "is-userspace: yes\n"}))[0]
 assert not core.check_phone(phone("other", "yes"))[0]
 assert not core.check_phone(fake({}))[0]
 
@@ -42,5 +48,46 @@ for d in distros:
 pinned = core.read_sums(core.REPO / "common/installer/stock-U2.6.sha256")
 assert len(pinned) == 15 and all(len(v) == 64 for v in pinned.values())
 assert not {"preloader.img", "lk.img"} & set(pinned)
+
+droidian = distros[0]
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    system = flash.modes(droidian)[0]
+    for mode in flash.modes(droidian):
+        for cmd in flash.commands(droidian, mode, root=root):
+            assert Path(cmd[1]).is_file() and "{image}" not in " ".join(cmd)
+    env = flash.script_env(True, root)
+    assert env["DRY_RUN"] == "1" and env["FLASH_SLOT"] == "a" and env["RECOVERY_SLOT"] == "none"
+    assert flash.script_env(False, root)["DRY_RUN"] == "0"
+
+    def answering(slot="a", battery="yes"):
+        base = {"fastboot devices": "x\tfastboot\n",
+                "fastboot getvar product": f"product: {core.PRODUCT}\n",
+                "fastboot getvar unlocked": "unlocked: yes\n",
+                "fastboot getvar current-slot": f"current-slot: {slot}\n",
+                "fastboot getvar battery-soc-ok": f"battery-soc-ok: {battery}\n"}
+        return fake(base)
+
+    assert not flash.preflight(droidian, system, root, answering())[0]      # no image
+    image = flash.image_path(droidian, root)
+    image.parent.mkdir(parents=True)
+    image.write_bytes(b"image")
+    (image.parent / "SHA256SUMS").write_text(f"{core.sha256(image)}  {image.name}\n")
+    assert flash.preflight(droidian, system, root, answering())[0]
+    assert not flash.preflight(droidian, system, root, answering(slot="b"))[0]
+    assert not flash.preflight(droidian, system, root, answering(battery="no"))[0]
+    image.write_bytes(b"tampered")
+    assert not flash.preflight(droidian, system, root, answering())[0]
+
+    log = root / "l"
+    assert flash.run_steps([["true"], ["false"], ["true"]], env, log) != 0
+    assert log.read_text().count("$ DRY_RUN=1") == 2                         # stopped at the failure
+
+dirty = "aa:bb:cc:dd:ee:ff 356938035643809 serialno=ABC123 192.168.1.20 10.15.19.82"
+assert firstboot.scrub(dirty) == "<mac> <number> serialno=<serial> <ip> 10.15.19.82"
+said = []
+times = iter(range(0, 10000, 5))
+assert not firstboot.watch(1, said.append, lambda h, p: False, lambda s: None, lambda: next(times))
+assert firstboot.watch(1, said.append, lambda h, p: p == 22, lambda s: None, lambda: 0)
 
 print("all checks passed")

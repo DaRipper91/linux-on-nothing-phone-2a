@@ -87,6 +87,7 @@ All are experimental pre-releases. None has been shown to reproduce what the tes
 
 | Distro | Release | What is attached |
 |---|---|---|
+| Droidian | [droidian-kernel-20261214](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/droidian-kernel-20261214) | Boot images that booted on the test phone, kernel packages and matching source |
 | Droidian | [droidian-20261214-experimental](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/droidian-20261214-experimental) | Eight kernel modules and source archives; no installation image |
 | Ubuntu Touch | [ut-20261213-experimental](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/ut-20261213-experimental) | System image from before the fixes, boot images that loop (do not flash), checksums |
 | Sailfish OS | [sailfish-20261214-experimental](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/sailfish-20261214-experimental) | Scripts in source archives; no prepared image. Predates the video, udev and device-name fixes |
@@ -97,8 +98,8 @@ All are experimental pre-releases. None has been shown to reproduce what the tes
 
 - **Droidian:** no complete rebuild since the folders moved. The updated module list has not
   been flashed; the tested image was edited by hand. `55-device-fixes.sh`,
-  `33-build-connsys.sh` and Wi-Fi through a restart are unproven. The kernel and boot images
-  are not published.
+  `33-build-connsys.sh` and Wi-Fi through a restart are unproven. The published `vendor_boot`
+  is the hand-patched one.
 - **Ubuntu Touch:** no rebuilt image with the current overlay has been tried.
 - **Sailfish, FuriOS, Arch:** the scripts record steps done by hand and have not been run
   start to finish.
