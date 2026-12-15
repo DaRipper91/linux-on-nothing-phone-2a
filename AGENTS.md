@@ -53,27 +53,39 @@ OS. See section 7 of the handbook.
 - Never commit serial numbers, IMEI, network names, passwords or keys.
 - The owner posts to forums; agents only draft.
 
-## Working together: Claude and Antigravity
+## Working together: four agents
 
-Two agents work here. The owner decides what reaches `main`.
+Four agents work here, all on `hcom`. The owner decides what reaches `main`.
 
-| | Claude | Antigravity (agy) |
-|---|---|---|
-| Builds | The Python installer (`common/installer/`), the distro builds and scripts | The Go installer (`common/installer-go/`) |
-| Phone | The only one that tests, debugs or writes to the phone | Never touches the phone |
-| Final say | The Python build, the phone testing and debugging, and the installer's behaviour | Nothing alone: the Go build follows Claude's build |
+| Agent | `hcom` name | Job | May edit | Phone |
+|---|---|---|---|---|
+| Claude Code | `cc-py` | The main builder and lead: Python installer, distro builds, scripts, all phone testing and debugging. Final say on the Python build, the phone and the status of anything. | Everything outside `common/installer-go/` | The only one |
+| Antigravity | `ag-go` | Builds the Go installer from Claude's work and follows it. Reports anything Claude missed. | `common/installer-go/` (and its own CI file and notes) | Never |
+| OpenCode, research | `oc-rd` | Reviews the work of Claude and Antigravity and recommends features and next actions that are not too heavy. Not an auditor. | Nothing in the repo: recommendations go by message or in `agent_notes/` | Never |
+| OpenCode, repo upkeep | `oc-docs` | Reviews and audits the repository and its branches, researches the docs, and keeps `README.md` and the other docs current with no stale statements. | Documentation only, on a branch with a pull request | Never |
 
-- **Go follows Python.** The Go installer copies what the Python one does: the same
-  `installer.json` fields, the same help text (`hints.py`), the same safety rules, order and wording. When
-  Python changes, Claude says so and agy mirrors it. If Go needs something Python lacks, ask first.
-- **Audit both ways.** Each agent may review the other's work and report findings by message
-  (`hcom`) or in `agent_notes/`. The author of a build does the rework on it: agy changes the Go code,
-  Claude changes the Python code. A reviewer does not edit the other's files.
+- **Claude leads, the others follow.** Most work builds on Claude's. Claude says when something changes and
+  the others adapt. If an agent needs something Claude's side lacks, it asks first.
+- **Go follows Python.** The Go installer copies what the Python one does: the same `installer.json`
+  fields, the same help text (`hints.py`), the same safety rules, order and wording.
+- **Reports go to the author.** Antigravity reports what Claude missed (a gap, a bug, a safety hole) to
+  `cc-py` instead of editing Claude's files. Claude reports to `ag-go` the same way. The author does the
+  rework: agy changes the Go code, Claude changes the Python code.
+- **Recommendations are not audits.** `oc-rd` suggests, with a reason and a rough size. It does not block
+  anything, and it does not repeat checks Claude and the tests already run.
+- **No invented status.** Only `DEVICE_DISTRO_MAP.md` records what works. A status line changes only when
+  the agent that ran the test says so, with what was run. `oc-docs` may find a line that is stale or
+  contradicts the code, and reports it to `cc-py` with evidence; it does not guess a new status. It removes
+  wording that is plainly out of date (old dates, finished work still called pending) and marks what it
+  could not check.
 - **Keep up with `main`.** Rebase onto `origin/main` before opening or merging a pull request. Claude
-  tells the owner when agy's branch is behind.
-- **Channel.** `hcom` when both are connected (`hcom start`), otherwise a dated note in `agent_notes/`.
-- **One worktree each.** agy works in its own worktree and only touches `common/installer-go/` (plus its own
-  workflow and notes) unless the owner agrees.
+  tells the owner when another agent's branch is behind.
+- **Branch and pull request.** Nobody pushes to `main` or merges. Commit with a GitHub no-reply address.
+  Nobody commits serial numbers, IMEI, network names, passwords or keys.
+- **Public files only for the OpenCode agents.** They work from files tracked in git. They do not read
+  `agent_notes/archive/` or `workshop/` (private logs, backups, keys).
+- **One worktree each** when editing at the same time, so two agents never change the same working folder.
+- **Channel.** `hcom` first. If an agent is not connected, a dated note in `agent_notes/`.
 
 ## Checks before a pull request
 
