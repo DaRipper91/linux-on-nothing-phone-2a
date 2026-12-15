@@ -162,11 +162,14 @@ Every distro needs these. Do them once on Droidian, then reuse.
   `droidian-20261214-experimental` carries driver files, not images.
 - **Patch notes:** four display modules added; `odm` mounted early; composer 2.3 selected
   for Halium 13; Mali r38p1 built to match the vendor; `mtk_gpufreq_mt6835` blacklisted;
-  Mali container fix in `common/patches/`; Plasma Mobile bar and keyboard patch with a fixed `wvkbd`.
+  Mali container fix in `common/patches/`; Plasma Mobile bar and keyboard patch with a fixed `wvkbd`;
+  `install.sh` now copies the Wi-Fi drivers, which it missed before (not yet run on a phone).
+  `60-build-userdata.sh` builds a userdata image on the computer that installs the fixes on first
+  start (never booted).
 - **Testing and bugs:** audio driver panics the kernel; `ofono`, `droidian-fpd`,
   `iio-sensor-proxy` and `lxc-net` fail; `bluebinder` is switched off after restart loops;
   never restart `lxc@android` on a running system; default password `1234`.
-- **Next step:** installer (shared steps A, B, D, E).
+- **Next step:** finish the installer: flashing, then a first boot of the built image.
 - **All steps left:** A, B, C, D, E; build from clean and install; check Wi-Fi after a restart;
   test charging, battery, brightness, camera, suspend; sound; known-issues page; release. Calls and data are optional and untestable without a SIM.
 - **Estimate:** current step 15–30 h. To a Wi-Fi and sound beta 40–100 h; the sound fault is

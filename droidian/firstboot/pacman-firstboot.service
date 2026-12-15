@@ -1,0 +1,13 @@
+[Unit]
+Description=Nothing Phone (2a) first start: drivers, fixes, full-size storage
+After=local-fs.target android-mount.service
+ConditionPathExists=/var/lib/pacman-install/install.sh
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /var/lib/pacman-install/firstboot.sh
+TimeoutStartSec=900
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target
