@@ -64,6 +64,15 @@ func TestModelNavigationThemesAndHelp(t *testing.T) {
 		t.Error("expected theme toggle to Niflheim Dusk")
 	}
 
+	// Open & close Unlock Guide modal (u)
+	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'u'}})
+	m = next.(Model)
+	if !strings.Contains(m.View(), "BOOTLOADER UNLOCK GUIDE") || !strings.Contains(m.View(), "fastboot flashing unlock") {
+		t.Error("expected Bootloader Unlock Guide modal on 'u'")
+	}
+	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	m = next.(Model)
+
 	// Open & close Help modal (?)
 	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'?'}})
 	m = next.(Model)

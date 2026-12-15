@@ -18,6 +18,7 @@ import (
 	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/core"
+	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/fetch"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/firstboot"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/flash"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/phone"
@@ -528,6 +529,55 @@ func (a *App) StartVerifyFiles(folder string) error {
 			lbl = "Some files are missing or mismatched — see output"
 		}
 		a.send("task:update", TaskEvent{Kind: "done", Task: "files", Label: lbl, OK: allOK, Percent: 100, HasPercent: true})
+	}()
+	return nil
+}
+
+// StartFetchFiles downloads missing pinned files for folder with live MB/s progress and SHA-256 verification.
+func (a *App) StartFetchFiles(folder string) error {
+	d, ok := a.findDistro(folder)
+	if !ok {
+		return fmt.Errorf("distro not found")
+	}
+	ctx, err := a.beginTask("Download missing files")
+	if err != nil {
+		return err
+	}
+	a.send("task:update", TaskEvent{Kind: "start", Task: "fetch", Label: "Checking & downloading missing files for " + d.Name + "..."})
+
+	go func() {
+		defer a.finishTask()
+		sum, ferr := fetch.FetchDistro(ctx, d, fetch.Options{
+			Repo:     a.repo,
+			WorkRoot: a.workRoot,
+			OnProgress: func(p fetch.Progress) {
+				pct := 0.0
+				if p.Total > 0 {
+					pct = float64(p.Done) / float64(p.Total)
+				}
+				overall := 100.0 * (float64(p.GroupIndex) + pct) / float64(max(1, p.GroupTotal))
+				a.send("task:update", TaskEvent{
+					Kind:       "progress",
+					Task:       "fetch",
+					Label:      fmt.Sprintf("FETCH [%d/%d] %s (%.1f MB/s)", p.GroupIndex+1, p.GroupTotal, p.File, p.MBPerSec),
+					Percent:    overall,
+					HasPercent: true,
+				})
+			},
+			OnLog: func(line string) {
+				a.send("task:update", TaskEvent{Kind: "log", Line: line})
+			},
+		})
+		if ctx.Err() != nil {
+			a.send("task:update", TaskEvent{Kind: "done", Task: "fetch", Label: "Download cancelled", OK: false})
+			return
+		}
+		if ferr != nil {
+			a.send("task:update", TaskEvent{Kind: "done", Task: "fetch", Label: ferr.Error(), OK: false})
+			return
+		}
+		lbl := fmt.Sprintf("Downloaded %d · Verified %d · Manual %d", sum.Downloaded, sum.Verified, sum.Manual)
+		a.send("task:update", TaskEvent{Kind: "done", Task: "fetch", Label: lbl, OK: sum.Manual == 0, Percent: 100, HasPercent: true})
 	}()
 	return nil
 }

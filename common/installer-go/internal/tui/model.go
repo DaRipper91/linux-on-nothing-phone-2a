@@ -18,6 +18,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/core"
+	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/fetch"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/firstboot"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/flash"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/rescue"
@@ -41,6 +42,7 @@ const (
 	screenRescueMenu
 	screenConfirmYES
 	screenPostFlashReboot
+	screenUnlockGuide
 )
 
 // Options controls startup flags for the TUI.
@@ -1035,8 +1037,8 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 
-	case screenHelp:
-		if k == "esc" || k == "q" || k == "?" || k == "enter" {
+	case screenHelp, screenUnlockGuide:
+		if k == "esc" || k == "q" || k == "?" || k == "u" || k == "enter" {
 			m.screen = screenMain
 		}
 		return m, nil
@@ -1107,6 +1109,10 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, m.scanCmd()
 	case "l":
 		m.openLogPicker()
+	case "f":
+		return m, m.startFetchFiles()
+	case "u":
+		m.screen = screenUnlockGuide
 	case "x":
 		m.openRescueMenu()
 	case "?":
@@ -1396,6 +1402,8 @@ func (m Model) View() string {
 	switch m.screen {
 	case screenHelp:
 		return m.renderHelpModal(th, w)
+	case screenUnlockGuide:
+		return m.renderUnlockGuideModal(th, w)
 	case screenConfirmYES:
 		return m.renderConfirmYES(th, w)
 	case screenPostFlashReboot:
@@ -1566,7 +1574,7 @@ func (m Model) renderMain(th Theme, w int) string {
 	rightPane := lipgloss.JoinVertical(lipgloss.Left, hintCard, actCard)
 	body := lipgloss.JoinHorizontal(lipgloss.Top, leftPane, " ", rightPane)
 	footer := lipgloss.NewStyle().Foreground(th.Subtext).Padding(0, 2).Render(
-		"q quit  ·  t theme  ·  [ / ] distro  ·  r rescan  ·  l logs  ·  x rescue  ·  1-9/0 jump  ·  ? cheat sheet",
+		"q quit  ·  t theme  ·  [ / ] distro  ·  r rescan  ·  f fetch  ·  u unlock  ·  l logs  ·  x rescue  ·  ? help",
 	)
 	return lipgloss.JoinVertical(lipgloss.Left, banner, strip, body, footer)
 }
@@ -1737,6 +1745,7 @@ func (m Model) renderHelpModal(th Theme, w int) string {
 				"Hardware Button Combos (pacman / MT6886):\n" +
 				"  • Bootloader mode : Power off, hold Volume Down + Power with USB connected\n" +
 				"  • Stuck / looping : Hold Volume Down + Power until Fastboot stays (not Recovery)\n" +
+				"  • Startup shell   : 'reboot bootloader' is ignored there — use Volume Down + Power\n" +
 				"  • Rescue shell    : telnet 192.168.2.15 (or press 'x' for Rescue Tools)\n" +
 				"  • Linux USB SSH   : ssh droidian@10.15.19.82\n\n" +
 				"Hard Safety Guarantees:\n" +
@@ -1745,6 +1754,83 @@ func (m Model) renderHelpModal(th Theme, w int) string {
 				"  • Defaults to Dry Run; real writes require typed YES at every script\n" +
 				"  • Logs & scrubbed reports saved under: " + filepath.Join(m.workRoot, "logs") + "\n\n" +
 				lipgloss.NewStyle().Foreground(th.Subtext).Render("Press Esc, Enter, q, or ? to close"),
+		)
+	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, box)
+}
+
+func (m *Model) startFetchFiles() tea.Cmd {
+	d := m.currentDistro()
+	ctx, cancel := context.WithCancel(context.Background())
+	m.taskCancel = cancel
+	m.busy = true
+	m.rescueAlert = ""
+	m.taskLabel = fmt.Sprintf("Fetching & verifying files for %s... (Esc to cancel)", d.Name)
+	ch := make(chan tea.Msg, 64)
+	m.progressCh = ch
+	repo, root := m.repo, m.workRoot
+
+	go func() {
+		defer close(ch)
+		sum, err := fetch.FetchDistro(ctx, d, fetch.Options{
+			Repo:     repo,
+			WorkRoot: root,
+			OnProgress: func(p fetch.Progress) {
+				pct := 0.0
+				if p.Total > 0 {
+					pct = float64(p.Done) / float64(p.Total)
+				}
+				overall := (float64(p.GroupIndex) + pct) / float64(max(1, p.GroupTotal))
+				ch <- progressUpdateMsg{
+					label:      fmt.Sprintf("FETCH [%d/%d] %s (%.1f MB/s)", p.GroupIndex+1, p.GroupTotal, p.File, p.MBPerSec),
+					percent:    overall,
+					hasPercent: true,
+				}
+			},
+			OnLog: func(line string) {
+				ch <- progressUpdateMsg{logLine: line}
+			},
+		})
+		if ctx.Err() != nil {
+			ch <- taskFinishedMsg{key: "files", title: d.Name + ": Fetch cancelled", lines: append(sum.Lines, "", "Download cancelled by user."), openLog: true}
+			return
+		}
+		head := fmt.Sprintf("Done: %d downloaded, %d verified, %d manual.", sum.Downloaded, sum.Verified, sum.Manual)
+		if err != nil {
+			head = "Download stopped: " + err.Error()
+		}
+		ch <- taskFinishedMsg{
+			key:     "files",
+			title:   d.Name + ": Fetch & verify files",
+			lines:   append([]string{head, ""}, sum.Lines...),
+			openLog: true,
+		}
+	}()
+
+	return tea.Batch(m.prog.SetPercent(0), waitProgressMsg(ch))
+}
+
+func (m Model) renderUnlockGuideModal(th Theme, w int) string {
+	box := lipgloss.NewStyle().
+		Border(th.modalBorder()).
+		BorderForeground(th.Warn).
+		Padding(1, 2).
+		Width(min(82, w)).
+		Render(
+			lipgloss.NewStyle().Foreground(th.Warn).Bold(true).Render("NOTHING PHONE (2a) // BOOTLOADER UNLOCK GUIDE") + "\n\n" +
+				"⚠ WARNING: Unlocking the bootloader ERASES ALL DATA on the phone.\n" +
+				"  Copy your photos, messages, and app data off Android BEFORE unlocking.\n\n" +
+				"Steps on Stock Nothing OS:\n" +
+				"  1. Settings → About phone → tap Build number 7 times (enables Developer options).\n" +
+				"  2. Settings → System → Developer options → turn ON 'OEM unlocking' and 'USB debugging'.\n" +
+				"  3. Connect USB, run Step 3 (Get the phone ready) or power off & hold Volume Down + Power.\n" +
+				"     (Note: 'reboot bootloader' is ignored from the Linux startup shell — use buttons.)\n" +
+				"  4. On your computer, confirm product k6886v1_64, then run:\n" +
+				"       fastboot flashing unlock\n" +
+				"  5. Confirm unlock on the phone screen using Volume keys + Power.\n\n" +
+				"After Unlocking:\n" +
+				"  • NEVER relock the bootloader while Linux images are installed.\n" +
+				"  • Once rooted or in Linux, back up nvram, nvdata, nvcfg, protect1, protect2 (IMEI/radio).\n\n" +
+				lipgloss.NewStyle().Foreground(th.Subtext).Render("Press Esc, Enter, q, or u to close"),
 		)
 	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, box)
 }

@@ -379,7 +379,13 @@
 
   function bindEvents() {
     $("btn-rescan").onclick = doRescan;
+    $("btn-fetch").onclick = async () => {
+      const cur = currentDistro();
+      if (!cur) return;
+      try { await api().StartFetchFiles(cur.folder); } catch (err) { appendTerm(String(err), "t-err"); }
+    };
     $("btn-set-os").onclick = openSetOSModal;
+    $("btn-unlock").onclick = () => openModal("modal-unlock");
     $("btn-rescue").onclick = openRescueModal;
     $("btn-help").onclick = () => openModal("modal-help");
     $("btn-run-selected").onclick = runSelectedAction;
