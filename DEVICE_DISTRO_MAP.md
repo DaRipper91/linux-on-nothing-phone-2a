@@ -239,7 +239,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
   further rebuild is needed for it.
 - **Testing and bugs:** 2026-12-14, first install by the installer: the first start and the
   developer tools worked and storage grew, then every start crashed in `adsp_aed_worker` after
-  `adsp-v2` booted the audio processor. It is now left out (not yet run from a new image). The
+  `adsp-v2` booted the audio processor. It is now left out. With that change made on the phone
+  (not yet run from a new image) it stayed up, with SSH, Phosh running, Wi-Fi connected,
+  `userdata` at full size and no sound card. The root filesystem is still the 8 GB image. The
   audio driver panics the kernel; `ofono`, `droidian-fpd`,
   `iio-sensor-proxy` and `lxc-net` fail; `bluebinder` is switched off after restart loops;
   never restart `lxc@android` on a running system; default password `1234`.
