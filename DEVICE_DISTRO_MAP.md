@@ -235,19 +235,22 @@ Every distro needs these. Do them once on Droidian, then reuse.
   101.20261023 files (built and inspected, never booted). The first start installs the fixes, the
   next one the developer tools with SSH.
   The first start also gives `droidian` read access to the system logs, so the installer's
-  report includes errors. It is in the image built on 2026-12-14 (not yet run on a phone); no
-  further rebuild is needed for it.
+  report includes errors. It is in the image built on 2026-12-15, which has also been installed.
 - **Testing and bugs:** 2026-12-14, first install by the installer: the first start and the
   developer tools worked and storage grew, then every start crashed in `adsp_aed_worker` after
   `adsp-v2` booted the audio processor. It is now left out. With that change made on the phone
-  (not yet run from a new image) it stayed up, with SSH, Phosh running, Wi-Fi connected,
-  `userdata` at full size and no sound card. The installer's "make the system storage bigger"
+  it stayed up, with SSH, Phosh running, Wi-Fi connected, `userdata` at full size and no sound
+  card. 2026-12-15: the rebuilt image was installed by the text installer ("system only" mode,
+  from a running Droidian, `userdata` erased) and booted without the crash, with `adsp-v2` not
+  loaded and the display and GPU up. The installer's grow option then made the system 97 GB, and
+  that survived a restart. Not yet run: the full route from stock Nothing OS; Wi-Fi was not
+  reconnected after the erase. The installer's "make the system storage bigger"
   grew the 8 GB system to 97 GB while running (2026-12-14). Touch, charging, the lock screen
   and Wi-Fi work (owner). Camera not tried. The
   audio driver panics the kernel; `ofono`, `droidian-fpd`,
   `iio-sensor-proxy` and `lxc-net` fail; `bluebinder` is switched off after restart loops;
   never restart `lxc@android` on a running system; default password `1234`.
-- **Next step:** finish the installer: flashing, then a first boot of the built image.
+- **Next step:** reconnect Wi-Fi and check it across a restart; camera; sound; then the full route from stock Nothing OS.
 - **All steps left:** A, B, C, D, E; build from clean and install; check Wi-Fi after a restart;
   test charging, battery, brightness, camera, suspend; sound; known-issues page; release. Calls and data are optional and untestable without a SIM.
 - **Estimate:** current step 15–30 h. To a Wi-Fi and sound beta 40–100 h; the sound fault is
