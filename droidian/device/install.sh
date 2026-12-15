@@ -15,14 +15,21 @@ fi
 chmod 755 /usr/local/sbin/pacman-modules.sh
 sed 's/\.ko$//' /android/vendor_dlkm/lib/modules/modules.load > /etc/pacman-modules.list
 depmod "$V"
+# The setup wizard's time zone page is wider than the screen and hides its Next button (seen on every
+# flash). Skip it; the time zone can be set in Settings. A package update may restore the original file,
+# so this runs again whenever the fixes are installed.
+if [ -f /etc/gnome-initial-setup/vendor.conf ]; then
+  sed -i '/^skip=/{/timezone/!s/$/;timezone/}' /etc/gnome-initial-setup/vendor.conf
+fi
 # Services that fail on this kernel and vendor image, so they do not show up as failed:
 # - lxc-net needs IPv6 NAT, which this kernel does not have (CONFIG_IP6_NF_NAT is not set).
 # - droidian-fpd waits for a HIDL fingerprint service; the vendor image only has the AIDL one.
 # - iio-sensor-proxy cannot reach the sensors HAL through sensorfw and crashes.
+# - bluebinder restarts in a loop (about 2000 restarts in 10 h seen), Bluetooth is not part of the beta.
 if [ -f /etc/default/lxc-net ]; then
   sed -i 's/^LXC_IPV6_ENABLE=.*/LXC_IPV6_ENABLE="false"/; s/^LXC_IPV6_NAT=.*/LXC_IPV6_NAT="false"/' /etc/default/lxc-net
 fi
-for unit in droidian-fpd.service iio-sensor-proxy.service; do
+for unit in droidian-fpd.service iio-sensor-proxy.service bluebinder.service; do
   ln -sf /dev/null "/etc/systemd/system/$unit"
 done
 systemctl daemon-reload
