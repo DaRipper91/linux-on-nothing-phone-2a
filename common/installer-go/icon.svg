@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <!-- App tile dark obsidian background with Go-cyan edge highlight -->
+    <linearGradient id="tile-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1f2b"/>
+      <stop offset="100%" stop-color="#0b0e14"/>
+    </linearGradient>
+    <linearGradient id="tile-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00add8" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#384359" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#00add8" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <!-- Nothing Phone (2a) translucent dark back glass -->
+    <linearGradient id="phone-body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#282d3b"/>
+      <stop offset="55%" stop-color="#1a1e28"/>
+      <stop offset="100%" stop-color="#11141c"/>
+    </linearGradient>
+    <linearGradient id="phone-frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c879e"/>
+      <stop offset="50%" stop-color="#454c5e"/>
+      <stop offset="100%" stop-color="#2d3342"/>
+    </linearGradient>
+
+    <!-- Camera glass reflection -->
+    <radialGradient id="lens-glass" cx="38%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#5cc8e8"/>
+      <stop offset="45%" stop-color="#141a26"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </radialGradient>
+
+    <!-- Glyph LED glow -->
+    <filter id="glyph-glow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="2.1" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Official Go Cyan Badge Gradient -->
+    <linearGradient id="go-badge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#29d3f2"/>
+      <stop offset="55%" stop-color="#00add8"/>
+      <stop offset="100%" stop-color="#007d9c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded squircle app tile -->
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="url(#tile-bg)" stroke="url(#tile-rim)" stroke-width="2.8"/>
+
+  <!-- Nothing Phone (2a) Chassis -->
+  <rect x="29" y="15" width="64" height="98" rx="14" fill="url(#phone-body)" stroke="url(#phone-frame)" stroke-width="2.2"/>
+
+  <!-- Translucent internal ribbon geometry -->
+  <g fill="none" stroke="#374054" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.72">
+    <path d="M39 73 V92 Q39 100 47 100 H58"/>
+    <path d="M50 76 V89 Q50 94 55 94 H65"/>
+    <circle cx="42" cy="24" r="1.4" fill="#464f66" stroke="none"/>
+    <circle cx="80" cy="24" r="1.4" fill="#464f66" stroke="none"/>
+    <circle cx="42" cy="103" r="1.4" fill="#464f66" stroke="none"/>
+  </g>
+
+  <!-- Circular NFC coil deck -->
+  <circle cx="61" cy="46" r="18.5" fill="#171b24" stroke="#363e52" stroke-width="1.8"/>
+
+  <!-- Three glowing Nothing Phone (2a) Glyph Interface arcs -->
+  <g fill="none" stroke="#e6fbff" stroke-width="3.6" stroke-linecap="round" filter="url(#glyph-glow)">
+    <path d="M 40.2 55.7 A 23 23 0 0 1 51.3 25.2"/>
+    <path d="M 68.9 24.4 A 23 23 0 0 1 83.2 40.0"/>
+    <path d="M 83.5 50.8 A 23 23 0 0 1 72.5 65.9"/>
+  </g>
+
+  <!-- Centered Horizontal Dual-Camera Pill -->
+  <rect x="45.5" y="38.5" width="31" height="15" rx="7.5" fill="#0b0d12" stroke="#556078" stroke-width="1.4"/>
+  <circle cx="54" cy="46" r="5" fill="#1e2330" stroke="#64708a" stroke-width="1"/>
+  <circle cx="54" cy="46" r="3.4" fill="url(#lens-glass)"/>
+  <circle cx="52.8" cy="44.7" r="1" fill="#a5f3fc" opacity="0.8"/>
+  <circle cx="68" cy="46" r="5" fill="#1e2330" stroke="#64708a" stroke-width="1"/>
+  <circle cx="68" cy="46" r="3.4" fill="url(#lens-glass)"/>
+  <circle cx="66.8" cy="44.7" r="1" fill="#a5f3fc" opacity="0.8"/>
+
+  <!-- LED flash dot tucked inside upper-right of NFC ring -->
+  <circle cx="71.5" cy="34" r="1.9" fill="#e5e9f2" stroke="#373d4e" stroke-width="0.7"/>
+
+  <!-- Signature Nothing red hardware dot -->
+  <rect x="36" y="64" width="4.5" height="4.5" rx="1.2" fill="#e52521"/>
+
+  <!-- Dot-matrix accent -->
+  <g fill="#7c879e" opacity="0.6">
+    <circle cx="47" cy="66.2" r="1.1"/>
+    <circle cx="51.5" cy="66.2" r="1.1"/>
+    <circle cx="56" cy="66.2" r="1.1"/>
+    <circle cx="60.5" cy="66.2" r="1.1"/>
+  </g>
+
+  <!-- Go Cyan Emblem Badge (bottom-right, unmistakably distinguishes Go from Python) -->
+  <circle cx="91" cy="91" r="26" fill="#0b0e14"/>
+  <circle cx="91" cy="91" r="22.5" fill="url(#go-badge)" stroke="#a5f3fc" stroke-width="1.8"/>
+  <!-- Crisp geometric "GO" vector lettering + speed lines -->
+  <g fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- G -->
+    <path d="M 87.5 85.2 A 6.8 6.8 0 1 0 88.2 95.8 V 91.5 H 82.8"/>
+    <!-- O -->
+    <circle cx="101.2" cy="91" r="6.4"/>
+  </g>
+</svg>

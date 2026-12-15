@@ -36,7 +36,7 @@ func TestLoadDistrosAndStockPinned(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadDistros: %v", err)
 	}
-	wantFolders := []string{"droidian", "sailfish", "ubuntu-touch", "furios", "arch"}
+	wantFolders := []string{"droidian", "furios", "sailfish", "ubuntu-touch", "arch"}
 	if len(distros) != len(wantFolders) {
 		t.Fatalf("got %d distros, want %d", len(distros), len(wantFolders))
 	}
