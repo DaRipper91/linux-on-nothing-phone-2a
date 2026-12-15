@@ -12,6 +12,12 @@ builds Droidian's image, installs by running the distro's own flash scripts, the
 first start and saves a report. Every write can be run dry first, and each script asks for
 `YES`. **Writing to a phone has not been tried yet.**
 
+To put it in the app menu:
+
+    sh common/installer/add-to-menu.sh
+
+The menu entry runs the installer from this folder, so it follows whatever is checked out.
+
 Features being considered, including backups: [FEATURES.md](FEATURES.md).
 
 ## Adding a distro

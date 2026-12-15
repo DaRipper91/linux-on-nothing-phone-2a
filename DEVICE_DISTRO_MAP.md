@@ -94,6 +94,10 @@ All are experimental pre-releases. None has been shown to reproduce what the tes
 | FuriOS | [furios-20261214-experimental](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/furios-20261214-experimental) | Scripts in source archives; no prepared image |
 | Arch | [arch-20261214-wip](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) | Scripts in source archives; no prepared image |
 
+**Posting rule (Nothing Community):** scan every file with
+[VirusTotal](https://www.virustotal.com) before linking it in a Nothing Community post. This
+covers release assets too. The owner does the posting.
+
 ## Reproduction gaps
 
 - **Droidian:** no complete rebuild since the folders moved. The updated module list has not
@@ -230,6 +234,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
   `60-build-userdata.sh` builds a userdata image on the computer from the pinned Droidian
   101.20261023 files (built and inspected, never booted). The first start installs the fixes, the
   next one the developer tools with SSH.
+  The first start also gives `droidian` read access to the system logs, so the installer's
+  report includes errors. It is in the image built on 2026-12-14 (not yet run on a phone); no
+  further rebuild is needed for it.
 - **Testing and bugs:** audio driver panics the kernel; `ofono`, `droidian-fpd`,
   `iio-sensor-proxy` and `lxc-net` fail; `bluebinder` is switched off after restart loops;
   never restart `lxc@android` on a running system; default password `1234`.
