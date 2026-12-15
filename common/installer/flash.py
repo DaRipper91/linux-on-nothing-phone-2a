@@ -34,8 +34,11 @@ def preflight(distro, mode, root=None, run=core.run):
     ok, messages = core.check_phone(run)
     if not ok:
         return False, messages
-    if core.fastboot_var("battery-soc-ok", run(["fastboot", "getvar", "battery-soc-ok"])) == "no":
+    battery = core.fastboot_var("battery-soc-ok", run(["fastboot", "getvar", "battery-soc-ok"]))
+    if battery == "no":
         return False, messages + ["The battery is too low to flash safely. Charge it first."]
+    if not battery:
+        messages.append("The phone did not report its battery level. Make sure it is well charged.")
     if mode.get("needs_slot"):
         slot = core.fastboot_var("current-slot", run(["fastboot", "getvar", "current-slot"]))
         if slot != SLOT:

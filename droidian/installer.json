@@ -1,7 +1,7 @@
 {
   "order": 1,
   "name": "Droidian",
-  "status": "first beta; installer untested",
+  "status": "first beta; system install tried once",
   "about": "Debian with Phosh, Android graphics layer",
   "files": [
     {
@@ -36,15 +36,15 @@
       "built": true
     },
     {
-      "text": "Build the userdata image on the computer: Droidian, SSH, drivers and fixes (not yet booted on a phone)",
+      "text": "Build the userdata image on the computer: Droidian, SSH, drivers and fixes",
       "built": true
     },
     {
-      "text": "Flash the stock 2.6 base if needed, the startup files, then userdata (not yet tried on a phone)",
+      "text": "Flash the stock 2.6 base if needed, the startup files, then userdata (only userdata has been tried)",
       "built": true
     },
     {
-      "text": "Wait for the first start over USB and check screen drivers, Wi-Fi and sound (not yet tried)",
+      "text": "Wait for the first start over USB and check screen drivers, Wi-Fi and sound",
       "built": true
     }
   ],
@@ -53,7 +53,7 @@
   "modes": [
     {
       "name": "Install the system only (startup files already on the phone)",
-      "about": "Erases the data partition and writes the built image. Not yet tried on a phone.",
+      "about": "Erases the data partition and writes the built image. Tried once, on 2026-12-14.",
       "needs_slot": true,
       "steps": [
         [

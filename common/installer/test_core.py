@@ -5,6 +5,7 @@ from pathlib import Path
 import core
 import firstboot
 import flash
+import hints
 import phone as modes
 import scan
 
@@ -20,7 +21,7 @@ def phone(product, unlocked):
 
 
 distros = core.load_distros()
-assert [d["folder"] for d in distros] == ["droidian", "sailfish", "ubuntu-touch", "furios", "arch"]
+assert [d["folder"] for d in distros] == ["droidian", "furios", "sailfish", "ubuntu-touch", "arch"]
 assert [d["folder"] for d in distros if core.ready_to_install(d)] == ["droidian"]
 
 assert core.check_phone(phone(core.PRODUCT, "yes"))[0]
@@ -162,5 +163,20 @@ assert grow.target_size(8 * G, 5 * G, 101 * G, 500) == 98 * G        # never pas
 assert grow.target_size(8 * G, 5 * G, 101 * G, 4) is None            # never shrinks
 assert grow.target_size(98 * G, 6 * G, 100 * G) is None
 assert firstboot.scrub("libhybris 0.0.5.53-1 at 0.0.53.1+git and 192.168.1.4.") .endswith("at 0.0.53.1+git and <ip>.")
+
+droidian = distros[0]
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    by_key = {a[0]: a for a in hints.ACTIONS}
+    other = distros[1]
+    assert [hints.badge(by_key[k], droidian) for k in ("check", "build", "install")] == [
+        "SAFE", "PC ONLY", "WRITES PHONE"]
+    assert hints.badge(by_key["install"], other) == "N/A" and hints.badge(by_key["files"], other) == "SAFE"
+    assert any("1234" in line for line in hints.action_hint(by_key["build"], droidian, {}, root))
+    assert not any("1234" in line for line in
+                   hints.action_hint(by_key["build"], droidian, {"PASSWORD_HASH": "x"}, root))
+    assert "not built" in hints.status_line(droidian, {}, root)
+    assert "not built yet" in hints.status_line(other, {}, root)
+    assert len(hints.ACTIONS) <= 10, "number keys cover ten entries"
 
 print("all checks passed")
