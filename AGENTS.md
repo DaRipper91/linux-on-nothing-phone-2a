@@ -53,6 +53,28 @@ OS. See section 7 of the handbook.
 - Never commit serial numbers, IMEI, network names, passwords or keys.
 - The owner posts to forums; agents only draft.
 
+## Working together: Claude and Antigravity
+
+Two agents work here. The owner decides what reaches `main`.
+
+| | Claude | Antigravity (agy) |
+|---|---|---|
+| Builds | The Python installer (`common/installer/`), the distro builds and scripts | The Go installer (`common/installer-go/`) |
+| Phone | The only one that tests, debugs or writes to the phone | Never touches the phone |
+| Final say | The Python build, the phone testing and debugging, and the installer's behaviour | Nothing alone: the Go build follows Claude's build |
+
+- **Go follows Python.** The Go installer copies what the Python one does: the same
+  `installer.json` fields, the same help text (`hints.py`), the same safety rules, order and wording. When
+  Python changes, Claude says so and agy mirrors it. If Go needs something Python lacks, ask first.
+- **Audit both ways.** Each agent may review the other's work and report findings by message
+  (`hcom`) or in `agent_notes/`. The author of a build does the rework on it: agy changes the Go code,
+  Claude changes the Python code. A reviewer does not edit the other's files.
+- **Keep up with `main`.** Rebase onto `origin/main` before opening or merging a pull request. Claude
+  tells the owner when agy's branch is behind.
+- **Channel.** `hcom` when both are connected (`hcom start`), otherwise a dated note in `agent_notes/`.
+- **One worktree each.** agy works in its own worktree and only touches `common/installer-go/` (plus its own
+  workflow and notes) unless the owner agrees.
+
 ## Checks before a pull request
 
 ```sh
