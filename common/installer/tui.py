@@ -17,6 +17,7 @@ from pathlib import Path
 import core
 import firstboot
 import flash
+import phone
 
 # Choices for the next image build. Kept in memory only.
 SETTINGS = {}
@@ -61,6 +62,13 @@ def outside_menu(work):
         return ["Stopped."]
     finally:
         input("\nPress Enter to return to the menu.")
+
+
+def phone_mode():
+    def work():
+        ready = phone.to_bootloader()
+        return ["The phone is ready to install." if ready else "The phone is not in the bootloader."]
+    return outside_menu(work)
 
 
 def setup(distro):
@@ -110,6 +118,8 @@ def do_install(distro, mode, dry):
         log = flash.new_log("dry-run" if dry else "install")
         print(f"{mode['name']}\n{mode['about']}\nLog: {log}\n")
         if not dry:
+            if not phone.to_bootloader():
+                return ["Nothing was written: the phone is not in the bootloader."]
             ok, messages = flash.preflight(distro, mode)
             print("\n".join(messages))
             if not ok:
@@ -161,6 +171,7 @@ def install(win, distro):
 
 ACTIONS = [
     ("Check computer and phone", lambda w, d: check_computer()),
+    ("Get the phone ready (find its mode)", lambda w, d: phone_mode()),
     ("Check downloaded files", lambda w, d: check_files(d)),
     ("Show the install plan", lambda w, d: core.plan(d)),
     ("Set password and SSH", lambda w, d: setup(d)),

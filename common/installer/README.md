@@ -6,7 +6,8 @@ A text menu, run on a Linux computer, that will install a distro on the Nothing 
 python3 common/installer/tui.py
 ```
 
-It checks the computer and the phone, verifies downloads, sets the password and SSH choices,
+It checks the computer and the phone, finds which mode the phone is in and restarts it into
+the bootloader after asking, verifies downloads, sets the password and SSH choices,
 builds Droidian's image, installs by running the distro's own flash scripts, then watches the
 first start and saves a report. Every write can be run dry first, and each script asks for
 `YES`. **Writing to a phone has not been tried yet.**
@@ -29,7 +30,7 @@ Put an `installer.json` in the distro's folder. The menu picks it up.
 
 ## Files
 
-`core.py` holds the checks, `flash.py` runs the scripts, `firstboot.py` and `phone_checks.sh`
+`phone.py` finds the phone's mode, `core.py` holds the checks, `flash.py` runs the scripts, `firstboot.py` and `phone_checks.sh`
 watch and check the phone, `tui.py` is the menu, `stock-U2.6.sha256` the pinned checksums of
 the stock images, taken from the list published with that firmware.
 
