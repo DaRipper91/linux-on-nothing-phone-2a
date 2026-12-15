@@ -237,7 +237,14 @@ Every distro needs these. Do them once on Droidian, then reuse.
   The first start also gives `droidian` read access to the system logs, so the installer's
   report includes errors. It is in the image built on 2026-12-14 (not yet run on a phone); no
   further rebuild is needed for it.
-- **Testing and bugs:** audio driver panics the kernel; `ofono`, `droidian-fpd`,
+- **Testing and bugs:** 2026-12-14, first install by the installer: the first start and the
+  developer tools worked and storage grew, then every start crashed in `adsp_aed_worker` after
+  `adsp-v2` booted the audio processor. It is now left out. With that change made on the phone
+  (not yet run from a new image) it stayed up, with SSH, Phosh running, Wi-Fi connected,
+  `userdata` at full size and no sound card. The installer's "make the system storage bigger"
+  grew the 8 GB system to 97 GB while running (2026-12-14). Touch, charging, the lock screen
+  and Wi-Fi work (owner). Camera not tried. The
+  audio driver panics the kernel; `ofono`, `droidian-fpd`,
   `iio-sensor-proxy` and `lxc-net` fail; `bluebinder` is switched off after restart loops;
   never restart `lxc@android` on a running system; default password `1234`.
 - **Next step:** finish the installer: flashing, then a first boot of the built image.

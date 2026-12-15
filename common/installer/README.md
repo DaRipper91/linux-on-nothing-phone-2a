@@ -18,6 +18,9 @@ To put it in the app menu:
 
 The menu entry runs the installer from this folder, so it follows whatever is checked out.
 
+After the first start, "make the system storage bigger" grows Droidian's system image from
+8 GB to as much as safely fits.
+
 Features being considered, including backups: [FEATURES.md](FEATURES.md).
 
 ## Adding a distro

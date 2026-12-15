@@ -4,7 +4,7 @@ FLAG=/var/lib/pacman-modules.loading
 for d in /android/vendor_dlkm /vendor_dlkm; do [ -f $d/lib/modules/modules.load ] && LIST=$d/lib/modules/modules.load && break; done
 if [ -n "$LIST" ]; then
     sed 's/\.ko$//' "$LIST" |
-    grep -vE 'snd|audio|-afe|^mt6886-mt6368$|^mtk-soc|^mtk-sp-|^mali_|mtk_gpufreq_mt6835' |
+    grep -vE 'snd|audio|-afe|^adsp-v[12]$|^mt6886-mt6368$|^mtk-soc|^mtk-sp-|^mali_|mtk_gpufreq_mt6835' |
     while read -r m; do modprobe -q "$m" || echo "skipped: $m"; done
 else
     echo "vendor_dlkm module list not found"
