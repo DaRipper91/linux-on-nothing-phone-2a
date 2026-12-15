@@ -24,6 +24,10 @@ After the first start, "make the system storage bigger" grows Droidian's system 
 Every menu has a help panel for the highlighted entry, a badge saying whether it writes to the
 phone, number keys, and `?` for button combinations. `NO_COLOR=1` turns colour off.
 
+A window version, `gui.py`, needs PySide6. It shows the same hints and badges and runs each action
+through `headless.py` in a pseudo-terminal, so the scripts' questions (YES, sudo, ssh) work as in the
+text menu. Run `python3 common/installer/gui.py`, or `sh common/installer/add-to-menu.sh` for a menu entry.
+
 Features being considered, including backups: [FEATURES.md](FEATURES.md).
 
 ## Adding a distro

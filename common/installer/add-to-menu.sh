@@ -25,7 +25,7 @@ refresh() {
 }
 
 if [ "${1:-}" = remove ]; then
-  rm -f "$entry" "$icon"
+  rm -f "$entry" "$data/applications/n2a-installer-gui.desktop" "$icon"
   for s in $png_sizes; do
     rm -f "$icon_dir/${s}x${s}/apps/n2a-installer.png"
   done
@@ -54,5 +54,21 @@ Terminal=true
 Categories=System;
 Keywords=phone;flash;linux;droidian;
 DESKTOP
+# The window version needs PySide6; add its entry only when that is installed.
+gui_entry=$data/applications/n2a-installer-gui.desktop
+if python3 -c "import PySide6" >/dev/null 2>&1; then
+  cat > "$gui_entry" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Phone (2a) Linux Installer (window)
+Comment=Install Linux on the Nothing Phone (2a), in a window
+Exec=python3 "$here/gui.py"
+Icon=n2a-installer
+Terminal=false
+Categories=System;
+Keywords=phone;flash;linux;droidian;
+DESKTOP
+fi
 refresh
 echo "added to the app menu: Phone (2a) Linux Installer"
+[ -f "$gui_entry" ] && echo "and the window version"
