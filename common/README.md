@@ -48,5 +48,7 @@ Ubuntu Touch keeps its own, slightly different copies of the loader and Wi-Fi fi
 **Boot safety**
 - A standalone image has no other system to fall back to, so a crashing driver must not
   load automatically. One Sailfish boot on 2026-12-14 reset while the audio drivers were
-  loading (the saved console log ends in `mt6886_afe`). Only `mt6886-mt6368` is
-  blacklisted today.
+  loading (the saved console log ends in `mt6886_afe`). `snd_soc_mt6886_afe`,
+  `mt6886-mt6368`, `adsp_v1` and `adsp_v2` are blacklisted today (see `sparse/etc/modprobe.d/pacman.conf`),
+  and `pacman-modules.sh` skips every audio module. By hand on 2026-12-15, `snd-soc-mtk-common` and
+  `snd-soc-tfa98xx` loaded without trouble; the AFE and machine driver were not tried.
