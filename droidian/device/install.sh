@@ -15,6 +15,16 @@ fi
 chmod 755 /usr/local/sbin/pacman-modules.sh
 sed 's/\.ko$//' /android/vendor_dlkm/lib/modules/modules.load > /etc/pacman-modules.list
 depmod "$V"
+# Services that fail on this kernel and vendor image, so they do not show up as failed:
+# - lxc-net needs IPv6 NAT, which this kernel does not have (CONFIG_IP6_NF_NAT is not set).
+# - droidian-fpd waits for a HIDL fingerprint service; the vendor image only has the AIDL one.
+# - iio-sensor-proxy cannot reach the sensors HAL through sensorfw and crashes.
+if [ -f /etc/default/lxc-net ]; then
+  sed -i 's/^LXC_IPV6_ENABLE=.*/LXC_IPV6_ENABLE="false"/; s/^LXC_IPV6_NAT=.*/LXC_IPV6_NAT="false"/' /etc/default/lxc-net
+fi
+for unit in droidian-fpd.service iio-sensor-proxy.service; do
+  ln -sf /dev/null "/etc/systemd/system/$unit"
+done
 systemctl daemon-reload
 chmod 755 /usr/local/sbin/pacman-wifi.sh
 systemctl enable android-odm.mount pacman-modules.service pacman-wifi.service
