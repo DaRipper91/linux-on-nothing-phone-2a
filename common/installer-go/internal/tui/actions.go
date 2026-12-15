@@ -136,3 +136,23 @@ func (a Action) DynamicTip(d core.Distro, st setup.Settings, root string) string
 	}
 	return a.Tip
 }
+
+// NextRecommendedStep suggests the next logical workflow step (1-10) for first-time guidance.
+func NextRecommendedStep(d core.Distro, st setup.Settings, phoneMode string, imageBuilt bool) (int, string) {
+	if !core.ReadyToInstall(d) {
+		return 5, "Step 5: Show install plan (WIP distro)"
+	}
+	if !st.Configured && !imageBuilt {
+		return 6, "Step 6: Set password & SSH"
+	}
+	if !imageBuilt {
+		return 7, "Step 7: Build userdata image"
+	}
+	if phoneMode != "bootloader" && phoneMode != "linux" {
+		return 3, "Step 3: Get phone to bootloader"
+	}
+	if phoneMode == "bootloader" {
+		return 8, "Step 8: Install (Dry Run first)"
+	}
+	return 9, "Step 9: Watch & check phone"
+}

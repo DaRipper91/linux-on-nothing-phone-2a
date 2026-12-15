@@ -48,11 +48,11 @@ func TestModelNavigationThemesAndHelp(t *testing.T) {
 		t.Error("expected FuriOS switch and unavailable hint on Step 7")
 	}
 
-	// Open & close Rescue menu (x)
+	// Open & close Rescue & Backup menu (x)
 	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'x'}})
 	m = next.(Model)
-	if !strings.Contains(m.View(), "Rescue & Bug-Report Tools") {
-		t.Error("expected Rescue menu on 'x'")
+	if !strings.Contains(m.View(), "Rescue, Backup & Bug-Report Tools") {
+		t.Error("expected Rescue & Backup menu on 'x'")
 	}
 	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyEsc})
 	m = next.(Model)

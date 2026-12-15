@@ -61,6 +61,7 @@
       <div class="status-chip"><span class="k">IMAGE</span> <span class="v" id="st-img">checking...</span></div>
       <div class="status-chip"><span class="k">DISK FREE</span> <span class="v" id="st-disk">-- GiB</span></div>
       <div class="status-chip"><span class="k">INSTALLER</span> <span class="v" id="st-ready">--</span></div>
+      <div class="status-chip" style="cursor:pointer" id="st-next-wrap" title="Click to jump to the next recommended step"><span class="k">NEXT</span> <span class="v" id="st-next" style="color:var(--brand)">--</span></div>
       <div class="status-spacer"></div>
       <div class="status-path" id="st-workroot"></div>
     </div>
@@ -171,6 +172,16 @@
         <label class="check-field">
           <input type="checkbox" id="setup-ssh" checked />
           <span>Enable SSH server on the phone (<code>10.15.19.82</code>)</span>
+        </label>
+        <label class="field">
+          <span>System image size (<code>ROOTFS_SIZE</code> — outer image auto-sized +4 GB)</span>
+          <select id="setup-size">
+            <option value="8" selected>8 GB (default — grows later via Step 10)</option>
+            <option value="12">12 GB</option>
+            <option value="16">16 GB</option>
+            <option value="24">24 GB</option>
+            <option value="32">32 GB</option>
+          </select>
         </label>
         <label class="field">
           <span>Optional extra SSH public key (installer key is always added)</span>
@@ -299,6 +310,8 @@
         <div class="rescue-actions">
           <button class="btn btn-secondary" id="btn-r-telnet">Open Rescue Telnet (192.168.2.15)</button>
           <button class="btn btn-secondary" id="btn-r-crash">Pull Scrubbed Crash Logs (SSH)</button>
+          <button class="btn btn-secondary" id="btn-r-verify-backup">Verify Latest Backup</button>
+          <button class="btn btn-secondary" id="btn-r-backup-dry">Backup Partitions (Dry Run)</button>
           <button class="btn btn-primary" id="btn-r-report">Export Scrubbed Bug Report</button>
         </div>
         <div class="logs-split">

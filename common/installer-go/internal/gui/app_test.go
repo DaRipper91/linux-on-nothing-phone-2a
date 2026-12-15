@@ -74,10 +74,10 @@ func TestAppStateActionsSetupAndSafetyGuards(t *testing.T) {
 	}
 
 	// Setup password & SSH
-	if _, err := app.ConfigureSetup(true, "1234", "9999", ""); err == nil {
+	if _, err := app.ConfigureSetup(true, "1234", "9999", "", 8); err == nil {
 		t.Fatal("expected mismatched passwords to fail")
 	}
-	notes, err := app.ConfigureSetup(true, "1234", "1234", "")
+	notes, err := app.ConfigureSetup(true, "1234", "1234", "", 16)
 	if err != nil || len(notes) < 2 {
 		t.Fatalf("ConfigureSetup short: notes=%v err=%v", notes, err)
 	}

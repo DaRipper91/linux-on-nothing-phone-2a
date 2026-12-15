@@ -18,6 +18,9 @@ import (
 // MinSSHPasswordLen matches Python tui.SHORT: shorter passwords disable SSH password login.
 const MinSSHPasswordLen = 6
 
+// AllowedRootfsSizes lists supported ROOTFS_SIZE choices in GB for 60-build-userdata.sh.
+var AllowedRootfsSizes = []int{8, 12, 16, 24, 32}
+
 // Settings holds in-memory configuration passed as env vars to the image build script.
 type Settings struct {
 	Configured   bool
@@ -25,34 +28,46 @@ type Settings struct {
 	SSHPassword  string // "on" or "off"
 	PasswordHash string
 	SSHKeysFile  string
+	RootfsSizeGB int // 0 or 8 = default 8G (IMAGE_SIZE automatically set to RootfsSizeGB+4G)
 	ShortNote    bool
 }
 
 // EnvVars returns KEY=VALUE entries to merge into the build script environment.
 func (s Settings) EnvVars() []string {
-	if !s.Configured {
-		return nil
+	var env []string
+	if s.Configured {
+		env = append(env,
+			"SSH="+s.SSH,
+			"SSH_PASSWORD="+s.SSHPassword,
+			"PASSWORD_HASH="+s.PasswordHash,
+			"SSH_KEYS="+s.SSHKeysFile,
+		)
 	}
-	return []string{
-		"SSH=" + s.SSH,
-		"SSH_PASSWORD=" + s.SSHPassword,
-		"PASSWORD_HASH=" + s.PasswordHash,
-		"SSH_KEYS=" + s.SSHKeysFile,
+	if s.RootfsSizeGB >= 8 {
+		env = append(env,
+			fmt.Sprintf("ROOTFS_SIZE=%dG", s.RootfsSizeGB),
+			fmt.Sprintf("IMAGE_SIZE=%dG", s.RootfsSizeGB+4),
+		)
 	}
+	return env
 }
 
-// Summary returns a short status string for the TUI status strip.
+// Summary returns a short status string for the TUI/GUI status strip.
 func (s Settings) Summary() string {
+	sizeSuffix := ""
+	if s.RootfsSizeGB >= 8 {
+		sizeSuffix = fmt.Sprintf(" · %dG", s.RootfsSizeGB)
+	}
 	if !s.Configured {
-		return "not set (keeps 1234)"
+		return "not set (keeps 1234)" + sizeSuffix
 	}
 	if s.SSH == "off" {
-		return "set (SSH off)"
+		return "set (SSH off)" + sizeSuffix
 	}
 	if s.SSHPassword == "off" {
-		return "set (SSH keys-only)"
+		return "set (SSH keys-only)" + sizeSuffix
 	}
-	return "set (SSH on)"
+	return "set (SSH on)" + sizeSuffix
 }
 
 // DiscoverPublicKeys returns existing ~/.ssh/*.pub files for quick selection.
@@ -96,8 +111,8 @@ func ExpandHome(p string) string {
 }
 
 // Configure hashes the password, ensures workshop/installer_key, writes installer_authorized_keys,
-// and returns the staged Settings.
-func Configure(root string, sshOn bool, password, confirm, extraKeyPath string) (Settings, []string, error) {
+// and returns the staged Settings. Pass rootfsSizeGB <= 0 for the default 8 GB.
+func Configure(root string, sshOn bool, password, confirm, extraKeyPath string, rootfsSizeGB ...int) (Settings, []string, error) {
 	if password == "" || password != confirm {
 		return Settings{}, nil, errors.New("empty password, or the two entries differ")
 	}
@@ -140,15 +155,20 @@ func Configure(root string, sshOn bool, password, confirm, extraKeyPath string) 
 	if short {
 		sshPw = "off"
 	}
+	sizeGB := 8
+	if len(rootfsSizeGB) > 0 && rootfsSizeGB[0] >= 8 {
+		sizeGB = rootfsSizeGB[0]
+	}
 	s := Settings{
 		Configured:   true,
 		SSH:          sshVal,
 		SSHPassword:  sshPw,
 		PasswordHash: hash,
 		SSHKeysFile:  keyFile,
+		RootfsSizeGB: sizeGB,
 		ShortNote:    short,
 	}
-	notes := []string{"Set. Now choose 'Build the userdata image'."}
+	notes := []string{fmt.Sprintf("Set (system size: %d GB). Now choose 'Build the userdata image'.", sizeGB)}
 	if short {
 		notes = append(notes, "That is a short password (< 6 chars), so SSH will accept keys only.")
 	}

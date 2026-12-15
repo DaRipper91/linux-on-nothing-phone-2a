@@ -17,6 +17,7 @@ import (
 	"github.com/creack/pty"
 	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 
+	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/backup"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/core"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/fetch"
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/firstboot"
@@ -44,8 +45,10 @@ type DistroView struct {
 	Ready      bool               `json:"ready"`
 	HasBuild   bool               `json:"hasBuild"`
 	HasImage   bool               `json:"hasImage"`
-	ImageBuilt bool               `json:"imageBuilt"`
-	Plan       []core.PlanStep    `json:"plan"`
+	ImageBuilt  bool              `json:"imageBuilt"`
+	NextStepNum int               `json:"nextStepNum"`
+	NextStepMsg string            `json:"nextStepMsg"`
+	Plan        []core.PlanStep   `json:"plan"`
 	Modes      []InstallModeView  `json:"modes"`
 }
 
@@ -250,20 +253,24 @@ func (a *App) GetState() StateSnapshot {
 				Leaves:    m.Leaves,
 			})
 		}
+		imgBuilt := flash.ImageBuilt(d, a.workRoot)
+		nextNum, nextMsg := tui.NextRecommendedStep(d, a.settings, a.phoneState.Mode, imgBuilt)
 		dViews = append(dViews, DistroView{
-			Order:      d.Order,
-			Folder:     d.Folder,
-			Name:       d.Name,
-			Status:     d.Status,
-			About:      d.About,
-			Built:      built,
-			Total:      total,
-			Ready:      core.ReadyToInstall(d),
-			HasBuild:   d.Build != "",
-			HasImage:   d.Image != "",
-			ImageBuilt: flash.ImageBuilt(d, a.workRoot),
-			Plan:       d.Plan,
-			Modes:      modes,
+			Order:       d.Order,
+			Folder:      d.Folder,
+			Name:        d.Name,
+			Status:      d.Status,
+			About:       d.About,
+			Built:       built,
+			Total:       total,
+			Ready:       core.ReadyToInstall(d),
+			HasBuild:    d.Build != "",
+			HasImage:    d.Image != "",
+			ImageBuilt:  imgBuilt,
+			NextStepNum: nextNum,
+			NextStepMsg: nextMsg,
+			Plan:        d.Plan,
+			Modes:       modes,
 		})
 	}
 
@@ -387,9 +394,9 @@ func (a *App) GetPlan(folder string) []string {
 	return core.Plan(d)
 }
 
-// ConfigureSetup hashes the password and stages workshop/installer_authorized_keys for the next build.
-func (a *App) ConfigureSetup(sshOn bool, password, confirm, extraKeyPath string) ([]string, error) {
-	st, notes, err := setup.Configure(a.workRoot, sshOn, password, confirm, extraKeyPath)
+// ConfigureSetup hashes the password, sets optional ROOTFS_SIZE (GB), and stages authorized_keys.
+func (a *App) ConfigureSetup(sshOn bool, password, confirm, extraKeyPath string, rootfsSizeGB int) ([]string, error) {
+	st, notes, err := setup.Configure(a.workRoot, sshOn, password, confirm, extraKeyPath, rootfsSizeGB)
 	if err != nil {
 		return nil, err
 	}
@@ -1001,4 +1008,54 @@ func (a *App) ReadLog(name string) (string, error) {
 		return "", err
 	}
 	return string(raw), nil
+}
+
+// ListBackups returns verified backup directories discovered under workshop/backup/.
+func (a *App) ListBackups() []backup.Entry {
+	return backup.ListBackups(a.workRoot)
+}
+
+// VerifyBackup runs SHA-256 + IMEI identity + never-restore checks on one backup folder name.
+func (a *App) VerifyBackup(name string) (backup.VerifyResult, error) {
+	clean := filepath.Base(name)
+	dir := filepath.Join(a.workRoot, "backup", clean)
+	if fi, err := os.Stat(dir); err != nil || !fi.IsDir() {
+		return backup.VerifyResult{}, fmt.Errorf("backup folder not found: %s", clean)
+	}
+	return backup.VerifyBackup(dir, nil), nil
+}
+
+// StartPartitionBackup streams droidian/scripts/05-backup-partitions.sh live over a PTY.
+func (a *App) StartPartitionBackup(dry, includeSuper bool) error {
+	label := "Partition backup (Dry Run)"
+	kind := "backup-dry"
+	dryPrefix := "DRY_RUN=1 "
+	if !dry {
+		label = "Partition backup (Real)"
+		kind = "backup"
+		dryPrefix = "DRY_RUN=0 "
+	}
+	ctx, err := a.beginTask(label)
+	if err != nil {
+		return err
+	}
+	a.send("task:update", TaskEvent{Kind: "start", Task: "backup", Label: label})
+
+	go func() {
+		defer a.finishTask()
+		logPath, _ := flash.NewLog(kind, a.workRoot)
+		cmd, env := backup.BackupCommand(a.repo, a.workRoot, dry, includeSuper)
+		code := stream.RunPTY(ctx, [][]string{cmd}, env, dryPrefix, logPath, func(ev stream.Event) {
+			if ev.Line != "" {
+				a.send("task:update", TaskEvent{Kind: "log", Line: ev.Line})
+			}
+		})
+		ok := code == 0 && ctx.Err() == nil
+		lbl := label + " complete"
+		if !ok {
+			lbl = fmt.Sprintf("%s stopped (exit %d)", label, code)
+		}
+		a.send("task:update", TaskEvent{Kind: "done", Task: "backup", Label: lbl, OK: ok, Percent: 100, HasPercent: true, LogPath: logPath})
+	}()
+	return nil
 }

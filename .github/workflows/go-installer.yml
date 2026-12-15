@@ -1,0 +1,56 @@
+name: Go Installer CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "common/installer-go/**"
+      - "*/installer.json"
+      - "common/installer/stock-U2.6.sha256"
+      - ".github/workflows/go-installer.yml"
+  pull_request:
+    paths:
+      - "common/installer-go/**"
+      - "*/installer.json"
+      - "common/installer/stock-U2.6.sha256"
+      - ".github/workflows/go-installer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: common/installer-go
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: common/installer-go/go.mod
+          cache-dependency-path: common/installer-go/go.sum
+
+      - name: Shell syntax checks
+        run: |
+          sh -n start.sh
+          sh -n start-gui.sh
+          sh -n add-to-menu.sh
+          sh -n build-release.sh
+
+      - name: Frontend JS syntax check
+        run: node --check cmd/n2a-installer-gui/frontend/app.js
+
+      - name: Go vet & race tests
+        run: |
+          go vet ./...
+          go test -race -count=1 ./...
+
+      - name: Cross-compile static TUI binaries (arm64 + amd64)
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o /tmp/n2a-installer-linux-arm64 ./cmd/n2a-installer
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o /tmp/n2a-installer-linux-amd64 ./cmd/n2a-installer
+          /tmp/n2a-installer-linux-amd64 --list
