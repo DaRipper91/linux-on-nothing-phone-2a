@@ -1026,7 +1026,11 @@ func (a *App) VerifyBackup(name string) (backup.VerifyResult, error) {
 }
 
 // StartPartitionBackup streams droidian/scripts/05-backup-partitions.sh live over a PTY.
-func (a *App) StartPartitionBackup(dry, includeSuper bool) error {
+// Real runs (dry=false) require confirm == "YES" enforced in the backend.
+func (a *App) StartPartitionBackup(dry, includeSuper bool, confirm string) error {
+	if !dry && strings.TrimSpace(confirm) != "YES" {
+		return fmt.Errorf("real partition backup requires explicit backend confirmation (confirm must be 'YES')")
+	}
 	label := "Partition backup (Dry Run)"
 	kind := "backup-dry"
 	dryPrefix := "DRY_RUN=1 "

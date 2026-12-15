@@ -50,4 +50,11 @@ func TestConfigureAndShortPasswordRule(t *testing.T) {
 	if !strings.Contains(envJoined, "ROOTFS_SIZE=16G") || !strings.Contains(envJoined, "IMAGE_SIZE=20G") {
 		t.Fatalf("expected ROOTFS_SIZE=16G and IMAGE_SIZE=20G in env, got:\n%s", envJoined)
 	}
+	// Unsupported ROOTFS_SIZE must be rejected in backend (PR #25 review finding #5)
+	if _, _, err := Configure(tmp, true, "123456", "123456", "", 999); err == nil {
+		t.Fatal("expected unsupported ROOTFS_SIZE=999 to be rejected")
+	}
+	if _, _, err := Configure(tmp, true, "123456", "123456", "", 7); err == nil {
+		t.Fatal("expected unsupported ROOTFS_SIZE=7 to be rejected")
+	}
 }

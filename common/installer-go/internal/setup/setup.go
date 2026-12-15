@@ -156,7 +156,17 @@ func Configure(root string, sshOn bool, password, confirm, extraKeyPath string, 
 		sshPw = "off"
 	}
 	sizeGB := 8
-	if len(rootfsSizeGB) > 0 && rootfsSizeGB[0] >= 8 {
+	if len(rootfsSizeGB) > 0 && rootfsSizeGB[0] != 0 {
+		valid := false
+		for _, allowed := range AllowedRootfsSizes {
+			if rootfsSizeGB[0] == allowed {
+				valid = true
+				break
+			}
+		}
+		if !valid {
+			return Settings{}, nil, fmt.Errorf("unsupported system size %d GB (allowed: %v)", rootfsSizeGB[0], AllowedRootfsSizes)
+		}
 		sizeGB = rootfsSizeGB[0]
 	}
 	s := Settings{

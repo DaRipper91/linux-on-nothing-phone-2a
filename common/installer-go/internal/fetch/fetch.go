@@ -7,8 +7,10 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -19,6 +21,9 @@ import (
 
 	"github.com/DaRipper91/nothing-2a-linux/common/installer-go/internal/core"
 )
+
+// MaxDownloadBytes caps any single downloaded asset to prevent unbounded disk fill (8 GiB).
+const MaxDownloadBytes int64 = 8 << 30
 
 // DefaultBaseURLs maps pinned repo checksum list paths to verified upstream release base URLs.
 var DefaultBaseURLs = map[string]string{
@@ -55,6 +60,46 @@ type Summary struct {
 	Lines      []string
 }
 
+// SafeEntryName rejects empty names, path separators, and dot/dotdot traversal segments.
+func SafeEntryName(name string) bool {
+	if name == "" || name == "." || name == ".." {
+		return false
+	}
+	if strings.ContainsAny(name, `/\`) || strings.Contains(name, "..") {
+		return false
+	}
+	return filepath.Base(name) == name
+}
+
+func isValidSHA256(s string) bool {
+	if len(s) != 64 {
+		return false
+	}
+	_, err := hex.DecodeString(s)
+	return err == nil
+}
+
+func isAllowedURL(rawURL string) error {
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return fmt.Errorf("invalid URL %q: %w", rawURL, err)
+	}
+	if u.Scheme == "https" {
+		return nil
+	}
+	// Permit plain HTTP only for loopback test servers (httptest).
+	if u.Scheme == "http" {
+		host := u.Hostname()
+		if host == "localhost" {
+			return nil
+		}
+		if ip := net.ParseIP(host); ip != nil && ip.IsLoopback() {
+			return nil
+		}
+	}
+	return fmt.Errorf("refusing non-HTTPS download URL: %s", rawURL)
+}
+
 func baseURLFor(pinned string, custom map[string]string) string {
 	if custom != nil {
 		if u, ok := custom[pinned]; ok {
@@ -64,16 +109,39 @@ func baseURLFor(pinned string, custom map[string]string) string {
 	return strings.TrimRight(DefaultBaseURLs[pinned], "/")
 }
 
-// DownloadVerified downloads rawURL into dest atomically (.part -> rename) and verifies wantSHA256.
+// DownloadVerified downloads rawURL into dest atomically via O_EXCL temp file and requires a valid wantSHA256.
 func DownloadVerified(
 	ctx context.Context,
 	client *http.Client,
 	rawURL, dest, wantSHA256 string,
 	onBytes func(done, total int64, mbps float64),
 ) error {
-	if client == nil {
-		client = &http.Client{Timeout: 0}
+	if !isValidSHA256(wantSHA256) {
+		return fmt.Errorf("refusing download of %s: missing or invalid expected SHA-256", filepath.Base(dest))
 	}
+	if err := isAllowedURL(rawURL); err != nil {
+		return err
+	}
+
+	c := &http.Client{Timeout: 0}
+	if client != nil {
+		copied := *client
+		c = &copied
+	}
+	origCheckRedirect := c.CheckRedirect
+	c.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return errors.New("stopped after 10 redirects")
+		}
+		if err := isAllowedURL(req.URL.String()); err != nil {
+			return fmt.Errorf("unsafe redirect: %w", err)
+		}
+		if origCheckRedirect != nil {
+			return origCheckRedirect(req, via)
+		}
+		return nil
+	}
+
 	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
 		return err
 	}
@@ -82,7 +150,7 @@ func DownloadVerified(
 		return err
 	}
 	req.Header.Set("User-Agent", "n2a-installer-go")
-	resp, err := client.Do(req)
+	resp, err := c.Do(req)
 	if err != nil {
 		return err
 	}
@@ -91,18 +159,24 @@ func DownloadVerified(
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("HTTP %d for %s", resp.StatusCode, rawURL)
 	}
+	if resp.ContentLength > MaxDownloadBytes {
+		return fmt.Errorf("remote file %s (%d bytes) exceeds max limit (%d bytes)",
+			filepath.Base(dest), resp.ContentLength, MaxDownloadBytes)
+	}
 
-	part := dest + ".part"
-	out, err := os.OpenFile(part, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o644)
+	// CreateTemp uses O_RDWR|O_CREATE|O_EXCL so pre-existing symlinks cannot be followed.
+	out, err := os.CreateTemp(filepath.Dir(dest), ".n2a-fetch-*.part")
 	if err != nil {
 		return err
 	}
+	part := out.Name()
 	cleanup := func() {
 		_ = out.Close()
 		_ = os.Remove(part)
 	}
 
 	hasher := sha256.New()
+	limited := io.LimitReader(resp.Body, MaxDownloadBytes+1)
 	total := resp.ContentLength
 	buf := make([]byte, 256<<10)
 	var done int64
@@ -110,14 +184,18 @@ func DownloadVerified(
 	lastEmit := time.Time{}
 
 	for {
-		n, rerr := resp.Body.Read(buf)
+		n, rerr := limited.Read(buf)
 		if n > 0 {
+			done += int64(n)
+			if done > MaxDownloadBytes {
+				cleanup()
+				return fmt.Errorf("download of %s exceeded max size limit (%d bytes)", filepath.Base(dest), MaxDownloadBytes)
+			}
 			if _, werr := out.Write(buf[:n]); werr != nil {
 				cleanup()
 				return werr
 			}
 			_, _ = hasher.Write(buf[:n])
-			done += int64(n)
 			now := time.Now()
 			if onBytes != nil && (now.Sub(lastEmit) >= 80*time.Millisecond || rerr == io.EOF) {
 				lastEmit = now
@@ -137,13 +215,17 @@ func DownloadVerified(
 		}
 	}
 
+	if err := out.Chmod(0o644); err != nil {
+		cleanup()
+		return err
+	}
 	if err := out.Close(); err != nil {
 		_ = os.Remove(part)
 		return err
 	}
 
 	got := hex.EncodeToString(hasher.Sum(nil))
-	if wantSHA256 != "" && !strings.EqualFold(got, wantSHA256) {
+	if !strings.EqualFold(got, wantSHA256) {
 		_ = os.Remove(part)
 		return fmt.Errorf("SHA-256 mismatch for %s: got %s, want %s (deleted corrupt download)",
 			filepath.Base(dest), got, wantSHA256)
@@ -205,13 +287,23 @@ func FetchDistro(ctx context.Context, d core.Distro, opts Options) (Summary, err
 			if ctx != nil && ctx.Err() != nil {
 				return sum, ctx.Err()
 			}
-			want := sums[name]
+			if !SafeEntryName(name) {
+				err := fmt.Errorf("unsafe filename %q in checksum list for %s", name, grp.Label)
+				logLine("✗ " + err.Error())
+				return sum, err
+			}
+			want, ok := sums[name]
+			if !ok || !isValidSHA256(want) {
+				err := fmt.Errorf("missing or invalid SHA-256 entry for %s in %s", name, grp.Label)
+				logLine("✗ " + err.Error())
+				return sum, err
+			}
 			dest := filepath.Join(dir, name)
 			if fi, serr := os.Stat(dest); serr == nil && !fi.IsDir() {
 				if opts.OnProgress != nil {
 					opts.OnProgress(Progress{GroupIndex: gi, GroupTotal: len(d.Files), File: name, Stage: "checking"})
 				}
-				if got, herr := core.SHA256File(dest, nil); herr == nil && got == want {
+				if got, herr := core.SHA256File(dest, nil); herr == nil && strings.EqualFold(got, want) {
 					sum.Verified++
 					logLine(fmt.Sprintf("✓ %s (%s) — already verified", name, grp.Label))
 					if opts.OnProgress != nil {

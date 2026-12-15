@@ -107,6 +107,14 @@ func TestAppStateActionsSetupAndSafetyGuards(t *testing.T) {
 		t.Fatal("expected path traversal ReadLog to fail")
 	}
 
+	// Real partition backup without explicit YES confirmation must be refused in backend (PR #25 review finding #4)
+	if err := app.StartPartitionBackup(false, false, ""); err == nil {
+		t.Fatal("expected real partition backup without YES confirmation to be refused")
+	}
+	if err := app.StartPartitionBackup(false, false, "yes"); err == nil {
+		t.Fatal("expected lowercase 'yes' to be refused for real partition backup")
+	}
+
 	mu.Lock()
 	evCount := len(events)
 	mu.Unlock()

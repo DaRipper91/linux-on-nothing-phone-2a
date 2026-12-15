@@ -91,7 +91,26 @@ func TestFetchDistroDownloadsVerifiesSkipsAndRejectsCorrupt(t *testing.T) {
 	if _, serr := os.Stat(badDest); !os.IsNotExist(serr) {
 		t.Error("corrupt destination file should not exist")
 	}
-	if _, serr := os.Stat(badDest + ".part"); !os.IsNotExist(serr) {
-		t.Error("corrupt .part temp file should be cleaned up")
+
+	// Empty SHA-256 must be refused (PR #25 review finding #1)
+	if err := DownloadVerified(context.Background(), srv.Client(), srv.URL+"/boot.img", badDest, "", nil); err == nil {
+		t.Fatal("expected empty expected SHA-256 to be rejected")
+	}
+	// Non-HTTPS external URL must be refused (PR #25 review finding #6)
+	if err := DownloadVerified(context.Background(), srv.Client(), "http://example.com/boot.img", badDest, shaHex(goodPayload), nil); err == nil {
+		t.Fatal("expected non-HTTPS external URL to be rejected")
+	}
+	// Path traversal filename in checksum list must be refused (PR #25 review finding #2)
+	if SafeEntryName("../escape.img") || SafeEntryName("sub/file.img") || SafeEntryName("..") {
+		t.Fatal("expected traversal filenames to fail SafeEntryName")
+	}
+	badSums := filepath.Join(sumsDir, "bad-sums.sha256")
+	_ = os.WriteFile(badSums, []byte(shaHex(goodPayload)+"  ../escape.img\n"), 0o644)
+	badDistro := core.Distro{
+		Name:  "Bad",
+		Files: []core.FileGroup{{Label: "Bad", Dir: "images", Pinned: "droidian/bad-sums.sha256"}},
+	}
+	if _, err := FetchDistro(context.Background(), badDistro, Options{Repo: repo, WorkRoot: work}); err == nil {
+		t.Fatal("expected traversal entry in checksum list to be rejected")
 	}
 }

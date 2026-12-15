@@ -15,15 +15,21 @@ func sumHex(b []byte) string {
 }
 
 func TestForbiddenRestoreGuard(t *testing.T) {
-	for _, bad := range []string{"preloader", "preloader.img", "preloader_a.img", "preloader_b", "lk.img", "lk_a.img", "lk2.img"} {
+	for _, bad := range []string{
+		"preloader", "preloader.img", "preloader.IMG", "preloader_a.img", "preloader-a.img",
+		"preloader1.img", "preloader_b", "lk.img", "LK.IMG", "lk_a.img", "lk-a.img", "lk2.img", "lk2_a.img",
+	} {
 		if !IsForbiddenRestore(bad) {
-			t.Errorf("expected %q to be forbidden for restore", bad)
+			t.Errorf("expected %q to be marked forbidden for restore", bad)
 		}
 	}
 	for _, ok := range []string{"boot_a.img", "nvram.img", "vendor_boot_a.img", "vbmeta_a.img"} {
 		if IsForbiddenRestore(ok) {
 			t.Errorf("expected %q to NOT be forbidden", ok)
 		}
+	}
+	if SafePartitionFile("../nvram.img") || SafePartitionFile("a/b.img") {
+		t.Error("expected path traversal names to be rejected")
 	}
 }
 

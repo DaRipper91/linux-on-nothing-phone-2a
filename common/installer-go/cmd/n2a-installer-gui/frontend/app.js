@@ -521,7 +521,7 @@
 
     $("btn-r-backup-dry").onclick = async () => {
       closeModals();
-      try { await api().StartPartitionBackup(true, false); } catch (err) { appendTerm(String(err), "t-err"); }
+      try { await api().StartPartitionBackup(true, false, ""); } catch (err) { appendTerm(String(err), "t-err"); }
     };
 
     $("btn-r-report").onclick = async () => {

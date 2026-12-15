@@ -19,6 +19,7 @@ echo "Building TUI: linux/amd64..."
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" \
   -o "$out/n2a-installer-linux-amd64" ./cmd/n2a-installer
 
+built_files="n2a-installer-linux-arm64 n2a-installer-linux-amd64"
 arch=$(go env GOARCH)
 tags="desktop,production"
 if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists webkit2gtk-4.1; then
@@ -28,11 +29,13 @@ if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists gtk+-3.0; then
   echo "Building native Wails GUI: linux/$arch ($tags)..."
   go build -trimpath -ldflags="-s -w" -tags "$tags" \
     -o "$out/n2a-installer-gui-linux-$arch" ./cmd/n2a-installer-gui
+  built_files="$built_files n2a-installer-gui-linux-$arch"
 else
   echo "Skipping Wails GUI (gtk+-3.0 dev headers not installed on this host)."
 fi
 
-(cd "$out" && sha256sum n2a-installer-* > SHA256SUMS)
+# shellcheck disable=SC2086
+(cd "$out" && sha256sum $built_files > SHA256SUMS)
 echo
 echo "Built release artifacts in $out:"
 cat "$out/SHA256SUMS"

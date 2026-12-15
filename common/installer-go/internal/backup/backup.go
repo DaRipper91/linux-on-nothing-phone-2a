@@ -45,11 +45,23 @@ type VerifyResult struct {
 	Lines       []string `json:"lines"`
 }
 
-// IsForbiddenRestore reports whether a partition name or filename must NEVER be restored.
+// SafePartitionFile rejects empty names, path separators, and traversal segments.
+func SafePartitionFile(name string) bool {
+	if name == "" || name == "." || name == ".." {
+		return false
+	}
+	if strings.ContainsAny(name, `/\`) || strings.Contains(name, "..") {
+		return false
+	}
+	return filepath.Base(name) == name
+}
+
+// IsForbiddenRestore reports whether a partition name or filename is copy-only (preloader/lk)
+// and must never be restored. Note: currently used for labeling/verification; any future restore
+// implementation must also enforce this check before writing.
 func IsForbiddenRestore(name string) bool {
-	base := strings.ToLower(strings.TrimSuffix(filepath.Base(name), ".img"))
-	return base == "preloader" || strings.HasPrefix(base, "preloader_") ||
-		base == "lk" || strings.HasPrefix(base, "lk_") || base == "lk2"
+	base := strings.TrimSuffix(strings.ToLower(filepath.Base(name)), ".img")
+	return strings.HasPrefix(base, "preloader") || strings.HasPrefix(base, "lk")
 }
 
 // ListBackups finds directories under workshop/backup/ that contain a SHA256SUMS file.
@@ -72,6 +84,9 @@ func ListBackups(root string) []Entry {
 		}
 		var total int64
 		for fname := range sums {
+			if !SafePartitionFile(fname) {
+				continue
+			}
 			if fi, serr := os.Stat(filepath.Join(dir, fname)); serr == nil {
 				total += fi.Size()
 			}
@@ -121,6 +136,10 @@ func VerifyBackup(dir string, onProgress core.ProgressFunc) VerifyResult {
 	sort.Strings(names)
 
 	for _, name := range names {
+		if !SafePartitionFile(name) {
+			res.Failed = append(res.Failed, fmt.Sprintf("%q (unsafe path rejected)", name))
+			continue
+		}
 		if IsForbiddenRestore(name) {
 			res.CopyOnly = append(res.CopyOnly, name)
 		}
