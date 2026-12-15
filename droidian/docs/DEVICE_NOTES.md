@@ -1,6 +1,6 @@
 # Device notes: Nothing Phone (2a), pacman
 
-The port's running record, reconciled with the code and distro notes on 2026-12-14. Historical observations below are not new device tests. Empty fields remain unrecorded; do not infer values. See the [multi-distro report](../../REPORT.md) and each distro's README for scope and release artifacts.
+The port's running record, reconciled with the code and distro notes on 2026-12-14. Historical observations below are not new device tests. Empty fields remain unrecorded; do not infer values. See the [Device-Distro Map](../../DEVICE_DISTRO_MAP.md) and each distro's README for scope and release artifacts.
 
 ## Identity (from 00-preflight.sh)
 
@@ -62,28 +62,7 @@ Also: `mtk_gpufreq_mt6835` auto-loads ahead of the mt6886 one and is blacklisted
 
 ## Hardware checklist
 
-| Subsystem | State | Notes |
-|---|---|---|
-| Display / GPU (hybris) | 🟩 | lock screen and home screen |
-| Touch | 🟨 | works; setup was rough |
-| Brightness / backlight | ⬜ | |
-| Battery / charging | ⬜ | |
-| Wi-Fi | 🟩 | connects; boot-time loading not yet checked through a restart |
-| Bluetooth | 🟨 | adapter appears; pairing untested |
-| Audio (speaker / mic / earpiece) | 🟥 | `mt6886-mt6368` load panicked the kernel |
-| Modem: data | 🟥 | `ofono` failed; no working mobile data demonstrated |
-| Modem: calls / SMS | 🟥 / ⬜ | Calls unavailable with failed `ofono`; SMS untested |
-| GPS | ⬜ | |
-| Sensors (accel, prox, light) | 🟥 / ⬜ | `iio-sensor-proxy` failed; auto-rotation unavailable, individual sensors untested |
-| Vibration | ⬜ | |
-| Flashlight | ⬜ | |
-| Camera (back / front) | ⬜ | |
-| Fingerprint | 🟥 | `droidian-fpd` failed; authentication not working |
-| Glyph lights | ⬜ | |
-| Suspend / resume | 🟨 | screen off/on by Power |
-| Fedora distrobox | ⬜ | |
-
-States: ⬜ untested · 🟥 broken · 🟨 partial · 🟩 works
+What works, what is broken and what is left: [Device-Distro Map](../../DEVICE_DISTRO_MAP.md#feature-test-matrix).
 
 ## Ubuntu Touch observations (2026-12-13)
 

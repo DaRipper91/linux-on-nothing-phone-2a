@@ -1,6 +1,6 @@
 # Changelog
 
-This is an experimental multi-distro port kit, not a validated daily-driver ROM. Historical entries describe changes at the time; current status is in [REPORT.md](../REPORT.md).
+This is an experimental multi-distro port kit, not a validated daily-driver ROM. Historical entries describe changes at the time; current status is in [Device-Distro Map](../DEVICE_DISTRO_MAP.md).
 
 ## 2026-12-14
 

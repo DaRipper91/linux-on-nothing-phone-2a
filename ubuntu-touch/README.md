@@ -1,6 +1,6 @@
 # Ubuntu Touch for the Nothing Phone (2a)
 
-**State: it boots to Lomiri (first on 2026-12-13), using Droidian's boot images. It is experimental and not a daily driver.**
+**Experimental, not a daily driver. It uses Droidian's boot images.**
 
 > **Do not flash the boot images in [`images/`](images/).** They boot-looped. The cause isn't known.
 
@@ -14,23 +14,11 @@ Droidian is installed first ([`../droidian/`](../droidian/)). Its `boot`, `init_
 
 Keep a copy of Droidian's boot images and know how to flash them before you try this. The published system image predates the fixes listed below, so on a first boot expect a black logo until the `odm` fix is in place.
 
-## Works after manual fixes
+## Status
 
-These results describe the repaired phone, not the attached release image in its unmodified state. The build scripts act directly and do not inherit Droidian host-script dry-run guards.
+What works, what is broken and what is left: [Device-Distro Map](../DEVICE_DISTRO_MAP.md#3-ubuntu-touch).
 
-- Lomiri, touch, GPU (Mali), Wi-Fi, SSH over USB
-- OpenStore and installing click apps (the clock must be right, or downloads fail)
-- `apt`, after making the system image writable
-
-## Does not work, or not tested
-
-- **Sound** is switched off: the sound drivers aren't loaded.
-- **Random reboots:** the charger driver (`aw32280_charger`) can panic the kernel shortly after boot.
-- **Lag:** the display's vsync wait fails many times a second. Cause not proven.
-- **No app confinement:** Droidian's kernel has no AppArmor, so apps are not sandboxed.
-- **Waydroid** was tested with slow software rendering; its images, data and launchers were subsequently removed at the owner's request (the package is retained idle to preserve the `ubuntu-touch-android9plus` metapackage).
-- Calls, mobile data, camera, Bluetooth and GPS are untested.
-- On the first boot, some system files copied to the data partition came out filled with zeros (likely the reboot above, unproven).
+The build scripts act directly; they do not have the Droidian scripts' dry-run guard.
 
 ## Fixes now in the build overlay
 
