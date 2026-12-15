@@ -44,16 +44,6 @@ def check_files(distro):
     return lines
 
 
-def build(distro):
-    if "build" not in distro:
-        return ["There is no image builder for this distro yet."]
-    curses.endwin()
-    print(f"Building the {distro['name']} image. This writes nothing to the phone.\n", flush=True)
-    code = subprocess.run(["bash", str(core.REPO / distro["build"])]).returncode
-    input("\nPress Enter to return to the menu.")
-    return ["The image was built." if code == 0 else "Building failed. The messages above say why."]
-
-
 def outside_menu(work):
     """Leave the menu screen so a script can print and ask questions."""
     curses.endwin()
