@@ -3,6 +3,11 @@
 Rules for anyone, person or AI agent, working in this repository. The reasons, the current
 state and the plan are in the [project handbook](PROJECT_HANDBOOK.md).
 
+## Status
+
+`DEVICE_DISTRO_MAP.md` is the only place that records what works, what is broken, releases and
+what is next. Other documents hold instructions and findings and link to it.
+
 ## The goal
 
 **Each distro installs, boots and works on the Nothing Phone (2a) by itself, with little or

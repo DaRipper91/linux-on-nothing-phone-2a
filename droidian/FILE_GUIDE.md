@@ -1,6 +1,6 @@
 # File guide
 
-This guide covers the `droidian/` subtree. Run its host commands from there. "Goes to" is the intended destination after scripts run, not a claim that the current end-to-end installer has been validated. See [REPORT.md](../REPORT.md) for reproduction gaps and all five distros.
+This guide covers the `droidian/` subtree. Run its host commands from there. "Goes to" is the intended destination after scripts run, not a claim that the current end-to-end installer has been validated. See [Device-Distro Map](../DEVICE_DISTRO_MAP.md) for reproduction gaps and all five distros.
 
 | File | Goes to | Purpose | Placeholders / edit before use |
 |---|---|---|---|

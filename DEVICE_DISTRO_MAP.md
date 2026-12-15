@@ -3,6 +3,7 @@
 Where every distro stands, what is patched, what is broken and what is left before a beta.
 **Snapshot: 2026-12-14.** The goal and the definition of *standalone* and *beta* are in
 [PROJECT_HANDBOOK.md](PROJECT_HANDBOOK.md). Distro READMEs hold the how-to detail.
+**This file is the only place that records status.** Other documents link here.
 
 ## How to read this
 
@@ -44,6 +45,49 @@ test phone has no SIM card, so they cannot be tested.
 | 12 | [Alpine](#12-alpine) | Plain Linux | 0 | Not started | Test system only |
 | 13 | [openSUSE](#13-opensuse) | Plain Linux | 0 | Not started | Later, if asked |
 | 14 | [NixOS](#14-nixos) | Plain Linux | 0 | Not started | Later |
+
+## Standalone status
+
+| | Droidian | Ubuntu Touch | Sailfish | FuriOS | Arch |
+|---|---|---|---|---|---|
+| Installs by itself | 🟨 hand copy | 🟥 | 🟥 | 🟥 | 🟥 |
+| Stays selected | 🟩 | 🟨 only if Droidian's image is moved away | 🟩 | 🟥 one boot | 🟥 one boot |
+| Needs no other distro | 🟩 | 🟥 | 🟥 | 🟥 | 🟥 |
+| Reproducible from the repo | 🟥 | 🟥 | 🟥 | 🟥 | 🟥 |
+
+**What each one borrows**
+
+- **Ubuntu Touch:** Droidian's boot partitions. Its own boot images loop.
+- **Sailfish:** Droidian's boot partitions and parked image; Ubuntu Touch's Android overlay
+  and fallback; modules from the running system.
+- **FuriOS:** Droidian's boot partitions and parked image; Ubuntu Touch to run the script
+  and to fall back to; modules from the running system.
+- **Arch:** Droidian's boot partitions; Ubuntu Touch to build in; modules from the running
+  system.
+
+## Published releases
+
+All are experimental pre-releases. None has been shown to reproduce what the test phone does.
+
+| Distro | Release | What is attached |
+|---|---|---|
+| Droidian | [droidian-20261214-experimental](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/droidian-20261214-experimental) | Eight kernel modules and source archives; no installation image |
+| Ubuntu Touch | [ut-20261213-experimental](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/ut-20261213-experimental) | System image from before the fixes, boot images that loop (do not flash), checksums |
+| Sailfish OS | [sailfish-20261214-experimental](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/sailfish-20261214-experimental) | Scripts in source archives; no prepared image. Predates the video, udev and device-name fixes |
+| FuriOS | [furios-20261214-experimental](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/furios-20261214-experimental) | Scripts in source archives; no prepared image |
+| Arch | [arch-20261214-wip](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) | Scripts in source archives; no prepared image |
+
+## Reproduction gaps
+
+- **Droidian:** no complete rebuild since the folders moved. The updated module list has not
+  been flashed; the tested image was edited by hand. `55-device-fixes.sh`,
+  `33-build-connsys.sh` and Wi-Fi through a restart are unproven. The kernel and boot images
+  are not published.
+- **Ubuntu Touch:** no rebuilt image with the current overlay has been tried.
+- **Sailfish, FuriOS, Arch:** the scripts record steps done by hand and have not been run
+  start to finish.
+- **Fedora container:** neither starting it nor exporting apps has been shown on the phone.
+- A screenshot proves only the screen it shows, not calls, audio, camera, suspend or stability.
 
 ## Feature test matrix
 
@@ -141,6 +185,8 @@ Sources: [Droidian 101 release thread](https://forum.droidian.org/t/droidian-101
 
 ## Shared steps to any beta
 
+Shared files are already in `common/`. The installer is the current work.
+
 Every distro needs these. Do them once on Droidian, then reuse.
 
 | Step | What | Estimate |
@@ -175,6 +221,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **Estimate:** current step 15–30 h. To a Wi-Fi and sound beta 40–100 h; the sound fault is
   undiagnosed, so this could be far off.
 
+- **Also seen:** SMS, GPS, Glyph, camera, flashlight and vibration untested; the proximity module
+  loads but the sensor is untested; first-run setup was rough.
+
 ### 2. Sailfish OS
 
 - **Stage:** 3. This is the system on the test phone now.
@@ -196,6 +245,11 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **Estimate:** current step 4–8 h after Droidian's installer. To a Wi-Fi and sound beta
   15–30 h after Droidian, if Droidian's sound fix carries over. Otherwise unknown.
 
+- **Also seen:** setup wizard and Weather (with city search) work; SSH takes keys only; the Jolla
+  Store needs an account and no download is confirmed; Chum and Flathub sources were added by
+  hand and no Flathub app has been run; the sensor service is off and was not retried after the
+  sensor-hub fix; no Android App Support for community builds; phone service and suspend untested.
+
 ### 3. Ubuntu Touch
 
 - **Stage:** 3.
@@ -212,6 +266,10 @@ Every distro needs these. Do them once on Droidian, then reuse.
   images or a supported shared kernel; AppArmor; A to E; lag; sound; release.
 - **Estimate:** current step 4–16 h, unknown. To a Wi-Fi and sound beta 30–60 h after Droidian.
 
+- **Also seen:** OpenStore needs a correct clock; on the first boot some copied system files were
+  full of zeros (cause unproven); the Waydroid package is kept, idle, so the system
+  metapackage stays installed.
+
 ### 4. FuriOS
 
 - **Stage:** 3, one boot at a time.
@@ -226,6 +284,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
   run `prepare.sh` from clean; full-upgrade safety; sound; release.
 - **Estimate:** current step 4–8 h after Droidian's installer. To a Wi-Fi and sound beta
   12–25 h after Droidian.
+
+- **Also seen:** oFono finds no `IRadio/slot1` and the phone app is off; first-run setup completes;
+  camera, Bluetooth, GPS and suspend untested.
 
 ### 5. Debian desktop choices
 
@@ -278,6 +339,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **All steps left:** panic; login screen; touch; Wi-Fi; a plain startup image in `common/`
   that needs no Android layer; installer; release. No graphics acceleration is expected.
 - **Estimate:** current step 3–10 h, unknown. Overall 30–70 h.
+
+- **Also seen:** SSH answers about 44 seconds after restart; internet only through the computer;
+  touch, audio, Bluetooth and modem untested. Later work: graphics acceleration, GNOME Mobile.
 
 ### 10. postmarketOS
 

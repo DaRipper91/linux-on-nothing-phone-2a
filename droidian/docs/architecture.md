@@ -28,7 +28,7 @@ MT6886 hardware             — Nothing Phone (2a), A/B slots, fastbootd
 
 ## Other distro paths
 
-Ubuntu Touch, Sailfish and FuriOS reuse the existing Droidian boot stack and an adapted Android hardware layer. Their rootfs images live on `/userdata`; `rootfs.img` takes priority over `ubuntu.img`. Arch reuses the kernel/modules, but its demonstrated panel output is a direct `modetest` DRM/KMS pattern, not a working desktop or proof of accelerated graphics. See the [development report](../../REPORT.md) and each distro's own instructions for image-selection/fallback behavior.
+Ubuntu Touch, Sailfish and FuriOS reuse the existing Droidian boot stack and an adapted Android hardware layer. Their rootfs images live on `/userdata`; `rootfs.img` takes priority over `ubuntu.img`. Arch reuses the kernel/modules, but its demonstrated panel output is a direct `modetest` DRM/KMS pattern, not a working desktop or proof of accelerated graphics. See the [Device-Distro Map](../../DEVICE_DISTRO_MAP.md) and each distro's own instructions for image-selection/fallback behavior.
 
 ## Build artifacts
 

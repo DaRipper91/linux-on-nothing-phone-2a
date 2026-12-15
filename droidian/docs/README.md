@@ -4,7 +4,7 @@
 
 This folder holds the operator notes, device record, and agent-facing templates for the Pacman Droidian port.
 
-The [development report](../../REPORT.md) covers release artifacts and reproduction gaps across all builds. Sibling build notes: [Ubuntu Touch](../../ubuntu-touch/README.md), [Sailfish OS](../../sailfish/README.md), [FuriOS](../../furios/README.md), [Arch Linux ARM](../../arch/README.md). The handbook covers Droidian; it is not a complete installer for the other distros.
+The [Device-Distro Map](../../DEVICE_DISTRO_MAP.md) covers release artifacts and reproduction gaps across all builds. Sibling build notes: [Ubuntu Touch](../../ubuntu-touch/README.md), [Sailfish OS](../../sailfish/README.md), [FuriOS](../../furios/README.md), [Arch Linux ARM](../../arch/README.md). The handbook covers Droidian; it is not a complete installer for the other distros.
 
 ## Read first
 

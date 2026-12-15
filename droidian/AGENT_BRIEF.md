@@ -1,6 +1,6 @@
 # Agent brief: Droidian port for Nothing Phone (2a) "pacman"
 
-**Scope updated 2026-12-14:** this is the original Droidian kernel/adaptation task plan, not a claim that K/A tasks remain untouched or that all procedures have been reproduced. Consult [REPORT.md](../REPORT.md), [device notes](docs/DEVICE_NOTES.md), and the sibling distro READMEs before assigning work. The build-team runner still contains pre-directory-move paths; see [team/README.md](team/README.md).
+**Scope updated 2026-12-14:** this is the original Droidian kernel/adaptation task plan, not a claim that K/A tasks remain untouched or that all procedures have been reproduced. Consult [Device-Distro Map](../DEVICE_DISTRO_MAP.md), [device notes](docs/DEVICE_NOTES.md), and the sibling distro READMEs before assigning work. The build-team runner still contains pre-directory-move paths; see [team/README.md](team/README.md).
 
 **Targets:** opencode (free models or Go subscription) and Claude Code in the terminal are the primary targets. Use Claude Code for tasks marked **[full-trust]**, which need deep reasoning across the kernel and boot chain. agy is secondary; see the section at the end.
 
