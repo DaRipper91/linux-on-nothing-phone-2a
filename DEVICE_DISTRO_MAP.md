@@ -21,6 +21,9 @@ Where every distro stands, what is patched, what is broken and what is left befo
 and someone there to check the screen. They are not measured and not promises. "Unknown"
 means the cause of a fault has not been found, so the real figure could be far higher.
 
+**A beta needs working Wi-Fi and sound.** Calls and mobile data are not required, and the
+test phone has no SIM card, so they cannot be tested.
+
 "Works" means it was seen on the test phone. Anything not listed as seen is untested.
 
 ## Overview
@@ -165,9 +168,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
   never restart `lxc@android` on a running system; default password `1234`.
 - **Next step:** installer (shared steps A, B, D, E).
 - **All steps left:** A, B, C, D, E; build from clean and install; check Wi-Fi after a restart;
-  test charging, battery, brightness, camera, suspend; sound; modem; known-issues page; release.
-- **Estimate:** current step 15–30 h. To a Wi-Fi-only beta 30–55 h. With sound and calls
-  50–135 h, unknown.
+  test charging, battery, brightness, camera, suspend; sound; known-issues page; release. Calls and data are optional and untestable without a SIM.
+- **Estimate:** current step 15–30 h. To a Wi-Fi and sound beta 40–100 h; the sound fault is
+  undiagnosed, so this could be far off.
 
 ### 2. Sailfish OS
 
@@ -179,16 +182,16 @@ Every distro needs these. Do them once on Droidian, then reuse.
   published drivers do not contain it); keeps itself selected after a good boot and falls
   back to Ubuntu Touch after a bad one.
 - **Testing and bugs:** photos and Weather work. Video recording fails in the hardware
-  encoder. A software-encoder workaround recorded 720p and 1080p in a command-line test
-  (about 17 frames a second, 4K still fails); it is on the test phone only, **not in the repo**,
-  and not tried in the Camera app. No sound, no Bluetooth, no GNSS fix. Never run a full
+  encoder. `sailfish/fixes/pacman-video.service` switches to the software encoder, which
+  recorded 720p and 1080p in a command-line test (about 17 frames a second, 4K fails). Not
+  tried in the Camera app. No sound, no Bluetooth, no GNSS fix. Never run a full
   system upgrade unchecked; keep `halium-android-rootfs` locked.
 - **Next step:** shared steps A and B, then make it boot by itself by default.
 - **All steps left:** A to E; remove the parked-Droidian need and the Ubuntu Touch fallback;
-  run `prepare.sh` from clean; video fix into the repo; Bluetooth; sound; phone service test;
+  run `prepare.sh` from clean; check video in the Camera app; Bluetooth; sound; phone service test;
   release.
-- **Estimate:** current step 4–8 h after Droidian's installer. To a Wi-Fi-only beta
-  15–30 h after Droidian. With sound and calls, unknown.
+- **Estimate:** current step 4–8 h after Droidian's installer. To a Wi-Fi and sound beta
+  15–30 h after Droidian, if Droidian's sound fix carries over. Otherwise unknown.
 
 ### 3. Ubuntu Touch
 
@@ -203,8 +206,8 @@ Every distro needs these. Do them once on Droidian, then reuse.
   Waydroid was tried (slow) and removed.
 - **Next step:** find and fix the charger crash.
 - **All steps left:** charger crash; rebuild the image from `build.sh`; own working boot
-  images or a supported shared kernel; AppArmor; A to E; lag; sound, modem; release.
-- **Estimate:** current step 4–16 h, unknown. To a Wi-Fi-only beta 30–60 h after Droidian.
+  images or a supported shared kernel; AppArmor; A to E; lag; sound; release.
+- **Estimate:** current step 4–16 h, unknown. To a Wi-Fi and sound beta 30–60 h after Droidian.
 
 ### 4. FuriOS
 
@@ -217,8 +220,8 @@ Every distro needs these. Do them once on Droidian, then reuse.
   or rotation. Restarts after ten minutes unless cancelled. Password is `1234`.
 - **Next step:** wait for Droidian's installer.
 - **All steps left:** A to E; stay selected across restarts; drop the parked-Droidian need;
-  run `prepare.sh` from clean; full-upgrade safety; sound, modem; release.
-- **Estimate:** current step 4–8 h after Droidian's installer. To a Wi-Fi-only beta
+  run `prepare.sh` from clean; full-upgrade safety; sound; release.
+- **Estimate:** current step 4–8 h after Droidian's installer. To a Wi-Fi and sound beta
   12–25 h after Droidian.
 
 ### 5. Debian desktop choices

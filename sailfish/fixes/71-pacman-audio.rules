@@ -1,0 +1,3 @@
+# 70-droidian.rules gives ccci_aud to group android_audio, which Sailfish lacks,
+# leaving it root-only; the MTK audio HAL then segfaults PulseAudio.
+KERNEL=="ccci_aud", OWNER="1005", GROUP="audio", MODE="0660"

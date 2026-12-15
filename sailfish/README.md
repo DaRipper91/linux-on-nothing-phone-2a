@@ -14,7 +14,7 @@ The [experimental release](https://github.com/DaRipper91/nothing-2a-linux/releas
 | Chum, Storeman, Flathub | Sources added manually; `extras.sh` records those steps but has not been run end to end. No Flathub app has been run yet |
 | Sound | **No.** No sound card, and the Android audio modules are switched off |
 | Rotation, proximity and light sensors | **No.** The Sailfish sensor service is switched off; not retried since the sensor-hub fix below |
-| Camera | **Photos work**, front and rear, after the fixes below; focus is a little slow. **Video recording does not**: the hardware H.264 encoder fails at 3840x2160 and the app hangs on stop |
+| Camera | **Photos work**, front and rear, after the fixes below; focus is a little slow. **Video:** the hardware H.264 encoder fails. `fixes/pacman-video.service` switches to the software encoder, which recorded 720p and 1080p in a command-line test (about 17 frames a second; 4K fails). Not yet tried in the Camera app |
 | Location (GNSS) and Weather | Weather works, including city search. GNSS: **no position fix seen** |
 | Bluetooth | **No.** The switch tries to turn on and does not; cause not yet diagnosed |
 | Mobile service, suspend | Not tested |
@@ -113,7 +113,7 @@ Then set a new one in Settings → Device lock (at least 5 digits).
   (`fixes/pacman-pda.conf`).
 - PulseAudio crashed in a loop because it could not open `/dev/ccci_aud`. The video memory
   heaps were also root-only, unlike Android's own settings; fixing that did not make video
-  recording work (`fixes/72-pacman-devices.rules`).
+  recording work (`fixes/71-pacman-audio.rules`, `fixes/72-pacman-dmaheap.rules`).
 - Recording from the Android microphone returns no data without sound drivers
   (`fixes/droid.pa`).
 - The first screen of the first boot can take over ten minutes to appear.
