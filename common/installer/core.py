@@ -88,6 +88,8 @@ def verify_group(group, repo=REPO, root=None):
         return False, [f"{group['label']}: no checksum list at {sums_file}"]
     sums = read_sums(sums_file)
     names = group.get("names") or sorted(sums)
+    if not names:
+        return False, [f"{group['label']}: checksum list {sums_file} has no entries"]
     bad = []
     for name in names:
         file = directory / name
