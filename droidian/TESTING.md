@@ -41,6 +41,14 @@ fix in it was tried on an installed phone, not on a fresh image.
 
 ## Set up the folders
 
+**First**, in the folder holding the files you were sent, check they arrived intact:
+
+```sh
+sha256sum -c SHA256SUMS
+```
+
+Then set up:
+
 ```sh
 git clone https://github.com/DaRipper91/nothing-2a-linux.git
 mkdir -p workshop/images workshop/build/droidian workshop/downloads/stock-U2.6
@@ -48,11 +56,7 @@ mkdir -p workshop/images workshop/build/droidian workshop/downloads/stock-U2.6
 
 `workshop/` sits beside the clone, not inside it. Put the four boot images in `workshop/images/`,
 `userdata.sparse.img` and `SHA256SUMS` in `workshop/build/droidian/`, and the stock archives in
-`workshop/downloads/stock-U2.6/`. Then, in the folder with the files you were sent:
-
-```sh
-sha256sum -c SHA256SUMS
-```
+`workshop/downloads/stock-U2.6/`.
 
 ## Install
 
