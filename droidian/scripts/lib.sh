@@ -66,9 +66,10 @@ root_out()  { if [[ "$(adb_state)" == "recovery" ]]; then adb exec-out "$1"; els
 
 # wait_for_bootloader [attempts] [interval] — after a reboot, wait until fastboot shows a
 # device that is in the bootloader (is-userspace is not "yes"). Default limit 60 * 2s.
+# getvar blocks if the phone vanishes, so it is cut off after GETVAR_TIMEOUT (10s).
 # Does nothing in dry-run.
 wait_for_bootloader() {
-  local tries="${1:-60}" interval="${2:-2}" i userspace last="no fastboot device seen"
+  local tries="${1:-60}" interval="${2:-2}" i userspace reply rc start=$SECONDS last="no fastboot device seen"
   if [[ "${DRY_RUN:-1}" != "0" ]]; then
     info "dry run: not waiting for the phone to come back in the bootloader"
     return 0
@@ -76,10 +77,13 @@ wait_for_bootloader() {
   need fastboot
   for ((i = 0; i < tries; i++)); do
     if [[ -n "$(fastboot devices 2>/dev/null || true)" ]]; then
-      userspace="$(fastboot getvar is-userspace 2>&1 \
-        | awk -F': ' '$1 ~ /is-userspace$/ {print $2; exit}' | tr -d '\r' || true)"
+      rc=0
+      reply="$(timeout "${GETVAR_TIMEOUT:-10}" fastboot getvar is-userspace 2>&1)" || rc=$?
+      userspace="$(awk -F': ' '$1 ~ /is-userspace$/ {print $2; exit}' <<<"$reply" | tr -d '\r')"
       # An empty answer can also mean the phone dropped off, so check it is still there.
-      if [[ "$userspace" == "yes" ]]; then
+      if ((rc == 124)); then
+        last="fastboot getvar did not answer"
+      elif [[ "$userspace" == "yes" ]]; then
         last="phone is still in fastbootd (is-userspace: yes)"
       elif [[ -n "$userspace" || -n "$(fastboot devices 2>/dev/null || true)" ]]; then
         ok "fastboot: phone is in the bootloader"
@@ -92,5 +96,5 @@ wait_for_bootloader() {
     fi
     if ((i + 1 < tries)); then sleep "$interval"; fi
   done
-  die "timed out after $((tries * interval))s waiting for the bootloader: $last. Hold Volume Down + Power, then retry."
+  die "timed out after $((SECONDS - start))s waiting for the bootloader: $last. Hold Volume Down + Power, then retry."
 }

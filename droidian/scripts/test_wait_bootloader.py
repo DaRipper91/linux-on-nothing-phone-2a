@@ -10,6 +10,7 @@ LIB = Path(__file__).resolve().parent / "lib.sh"
 FAKE_FASTBOOT = r'''#!/usr/bin/env python3
 import os
 import sys
+import time
 from pathlib import Path
 
 args = sys.argv[1:]
@@ -27,6 +28,8 @@ if args == ["devices"]:
     if count > int(os.environ["FAKE_FB_AVAILABLE_AFTER"]) and not (gone and count > int(gone)):
         print("fake123\tfastboot")
 elif args[:2] == ["getvar", "is-userspace"]:
+    if os.environ.get("FAKE_FB_HANG"):
+        time.sleep(30)
     userspace = os.environ["FAKE_FB_USERSPACE"]
     after = os.environ.get("FAKE_FB_BOOTLOADER_AFTER", "")
     if after and count > int(after):
@@ -39,7 +42,7 @@ else:
 
 
 def run_wait(tmp, *, dry_run="0", available_after=0, userspace="no", bootloader_after="",
-             tries=5, interval=0, gone_after=""):
+             tries=5, interval=0, gone_after="", hang=""):
     bindir = tmp / "bin"
     bindir.mkdir(exist_ok=True)
     fastboot = bindir / "fastboot"
@@ -61,6 +64,8 @@ def run_wait(tmp, *, dry_run="0", available_after=0, userspace="no", bootloader_
         "FAKE_FB_USERSPACE": userspace,
         "FAKE_FB_BOOTLOADER_AFTER": bootloader_after,
         "FAKE_FB_GONE_AFTER": gone_after,
+        "FAKE_FB_HANG": hang,
+        "GETVAR_TIMEOUT": "1",
     })
     p = subprocess.run(
         ["bash", "-c", 'source "$1"; wait_for_bootloader "$2" "$3"', "_",
@@ -89,6 +94,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert p.returncode != 0
     assert "timed out" in p.stderr
     assert calls == ["devices", "getvar is-userspace", "devices", "devices", "devices"]
+
+    # getvar blocks: cut off, not accepted even though the device is still listed.
+    p, calls = run_wait(tmp, hang="1", tries=2)
+    assert p.returncode != 0
+    assert "timed out" in p.stderr and "did not answer" in p.stderr
+    assert calls == ["devices", "getvar is-userspace"] * 2
 
     # Device in fastbootd, then it reaches the bootloader.
     p, calls = run_wait(tmp, available_after=0, userspace="yes", bootloader_after="1", tries=5)
