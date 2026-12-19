@@ -10,6 +10,7 @@ Nothing Phone (2a) with the Nothing OS 2.6 (Android 13) vendor partitions undern
 | `kernel/` | Kernel packaging, config fragments, module list and patches | every distro (one shared kernel) |
 | `drivers/` | Prebuilt modules for `5.15.104-nothing-pacman` | every distro |
 | `patches/` | Patches applied to the vendor driver sources | `32-build-mali.sh` |
+| `fetch-android-rootfs.sh` | Gets `android-rootfs.img` from the official Droidian release, checked by checksum | not wired into the distros yet |
 | `keys/` | Public signing keys for the build containers | the build scripts |
 
 The build and flash scripts are still in [`../droidian/scripts`](../droidian/scripts).
@@ -27,9 +28,10 @@ Ubuntu Touch keeps its own, slightly different copies of the loader and Wi-Fi fi
 ## Requirements for the installer and standalone images
 
 **Inputs**
-- `android-rootfs.img` (Android 13, API 33, Halium 13) is too large for git. It needs a
-  fetch-and-extract step from a documented upstream download, verified by checksum. A
-  renamed copy of a parked Droidian install does not count.
+- `android-rootfs.img` (Android 13, API 33, Halium 13) is too large for git.
+  `common/fetch-android-rootfs.sh <dir>` takes it from the official Droidian 101.20261023 release and
+  checks it. The result matched the file on the test phone (2026-12-19). The Sailfish, FuriOS and Arch
+  scripts do not use it yet.
 - `drivers/mali/mali_kbase_mt6886.ko` must include `patches/mali-pid-namespace.patch`, or
   sandboxed apps (Sailfish's Camera and Weather) fail.
 
