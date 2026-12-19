@@ -1,7 +1,7 @@
 # Device-Distro Map: Nothing Phone (2a)
 
 Where every distro stands, what is patched, what is broken and what is left before a beta.
-**Snapshot: 2026-12-15.** The goal and the definition of *standalone* and *beta* are in
+**Snapshot: 2026-12-19.** The goal and the definition of *standalone* and *beta* are in
 [PROJECT_HANDBOOK.md](PROJECT_HANDBOOK.md). Distro READMEs hold the how-to detail.
 **This file is the only place that records status.** Other documents link here.
 
@@ -125,7 +125,7 @@ covers release assets too. The owner does the posting.
 | Calls | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
 | Mobile data | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
 | Bluetooth | 🟥 | 🟥 | ⬜ | ⬜ | ⬜ |
-| Camera photos | 🟥 | 🟩 | ⬜ | ⬜ | ⬜ |
+| Camera photos | 🟩 | 🟩 | ⬜ | ⬜ | ⬜ |
 | Video recording | 🟥 | 🟥 | ⬜ | ⬜ | ⬜ |
 | Location (GNSS) | ⬜ | 🟥 no fix | ⬜ | ⬜ | ⬜ |
 | Sensors and rotation | 🟥 | 🟥 | ⬜ | 🟥 | ⬜ |
@@ -275,7 +275,12 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **Camera:** 2026-12-19, the Droidian Camera app showed a black screen. Android's
   `camerahalserver` was killed (signal 9) twice, about 2.5 s after the app opened and 16 s later,
   and restarted; the app then reported both cameras as invalid. No photo was saved and both video
-  files were empty. Cause unknown: Android's log needs root and has not been read.
+  files were empty. Android's log showed the server aborting itself because the stabiliser's startup
+  overran while the sensor framework waited to be ready: the fault Sailfish fixed with
+  `pacman-no-sar.conf`. That and `pacman-pda.conf`, now in `common/sparse`, were added to the
+  installed system: front and rear photos saved (owner). Video still freezes on record: the
+  app's pipeline reports no `droidcamsrc` element, and GStreamer had blacklisted `libgstdroid.so`.
+  Its plugin cache was set aside; recording not yet retried.
 - **Also seen:** SMS, GPS, Glyph, flashlight and vibration untested; the proximity module
   loads but the sensor is untested; first-run setup was rough (the time zone page bug above).
 
