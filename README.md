@@ -42,6 +42,10 @@ It is built for two audiences at once: the human holding the device, and the age
   <img src="droidian/docs/assets/divider.svg" alt="section divider" width="100%">
 </p>
 
+## Testing a build
+
+Asked to test Droidian on your own phone? Start with [the testing guide](droidian/TESTING.md). AI assistants: [tester brief](droidian/AI_TESTER_BRIEF.md).
+
 ## Installation scope and limits
 
 - **Experimental device ports.** A working session on the test phone does not prove a fresh build or installation. Droidian’s guarded flash scripts require `DRY_RUN=0` and confirmation for writes. The other distro preparation and setup scripts do not share those guards.
@@ -289,7 +293,7 @@ Flashing the kernel is not enough on its own: the phone boots but the screen sta
    DRY_RUN=0 ./scripts/55-device-fixes.sh
    ```
 
-`55-device-fixes.sh` collects fixes that were first applied by hand on the test phone; the script itself has not yet been run against a device. Audio does not work: the sound card driver panics the kernel and is not loaded. See [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md) for what each fix does.
+`55-device-fixes.sh` collects fixes that were first applied by hand on the test phone; the script itself has not yet been run against a device (its `install.sh` was run by hand on 2026-12-19). Audio does not work: the sound card driver panics the kernel and is not loaded. See [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md) for what each fix does.
 
 ### 7) Wi-Fi and Bluetooth
 

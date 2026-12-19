@@ -2,6 +2,15 @@
 
 This is an experimental multi-distro port kit, not a validated daily-driver ROM. Historical entries describe changes at the time; current status is in [Device-Distro Map](../DEVICE_DISTRO_MAP.md).
 
+## 2026-12-19
+
+- Camera photos work on the installed system (front and rear) after moving the sensor hub and autofocus fixes into `common/sparse`. Video recording still freezes.
+- Wi-Fi came back by itself after restarts.
+- `install.sh` also turns off `ofono` and repairs `lxc-net`; no failed services after a restart. No calls, texts or mobile data.
+- The installer waits for the bootloader after flashing stock; `fastboot getvar` calls have a time limit.
+- Sailfish and FuriOS preparation no longer needs a parked Droidian install (not yet run on a phone).
+- Added a testing guide for outside testers.
+
 ## 2026-12-14
 
 - Moved the files every distro shares into `common/` (`sparse/`, `wifi-up.sh`, `kernel/`, `drivers/`, `patches/`, `keys/`). No change in behaviour; the sibling distro scripts still read some files from a parked Droidian image.
