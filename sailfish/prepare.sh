@@ -5,8 +5,8 @@
 # Usage: prepare.sh WORKDIR
 # WORKDIR holds sailfish.img (the release unpacked into ext4), key.pub,
 # sparse/ (common/sparse) and overlay/ (the halium-overlay folder of the
-# Ubuntu Touch port) and fixes/ next to this script. Needs
-# /userdata/droidian-rootfs.parked.
+# Ubuntu Touch port), android/ (made by common/fetch-android-rootfs.sh),
+# 70-droidian.rules (from common/udev/) and fixes/ next to this script.
 set -eu
 
 if [ "${INNER:-}" != 1 ]; then
@@ -15,14 +15,16 @@ fi
 
 W=${1:?usage: prepare.sh WORKDIR}
 M=/run/sfos-build
-D=/run/droid-ro
 KVER=$(uname -r)
-[ -f "$W/sailfish.img" ] && [ -f "$W/key.pub" ] && [ -d "$W/sparse/etc" ] && [ -d "$W/overlay/vendor" ] ||
-    { echo "sailfish.img, key.pub, sparse/ or overlay/ missing"; exit 1; }
+[ -f "$W/sailfish.img" ] && [ -f "$W/key.pub" ] && [ -d "$W/sparse/etc" ] && [ -d "$W/overlay/vendor" ] &&
+    [ -f "$W/android/android-rootfs.img" ] && [ -f "$W/70-droidian.rules" ] ||
+    { echo "sailfish.img, key.pub, sparse/, overlay/, android/ or 70-droidian.rules missing"; exit 1; }
+# The module list comes from this phone's vendor partition, not from another system.
+MODLOAD=$(ls /android/vendor_dlkm/lib/modules/modules.load /vendor_dlkm/lib/modules/modules.load 2>/dev/null | head -n1)
+[ -n "$MODLOAD" ] || { echo "vendor modules.load not found"; exit 1; }
 
-mkdir -p $M $D
+mkdir -p $M
 mount -o loop "$W/sailfish.img" $M
-mount -o loop,ro,noload /userdata/droidian-rootfs.parked $D
 U=$M/usr/lib/systemd/system
 E=$M/etc/systemd/system
 
@@ -42,9 +44,9 @@ if [ -f $M/root/flx1/halium-overlay/vendor/etc/init/vndservicemanager.rc ]; then
     cp $M/root/flx1/halium-overlay/vendor/etc/init/vndservicemanager.rc $M/usr/share/halium-overlay/vendor/etc/init/
 fi
 mv $M/etc/udev/rules.d/70-krypton.rules $M/root/flx1/
-cp -a $D/etc/udev/rules.d/70-droidian.rules $M/etc/udev/rules.d/
+cp --no-preserve=ownership "$W/70-droidian.rules" $M/etc/udev/rules.d/
 mv $M/var/lib/lxc/android/android-rootfs.img $M/root/flx1/
-cp --remove-destination $D/var/lib/lxc/android/android-rootfs.img $M/var/lib/lxc/android/
+cp --remove-destination "$W/android/android-rootfs.img" $M/var/lib/lxc/android/
 
 echo "== show this phone's name instead of the FLX1's"
 if [ -f $M/usr/lib/hw-release ]; then
@@ -58,7 +60,7 @@ echo "== kernel modules and this phone's loader"
 mkdir -p $M/lib/modules $M/etc/modprobe.d $M/usr/local/sbin $E/multi-user.target.wants \
     $E/local-fs.target.wants $E/sysinit.target.wants $E/timers.target.wants
 cp -a "/lib/modules/$KVER" $M/lib/modules/
-cp $D/etc/pacman-modules.list $M/etc/
+sed 's/\.ko$//' "$MODLOAD" > $M/etc/pacman-modules.list
 cp --no-preserve=ownership "$W/sparse/etc/modprobe.d/pacman.conf" $M/etc/modprobe.d/
 cp --no-preserve=ownership "$W"/sparse/usr/local/sbin/pacman-*.sh $M/usr/local/sbin/
 chmod 755 $M/usr/local/sbin/pacman-*.sh
