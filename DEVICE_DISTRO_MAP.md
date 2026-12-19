@@ -102,7 +102,7 @@ covers release assets too. The owner does the posting.
 
 - **Droidian:** no complete rebuild since the folders moved. The updated module list has not
   been flashed; the tested image was edited by hand. `55-device-fixes.sh`,
-  `33-build-connsys.sh` and Wi-Fi through a restart are unproven. The published `vendor_boot`
+  `33-build-connsys.sh` is unproven. The published `vendor_boot`
   is the hand-patched one.
 - **Ubuntu Touch:** no rebuilt image with the current overlay has been tried.
 - **Sailfish, FuriOS, Arch:** the scripts record steps done by hand and have not been run
@@ -244,8 +244,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
   from a running Droidian, `userdata` erased) and booted without the crash, with `adsp-v2` not
   loaded and the display and GPU up. The installer's grow option then made the system 97 GB, and
   that survived a restart. Not yet run: the full route from stock Nothing OS. After the erase
-  the setup wizard's Wi-Fi page connected the phone (wlan0 connected, 10 h up); it has not yet been
-  checked across a restart. Touch, charging, the lock screen and Wi-Fi work (owner). Camera: the
+  the setup wizard's Wi-Fi page connected the phone (wlan0 connected, 10 h up). 2026-12-19: Wi-Fi came back by
+  itself after two restarts (one after offline updates, one by the owner), connected about 60 s
+  into the boot and passed a ping over `wlan0`. Touch, charging, the lock screen and Wi-Fi work (owner). Camera: the
   kernel shows `/dev/video*` and `/dev/media0`-`4`, nothing tried. No sound card: the
   `mt6368-sound` "-517" error at boot is only a deferred probe and cleared; `snd_soc_mt6886_afe`
   and `mt6886-mt6368` stay blacklisted (they crashed a kernel before), `adsp_v1`/`adsp_v2` too.
@@ -262,8 +263,8 @@ Every distro needs these. Do them once on Droidian, then reuse.
   title and Next button are cut off and the wizard cannot be finished from it. Fixed by hand on
   2026-12-15 by adding `timezone` to `skip=` in `/etc/gnome-initial-setup/vendor.conf`: the page
   was skipped (owner). `install.sh` does the same for new images; not yet run from clean.
-- **Next step:** check Wi-Fi across a restart; camera; run the `install.sh` fixes and rebuild; sound (AFE and machine driver, only with someone at the phone); then the full route from stock Nothing OS.
-- **All steps left:** A, B, C, D, E; build from clean and install; check Wi-Fi after a restart;
+- **Next step:** camera; run the `install.sh` fixes and rebuild; sound (AFE and machine driver, only with someone at the phone); then the full route from stock Nothing OS.
+- **All steps left:** A, B, C, D, E; build from clean and install;
   test charging, battery, brightness, camera, suspend; sound; known-issues page; release. Calls and data are optional and untestable without a SIM.
 - **Estimate:** current step 15–30 h. To a Wi-Fi and sound beta 40–100 h; the sound fault is
   partly diagnosed (see above), so this could still be far off.

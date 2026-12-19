@@ -293,7 +293,7 @@ Flashing the kernel is not enough on its own: the phone boots but the screen sta
 
 ### 7) Wi-Fi and Bluetooth
 
-Build the drivers with `DRY_RUN=0 ./scripts/33-build-connsys.sh`. The radio needs **both** drivers, even for Wi-Fi alone. `pacman-wifi.service` loads them at boot (not yet checked through a restart), and [`common/wifi-up.sh`](common/wifi-up.sh) loads them by hand. See [SOP-14](droidian/docs/HANDBOOK.md#sop-14-wi-fi-and-bluetooth-).
+Build the drivers with `DRY_RUN=0 ./scripts/33-build-connsys.sh`. The radio needs **both** drivers, even for Wi-Fi alone. `pacman-wifi.service` loads them at boot (Wi-Fi came back after two restarts on 2026-12-19; Bluetooth is unchecked), and [`common/wifi-up.sh`](common/wifi-up.sh) loads them by hand. See [SOP-14](droidian/docs/HANDBOOK.md#sop-14-wi-fi-and-bluetooth-).
 
 ## Ubuntu Touch
 

@@ -349,7 +349,7 @@ After `scripts/55-device-fixes.sh`, `pacman-wifi.service` is meant to do step 2 
 
 The radio chip is calibrated only after **both** the Wi-Fi and Bluetooth drivers have registered. With only the Wi-Fi driver, switching the radio on times out with `wlan_func_on_by_chrdev ... Timeout, pre_cal_flow: 0` and nothing mentions Bluetooth.
 
-> ⚠️ The commands in `wifi-up.sh` worked when typed by hand; the script and the build script have not been run as written. The boot service has not been checked through a restart: if Wi-Fi is gone, repeat step 2.
+> ⚠️ The commands in `wifi-up.sh` worked when typed by hand; the script and the build script have not been run as written. On the installed system Wi-Fi came back after two restarts (2026-12-19). If it is gone, repeat step 2.
 
 ## SOP-15: KDE Plasma Mobile 🟨
 
