@@ -39,8 +39,6 @@ fb() {
   run fastboot "$@"
 }
 
-getvar() { fastboot getvar "$1" 2>&1 | awk -F': ' -v k="$1" '$1 ~ k"$" {print $2; exit}' | tr -d '\r'; }
-
 check_fastboot() {
   need fastboot
   if [[ "$DRY_RUN" != "0" ]]; then
@@ -48,10 +46,10 @@ check_fastboot() {
     return 0
   fi
   [[ -n "$(fastboot devices)" ]] || die "no fastboot device (power off, then hold Volume Down + Power)"
-  local product; product=$(getvar product)
+  local product; product=$(fb_getvar product)
   [[ "$product" == "$FASTBOOT_PRODUCT" ]] || die "fastboot product is '$product', expected '$FASTBOOT_PRODUCT' — refusing"
-  [[ "$(getvar is-userspace)" != "yes" ]] || die "phone is in fastbootd; run: fastboot reboot bootloader"
-  [[ "$(getvar unlocked)" == "yes" ]] || die "bootloader is not unlocked"
+  [[ "$(fb_getvar is-userspace)" != "yes" ]] || die "phone is in fastbootd; run: fastboot reboot bootloader"
+  [[ "$(fb_getvar unlocked)" == "yes" ]] || die "bootloader is not unlocked"
   ok "$product, unlocked, in bootloader"
 }
 
@@ -86,10 +84,10 @@ case "$mode" in
     if [[ "$DRY_RUN" == "0" ]]; then
       info "waiting for fastbootd"
       for ((i = 0; i < 60; i++)); do
-        [[ -n "$(fastboot devices)" && "$(getvar is-userspace)" == "yes" ]] && break
+        [[ -n "$(fastboot devices)" && "$(fb_getvar is-userspace)" == "yes" ]] && break
         sleep 2
       done
-      [[ "$(getvar is-userspace)" == "yes" ]] \
+      [[ "$(fb_getvar is-userspace)" == "yes" ]] \
         || die "fastbootd did not start. Hold Volume Down + Power for the bootloader, then: $0 undo <backup-dir>"
     fi
     # Same sequence as the stock flasher: empty both slots' logical partitions, then fill slot a.

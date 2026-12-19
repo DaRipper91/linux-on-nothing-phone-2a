@@ -64,6 +64,13 @@ adb_state() { adb get-state 2>/dev/null || true; }
 root_sh()   { if [[ "$(adb_state)" == "recovery" ]]; then adb shell "$1"; else adb shell "su -c '$1'"; fi; }
 root_out()  { if [[ "$(adb_state)" == "recovery" ]]; then adb exec-out "$1"; else adb exec-out "su -c '$1'"; fi; }
 
+# fb_getvar <name> — print a fastboot variable, empty if unreported. Gives up after
+# GETVAR_TIMEOUT (10s), because getvar blocks when no device is there.
+fb_getvar() {
+  timeout "${GETVAR_TIMEOUT:-10}" fastboot getvar "$1" 2>&1 \
+    | awk -F': ' -v k="$1" '$1 ~ k"$" {print $2; exit}' | tr -d '\r' || true
+}
+
 # wait_for_bootloader [attempts] [interval] — after a reboot, wait until fastboot shows a
 # device that is in the bootloader (is-userspace is not "yes"). Default limit 60 * 2s.
 # getvar blocks if the phone vanishes, so it is cut off after GETVAR_TIMEOUT (10s).

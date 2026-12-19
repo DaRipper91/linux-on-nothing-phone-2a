@@ -43,7 +43,7 @@ check_fastboot() {
   fi
   [[ -n "$(fastboot devices)" ]] || die "no fastboot device"
   local product
-  product=$(fastboot getvar product 2>&1 | awk -F': ' '/product:/{print $2}' | tr -d '\r')
+  product=$(fb_getvar product)
   [[ "$product" == "$FASTBOOT_PRODUCT" ]] || die "fastboot product is '$product', expected '$FASTBOOT_PRODUCT' — refusing"
   ok "$product in fastboot"
 }
