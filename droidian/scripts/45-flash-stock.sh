@@ -104,6 +104,7 @@ case "$mode" in
     done
     for p in "${LOGICAL[@]}"; do fb flash "${p}_$SLOT" "$dir/$p.img"; done
     fb reboot bootloader
+    wait_for_bootloader
     info "Next: 'fastboot reboot' and let Android set up. Check calls, Wi-Fi, camera."
     ;;
   firmware)
