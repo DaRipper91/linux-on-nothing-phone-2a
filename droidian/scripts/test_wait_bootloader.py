@@ -23,7 +23,8 @@ count = int(count_file.read_text()) if count_file.exists() else 0
 if args == ["devices"]:
     count += 1
     count_file.write_text(str(count))
-    if count > int(os.environ["FAKE_FB_AVAILABLE_AFTER"]):
+    gone = os.environ.get("FAKE_FB_GONE_AFTER", "")
+    if count > int(os.environ["FAKE_FB_AVAILABLE_AFTER"]) and not (gone and count > int(gone)):
         print("fake123\tfastboot")
 elif args[:2] == ["getvar", "is-userspace"]:
     userspace = os.environ["FAKE_FB_USERSPACE"]
@@ -38,7 +39,7 @@ else:
 
 
 def run_wait(tmp, *, dry_run="0", available_after=0, userspace="no", bootloader_after="",
-             tries=5, interval=0):
+             tries=5, interval=0, gone_after=""):
     bindir = tmp / "bin"
     bindir.mkdir(exist_ok=True)
     fastboot = bindir / "fastboot"
@@ -59,6 +60,7 @@ def run_wait(tmp, *, dry_run="0", available_after=0, userspace="no", bootloader_
         "FAKE_FB_AVAILABLE_AFTER": str(available_after),
         "FAKE_FB_USERSPACE": userspace,
         "FAKE_FB_BOOTLOADER_AFTER": bootloader_after,
+        "FAKE_FB_GONE_AFTER": gone_after,
     })
     p = subprocess.run(
         ["bash", "-c", 'source "$1"; wait_for_bootloader "$2" "$3"', "_",
@@ -76,6 +78,17 @@ with tempfile.TemporaryDirectory() as tmp:
     assert p.returncode == 0, p.stderr
     assert "bootloader" in p.stdout
     assert calls == ["devices", "devices", "getvar is-userspace"]
+
+    # A bootloader that does not report is-userspace (empty) counts as the bootloader.
+    p, calls = run_wait(tmp, available_after=0, userspace="", tries=5)
+    assert p.returncode == 0, p.stderr
+    assert calls == ["devices", "getvar is-userspace", "devices"]
+
+    # Empty answer because the device dropped off: not accepted, times out.
+    p, calls = run_wait(tmp, userspace="", gone_after="1", tries=3)
+    assert p.returncode != 0
+    assert "timed out" in p.stderr
+    assert calls == ["devices", "getvar is-userspace", "devices", "devices", "devices"]
 
     # Device in fastbootd, then it reaches the bootloader.
     p, calls = run_wait(tmp, available_after=0, userspace="yes", bootloader_after="1", tries=5)

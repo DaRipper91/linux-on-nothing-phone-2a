@@ -78,11 +78,15 @@ wait_for_bootloader() {
     if [[ -n "$(fastboot devices 2>/dev/null || true)" ]]; then
       userspace="$(fastboot getvar is-userspace 2>&1 \
         | awk -F': ' '$1 ~ /is-userspace$/ {print $2; exit}' | tr -d '\r' || true)"
-      if [[ "$userspace" != "yes" ]]; then
+      # An empty answer can also mean the phone dropped off, so check it is still there.
+      if [[ "$userspace" == "yes" ]]; then
+        last="phone is still in fastbootd (is-userspace: yes)"
+      elif [[ -n "$userspace" || -n "$(fastboot devices 2>/dev/null || true)" ]]; then
         ok "fastboot: phone is in the bootloader"
         return 0
+      else
+        last="phone disconnected while being checked"
       fi
-      last="phone is still in fastbootd (is-userspace: yes)"
     else
       last="no fastboot device seen"
     fi
