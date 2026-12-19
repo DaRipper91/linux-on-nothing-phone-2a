@@ -112,6 +112,36 @@ def build(distro):
     return outside_menu(work)
 
 
+def backup_gate(mode, serial=None, ask=input, root=None):
+    """Before a real write: a verified identity backup of this phone. True to go on.
+
+    Modes marked "backup": "warn" repair or undo, and must not strand a phone that cannot be
+    backed up, so they only warn.
+    """
+    if serial is None:
+        serial = core.fastboot_var("serialno", core.run(["fastboot", "getvar", "serialno"]))
+    folder, messages = core.check_backup(serial, root)
+    print("\n".join(messages))
+    if folder and serial and not (folder / "PHONE").is_file():
+        if ask("Type YES if that backup is from this phone: ").strip() == "YES":
+            (folder / "PHONE").write_text(core.phone_id(serial) + "\n")
+        else:
+            folder = None
+    if folder and serial:
+        return True
+    warn_only = mode.get("backup") == "warn"
+    print("""
+This phone's IMEI and radio calibration are not saved. If they are lost, calls and mobile
+data stop working for good, and no download from Nothing brings them back.
+
+Saving them needs a root shell (a custom recovery, or Android rooted with Magisk):
+    IDENTITY_ONLY=1 DRY_RUN=0 bash droidian/scripts/05-backup-partitions.sh
+""")
+    if warn_only:
+        print("This mode repairs or undoes an install, so it goes on without one.")
+    return warn_only
+
+
 def do_install(distro, mode, dry, system=None):
     def work():
         log = flash.new_log("dry-run" if dry else "install")
@@ -123,6 +153,8 @@ def do_install(distro, mode, dry, system=None):
             print("\n".join(messages))
             if not ok:
                 return ["Nothing was written.", ""] + messages
+            if not backup_gate(mode):
+                return ["Nothing was written: there is no backup."]
         code = flash.run_steps(flash.commands(distro, mode), flash.script_env(dry), log)
         if code != 0:
             return [f"Stopped with an error. See {log}"]

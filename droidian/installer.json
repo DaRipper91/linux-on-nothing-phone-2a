@@ -104,6 +104,7 @@
     },
     {
       "name": "Repair the startup files",
+      "backup": "warn",
       "about": "Rewrites boot, init_boot, vendor_boot and vbmeta on slot a. Keeps your data.",
       "steps": [
         [
@@ -118,6 +119,7 @@
     },
     {
       "name": "Return to stock Nothing OS",
+      "backup": "warn",
       "about": "Erases the phone and writes the stock 2.6 system to slot a.",
       "steps": [
         [

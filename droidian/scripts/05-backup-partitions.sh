@@ -9,11 +9,13 @@
 # granted to the shell. Recovery is better: nvdata/protect* are not mounted there.
 # Default is dry-run (lists what it would copy). DRY_RUN=0 to copy.
 # INCLUDE_SUPER=1 also copies 'super' (~9 GB).
+# IDENTITY_ONLY=1 copies only the IMEI and calibration partitions (small and quick).
 source "$(dirname "$0")/lib.sh"
 banner_dry_run
 need adb sha256sum
 
 INCLUDE_SUPER="${INCLUDE_SUPER:-0}"
+IDENTITY_ONLY="${IDENTITY_ONLY:-0}"
 [[ -n "$(adb_state)" ]] || die "no adb device"
 root_sh id 2>/dev/null | grep -q 'uid=0' || die "no root over adb"
 
@@ -27,6 +29,19 @@ mapfile -t parts < <(root_sh "ls /dev/block/by-name" | tr -d '\r' | sort)
 
 skip_re='^(userdata|otp|sda|sdb|sdc|mmcblk0)$'
 [[ "$INCLUDE_SUPER" == "1" ]] || skip_re='^(userdata|super|otp|sda|sdb|sdc|mmcblk0)$'
+
+if [[ "$IDENTITY_ONLY" == "1" ]]; then
+  mapfile -t parts < <(printf '%s\n' "${parts[@]}" | grep -xE 'nvram|nvdata|nvcfg|protect1|protect2|proinfo|persist')
+  ((${#parts[@]} == 7)) || die "expected 7 identity partitions, found ${#parts[@]}"
+fi
+
+umask 077   # the images hold the IMEI
+[[ "$DRY_RUN" != "0" ]] || chmod 700 "$dest"
+
+# Which phone this is, as a hash: the installer checks it without the serial being kept.
+if [[ "$DRY_RUN" == "0" ]]; then
+  printf '%s' "$(adb get-serialno | tr -d '\r')" | sha256sum | cut -d' ' -f1 > "$dest/PHONE"
+fi
 
 for p in "${parts[@]}"; do
   if [[ "$p" =~ $skip_re ]]; then

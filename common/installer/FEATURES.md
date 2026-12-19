@@ -47,7 +47,7 @@ the IMEI: keep them off shared or cloud storage unless encrypted.
 | 12 | After first start, check screen, Wi-Fi and sound and report | First | Built |
 | 13 | Rescue a phone that does not start: get logs, rewrite startup parts | First | Partly: rewrites the startup files; no log rescue |
 | 14 | Collect a bug report with serial, IMEI and network names removed | First | Partly: saves a report with identifiers removed after the first start |
-| 15 | Back up: identity and startup only (small), or everything but data | Later | Script needs root |
+| 15 | Back up: identity and startup only (small), or everything but data | Later | Script needs root; it can copy the identity partitions alone. An install needs a verified identity backup of this phone; repair and return to stock only warn (not run on a phone). Backup over SSH from Linux: not built |
 | 16 | Restore chosen parts, refusing another phone's backup | Later | |
 | 17 | Rescue image so backups work without root | Later | Prototype outside the repo |
 | 18 | Save and restore Linux files when switching distro | Later | |
