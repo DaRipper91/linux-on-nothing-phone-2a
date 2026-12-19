@@ -100,18 +100,34 @@ Four agents work here, all on `hcom`. The owner decides what reaches `main`.
     the test says so, with what was run.
 - **Channel.** `hcom` first. If an agent is not connected, a dated note in `agent_notes/`.
 
+## Pipeline mode: Claude and one OpenCode session
+
+An alternative to the four agents, for building. Claude (role `cc-py`) leads. One OpenCode session
+changes model between two roles, and the owner makes each swap.
+
+| Role | Job | May edit |
+|---|---|---|
+| Builder | Writes the code for one task brief, runs the checks, commits | Files named in the brief |
+| Reviewer | Reads the brief, the handoff note and the diff, adds tests, reports faults | Tests only |
+
+- The limits on the two OpenCode agents above do not apply in this mode; these do.
+- It works in its own worktree, on a branch. It never pushes, merges or touches the phone.
+- It reads tracked files, its brief and the notes in `agent_notes/pipeline/`. Nothing else in
+  `agent_notes/`, and nothing in `workshop/`.
+- At the end of a stage it writes the handoff note, tells `cc-py`, asks the owner to swap the model,
+  and stops.
+- After two rounds of fixes, Claude takes the task over.
+- Claude does the final check and opens the pull request.
+
 ## Checks before a pull request
 
 ```sh
-for f in $(git ls-files '*.sh'); do case "$(head -1 "$f")" in *bash*) bash -n "$f";; *) sh -n "$f";; esac; done
-python3 furios/test_extract.py
-python3 common/installer/test_core.py
-python3 common/installer/test_gui.py   # skips if PySide6 is missing
-(cd ubuntu-touch/tweaks && python3 test_aptpick.py)
-python3 droidian/docs/build_handbook_pdf.py   # only if droidian/docs/HANDBOOK.md changed
+just check
 ```
 
-Local Markdown and image links must all resolve.
+It checks shell syntax, runs the Python tests (`test_gui.py` skips if PySide6 is missing), rebuilds
+the handbook PDF if `droidian/docs/HANDBOOK.md` changed, and checks local Markdown and image links.
+The commands are in the `justfile`.
 
 `droidian/AGENT_BRIEF.md` is the original Droidian task plan. Where it differs from this
 file, this file wins.
