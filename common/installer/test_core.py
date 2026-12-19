@@ -45,6 +45,23 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not core.verify_group({**group, "names": ["gone.img"]}, root=root)[0]
     assert not core.verify_group({**group, "sums": "none"}, root=root)[0]
 
+    # An empty checksum list with no named files must fail, not report "0 files verified".
+    empty_sums = root / "d" / "EMPTY"
+    empty_sums.write_text("")
+    ok, msgs = core.verify_group({**group, "sums": "EMPTY"}, root=root)
+    assert not ok and msgs[0].startswith("t:") and str(empty_sums) in msgs[0] and "no entries" in msgs[0]
+    junk_sums = root / "d" / "JUNK"
+    junk_sums.write_text("garbage\nnodata\n")
+    ok, msgs = core.verify_group({**group, "sums": "JUNK"}, root=root)
+    assert not ok and str(junk_sums) in msgs[0] and "no entries" in msgs[0]
+    # A file of blank lines is as empty as an empty file.
+    (root / "d" / "BLANK").write_text("   \n\n\t\n")
+    ok, msgs = core.verify_group({**group, "sums": "BLANK"}, root=root)
+    assert not ok and "no entries" in msgs[0]
+    # Named files still fail on missing sums even with an empty list.
+    ok, msgs = core.verify_group({**group, "sums": "EMPTY", "names": ["gone.img"]}, root=root)
+    assert not ok and any("missing: gone.img" in line for line in msgs)
+
 for d in distros:
     assert "build" not in d or (core.REPO / d["build"]).is_file(), d["build"]
 
