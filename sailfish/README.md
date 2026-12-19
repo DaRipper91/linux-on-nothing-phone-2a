@@ -98,9 +98,9 @@ Then set a new one in Settings → Device lock (at least 5 digits).
 - A plugin list cached while graphics were broken made the camera show test bars: delete
   `~/.cache/gstreamer-1.0/` once.
 - Camera stayed black: `nt_sar_dev` never becomes ready, so the sensor hub reports "not
-  ready" and the camera HAL deadlocks (`fixes/pacman-no-sar.conf`).
+  ready" and the camera HAL deadlocks (`common/sparse/etc/modprobe.d/pacman-no-sar.conf`).
 - Rear camera rebooted the phone: an autofocus driver for another chip loaded first
-  (`fixes/pacman-pda.conf`).
+  (`common/sparse/etc/modprobe.d/pacman-pda.conf`).
 - PulseAudio crashed in a loop because it could not open `/dev/ccci_aud`. The video memory
   heaps were also root-only, unlike Android's own settings; fixing that did not make video
   recording work (`fixes/71-pacman-audio.rules`, `fixes/72-pacman-dmaheap.rules`).

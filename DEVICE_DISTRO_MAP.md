@@ -275,7 +275,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **Camera:** 2026-12-19, the Droidian Camera app showed a black screen. Android's
   `camerahalserver` was killed (signal 9) twice, about 2.5 s after the app opened and 16 s later,
   and restarted; the app then reported both cameras as invalid. No photo was saved and both video
-  files were empty. Cause unknown: Android's log needs root and has not been read.
+  files were empty. Android's log showed the server aborting itself because the stabiliser's startup
+  overran while the sensor framework waited to be ready: the fault Sailfish fixed with
+  `pacman-no-sar.conf`. That and `pacman-pda.conf` are now in `common/sparse`; not yet tried on Droidian.
 - **Also seen:** SMS, GPS, Glyph, flashlight and vibration untested; the proximity module
   loads but the sensor is untested; first-run setup was rough (the time zone page bug above).
 

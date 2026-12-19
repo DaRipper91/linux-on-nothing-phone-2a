@@ -247,7 +247,7 @@ ln -sf /dev/null $E/sensorfwd.service
 
 echo "== hardware fixes (see README)"
 F=$(dirname "$0")/fixes
-cp --no-preserve=ownership "$F/pacman-no-sar.conf" "$F/pacman-pda.conf" $M/etc/modprobe.d/
+cp --no-preserve=ownership "$W"/sparse/etc/modprobe.d/pacman-no-sar.conf "$W"/sparse/etc/modprobe.d/pacman-pda.conf $M/etc/modprobe.d/
 cp --no-preserve=ownership "$F/71-pacman-audio.rules" "$F/72-pacman-dmaheap.rules" $M/etc/udev/rules.d/
 cp --no-preserve=ownership "$F/pacman-video.service" $E/
 ln -sf ../pacman-video.service $E/multi-user.target.wants/pacman-video.service
