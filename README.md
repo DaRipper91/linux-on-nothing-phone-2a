@@ -521,4 +521,6 @@ Our part is the patches and the porting work; the systems, the kernel and the dr
 
 **Built by** [DaRipper91](https://github.com/DaRipper91), with assistance from Claude-Code (Anthropic), Antigravity (Google), Codex (OpenAI), GitHub Copilot (GitHub), and opencode (Various models).
 
+**Contact:** [theripper81791@gmail.com](mailto:theripper81791@gmail.com)
+
 The trademarks belong to their owners. This project is not affiliated with or endorsed by Nothing, Droidian, UBports, KDE, MediaTek or Arm. Flashing can leave a phone unbootable; you do it at your own risk. Licence: [LICENSE](LICENSE).
