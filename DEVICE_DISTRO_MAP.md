@@ -125,8 +125,8 @@ covers release assets too. The owner does the posting.
 | Calls | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
 | Mobile data | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
 | Bluetooth | 🟥 | 🟥 | ⬜ | ⬜ | ⬜ |
-| Camera photos | ⬜ | 🟩 | ⬜ | ⬜ | ⬜ |
-| Video recording | ⬜ | 🟥 | ⬜ | ⬜ | ⬜ |
+| Camera photos | 🟥 | 🟩 | ⬜ | ⬜ | ⬜ |
+| Video recording | 🟥 | 🟥 | ⬜ | ⬜ | ⬜ |
 | Location (GNSS) | ⬜ | 🟥 no fix | ⬜ | ⬜ | ⬜ |
 | Sensors and rotation | 🟥 | 🟥 | ⬜ | 🟥 | ⬜ |
 | Fingerprint | 🟥 | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -272,7 +272,11 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **Estimate:** current step 15–30 h. To a Wi-Fi and sound beta 40–100 h; the sound fault is
   partly diagnosed (see above), so this could still be far off.
 
-- **Also seen:** SMS, GPS, Glyph, camera, flashlight and vibration untested; the proximity module
+- **Camera:** 2026-12-19, the Droidian Camera app showed a black screen. Android's
+  `camerahalserver` was killed (signal 9) twice, about 2.5 s after the app opened and 16 s later,
+  and restarted; the app then reported both cameras as invalid. No photo was saved and both video
+  files were empty. Cause unknown: Android's log needs root and has not been read.
+- **Also seen:** SMS, GPS, Glyph, flashlight and vibration untested; the proximity module
   loads but the sensor is untested; first-run setup was rough (the time zone page bug above).
 
 ### 2. Sailfish OS
