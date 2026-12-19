@@ -13,6 +13,7 @@ tests:
     python3 furios/test_extract.py
     python3 common/installer/test_core.py
     python3 common/installer/test_gui.py
+    python3 droidian/scripts/test_wait_bootloader.py
     cd ubuntu-touch/tweaks && python3 test_aptpick.py
 
 # Rebuild the handbook PDF only when its source changed against origin/main.

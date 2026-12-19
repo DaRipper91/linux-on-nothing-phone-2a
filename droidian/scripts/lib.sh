@@ -63,3 +63,30 @@ confirm() {
 adb_state() { adb get-state 2>/dev/null || true; }
 root_sh()   { if [[ "$(adb_state)" == "recovery" ]]; then adb shell "$1"; else adb shell "su -c '$1'"; fi; }
 root_out()  { if [[ "$(adb_state)" == "recovery" ]]; then adb exec-out "$1"; else adb exec-out "su -c '$1'"; fi; }
+
+# wait_for_bootloader [attempts] [interval] — after a reboot, wait until fastboot shows a
+# device that is in the bootloader (is-userspace is not "yes"). Default limit 60 * 2s.
+# Does nothing in dry-run.
+wait_for_bootloader() {
+  local tries="${1:-60}" interval="${2:-2}" i userspace last="no fastboot device seen"
+  if [[ "${DRY_RUN:-1}" != "0" ]]; then
+    info "dry run: not waiting for the phone to come back in the bootloader"
+    return 0
+  fi
+  need fastboot
+  for ((i = 0; i < tries; i++)); do
+    if [[ -n "$(fastboot devices 2>/dev/null || true)" ]]; then
+      userspace="$(fastboot getvar is-userspace 2>&1 \
+        | awk -F': ' '$1 ~ /is-userspace$/ {print $2; exit}' | tr -d '\r' || true)"
+      if [[ "$userspace" != "yes" ]]; then
+        ok "fastboot: phone is in the bootloader"
+        return 0
+      fi
+      last="phone is still in fastbootd (is-userspace: yes)"
+    else
+      last="no fastboot device seen"
+    fi
+    if ((i + 1 < tries)); then sleep "$interval"; fi
+  done
+  die "timed out after $((tries * interval))s waiting for the bootloader: $last. Hold Volume Down + Power, then retry."
+}

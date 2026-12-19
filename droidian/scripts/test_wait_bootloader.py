@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Self-test for wait_for_bootloader in lib.sh. Uses a fake fastboot first on PATH."""
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+
+LIB = Path(__file__).resolve().parent / "lib.sh"
+
+FAKE_FASTBOOT = r'''#!/usr/bin/env python3
+import os
+import sys
+from pathlib import Path
+
+args = sys.argv[1:]
+log = Path(os.environ["FAKE_FB_LOG"])
+with log.open("a") as f:
+    f.write(" ".join(args) + "\n")
+
+count_file = Path(os.environ["FAKE_FB_COUNT"])
+count = int(count_file.read_text()) if count_file.exists() else 0
+
+if args == ["devices"]:
+    count += 1
+    count_file.write_text(str(count))
+    if count > int(os.environ["FAKE_FB_AVAILABLE_AFTER"]):
+        print("fake123\tfastboot")
+elif args[:2] == ["getvar", "is-userspace"]:
+    userspace = os.environ["FAKE_FB_USERSPACE"]
+    after = os.environ.get("FAKE_FB_BOOTLOADER_AFTER", "")
+    if after and count > int(after):
+        userspace = "no"
+    print(f"is-userspace: {userspace}\r")
+    print("Finished. Total time: 0.001s")
+else:
+    sys.exit(2)
+'''
+
+
+def run_wait(tmp, *, dry_run="0", available_after=0, userspace="no", bootloader_after="",
+             tries=5, interval=0):
+    bindir = tmp / "bin"
+    bindir.mkdir(exist_ok=True)
+    fastboot = bindir / "fastboot"
+    fastboot.write_text(FAKE_FASTBOOT)
+    fastboot.chmod(0o755)
+    log = tmp / "fastboot.log"
+    count = tmp / "fastboot.count"
+    for path in (log, count):
+        if path.exists():
+            path.unlink()
+    env = dict(os.environ)
+    env.update({
+        "PATH": f"{bindir}:{env.get('PATH', '')}",
+        "DRY_RUN": dry_run,
+        "WORK_ROOT": str(tmp / "workshop"),
+        "FAKE_FB_LOG": str(log),
+        "FAKE_FB_COUNT": str(count),
+        "FAKE_FB_AVAILABLE_AFTER": str(available_after),
+        "FAKE_FB_USERSPACE": userspace,
+        "FAKE_FB_BOOTLOADER_AFTER": bootloader_after,
+    })
+    p = subprocess.run(
+        ["bash", "-c", 'source "$1"; wait_for_bootloader "$2" "$3"', "_",
+         str(LIB), str(tries), str(interval)],
+        env=env, capture_output=True, text=True, timeout=10)
+    calls = log.read_text().splitlines() if log.exists() else []
+    return p, calls
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+
+    # Device appears after one empty poll, in the bootloader.
+    p, calls = run_wait(tmp, available_after=1, userspace="no", tries=5)
+    assert p.returncode == 0, p.stderr
+    assert "bootloader" in p.stdout
+    assert calls == ["devices", "devices", "getvar is-userspace"]
+
+    # Device in fastbootd, then it reaches the bootloader.
+    p, calls = run_wait(tmp, available_after=0, userspace="yes", bootloader_after="1", tries=5)
+    assert p.returncode == 0, p.stderr
+    assert calls == ["devices", "getvar is-userspace", "devices", "getvar is-userspace"]
+    assert "bootloader" in p.stdout
+
+    # Device stays in fastbootd: timeout with a clear message.
+    p, calls = run_wait(tmp, available_after=0, userspace="yes", tries=3)
+    assert p.returncode != 0
+    assert "timed out" in p.stderr and "fastbootd" in p.stderr
+    assert calls == ["devices", "getvar is-userspace"] * 3
+
+    # No device ever appears: timeout.
+    p, calls = run_wait(tmp, available_after=99, userspace="no", tries=3)
+    assert p.returncode != 0
+    assert "timed out" in p.stderr and "no fastboot device" in p.stderr
+    assert calls == ["devices"] * 3
+
+    # Dry run: returns at once and never calls fastboot.
+    p, calls = run_wait(tmp, dry_run="1", available_after=99, tries=5)
+    assert p.returncode == 0, p.stderr
+    assert calls == []
+
+print("wait_for_bootloader checks passed")
