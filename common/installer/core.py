@@ -103,6 +103,51 @@ def verify_group(group, repo=REPO, root=None):
     return True, [f"{group['label']}: {len(names)} files verified{note}"]
 
 
+# IMEI and radio calibration. No firmware download can replace these.
+IDENTITY = ("nvram", "nvdata", "nvcfg", "protect1", "protect2", "proinfo", "persist")
+
+
+def phone_id(serial):
+    """What a backup records to say which phone it came from, without keeping the serial."""
+    return hashlib.sha256(serial.encode()).hexdigest()
+
+
+def check_backup(serial, root=None):
+    """Look for a verified identity backup of this phone.
+
+    Returns (folder, messages). folder is None when there is none. A folder without a PHONE
+    file is older and does not say which phone it came from.
+    """
+    where = (root or work_root()) / "backup"
+    problems, unnamed = [], None
+    for backup in sorted(where.glob("*/"), reverse=True):    # newest first
+        sums_file, owner = backup / "SHA256SUMS", backup / "PHONE"
+        if not sums_file.is_file() or not (backup / "nvram.img").exists():
+            continue
+        if serial and owner.is_file() and owner.read_text().strip() != phone_id(serial):
+            problems.append(f"  {backup.name}: from a different phone")
+            continue
+        sums = read_sums(sums_file)
+        bad = [p for p in IDENTITY if not _good(backup / f"{p}.img", sums.get(f"{p}.img"))]
+        if bad:
+            problems.append(f"  {backup.name}: missing, empty or damaged: {', '.join(bad)}")
+        elif serial and owner.is_file():
+            return backup, [f"Identity backup of this phone verified: {backup}"]
+        else:
+            unnamed = unnamed or backup
+    if unnamed:
+        return unnamed, [f"Identity backup verified: {unnamed}",
+                         "It does not record which phone it came from."]
+    return None, [f"No verified identity backup of this phone in {where}"] + problems
+
+
+def _good(image, expected):
+    """Present, not all zeros, and matching its checksum."""
+    if not image.is_file() or not any(image.read_bytes()):
+        return False
+    return sha256(image) == expected
+
+
 def plan(distro):
     lines = [f"{distro['name']}: what an install will do", ""]
     for number, step in enumerate(distro["plan"], 1):

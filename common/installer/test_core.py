@@ -5,6 +5,7 @@ from pathlib import Path
 import core
 import firstboot
 import flash
+import tui
 import hints
 import phone as modes
 import scan
@@ -102,6 +103,28 @@ with tempfile.TemporaryDirectory() as tmp:
     log = root / "l"
     assert flash.run_steps([["true"], ["false"], ["true"]], env, log) != 0
     assert log.read_text().count("$ DRY_RUN=1") == 2                         # stopped at the failure
+
+# The backup gate: all seven images, not zeros, matching checksums, this phone.
+assert core.check_backup("S1", root)[0] is None                              # nothing there
+assert not tui.backup_gate({}, "S1", lambda q: "YES", root)                  # installs: required
+assert tui.backup_gate({"backup": "warn"}, "S1", lambda q: "", root)         # repair: warns
+saved = root / "backup" / "20260101"
+saved.mkdir(parents=True)
+for part in core.IDENTITY:
+    (saved / f"{part}.img").write_bytes(part.encode())
+(saved / "SHA256SUMS").write_text(
+    "".join(f"{core.sha256(saved / f'{p}.img')}  {p}.img\n" for p in core.IDENTITY))
+assert not tui.backup_gate({}, "S1", lambda q: "no", root)                   # unnamed, not confirmed
+assert not tui.backup_gate({}, "", lambda q: "YES", root)                    # serial unreadable
+assert tui.backup_gate({}, "S1", lambda q: "YES", root)                      # confirmed once...
+assert tui.backup_gate({}, "S1", lambda q: "", root)                         # ...then remembered
+assert core.check_backup("S2", root)[0] is None                              # another phone's
+(saved / "nvdata.img").write_bytes(bytes(8))
+assert "nvdata" in " ".join(core.check_backup("S1", root)[1])
+install_kinds = {m["name"]: m.get("backup") for d in core.load_distros() if d["folder"] == "droidian"
+         for m in d["modes"]}
+assert [n for n, v in install_kinds.items() if v == "warn"] == ["Repair the startup files",
+                                                        "Return to stock Nothing OS"]
 
 dirty = "aa:bb:cc:dd:ee:ff 356938035643809 serialno=ABC123 192.168.1.20 10.15.19.82"
 assert firstboot.scrub(dirty) == "<mac> <number> serialno=<serial> <ip> 10.15.19.82"

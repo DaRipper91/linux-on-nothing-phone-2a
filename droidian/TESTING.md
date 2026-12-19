@@ -70,7 +70,11 @@ python3 common/installer/tui.py
    are only needed to build the image, and you were sent a built one.
 2. Choose install, then **Full install, starting from stock Nothing OS**.
 3. Run the **Dry run** first and read what it would do.
-4. Then **Do it**. Each script asks you to type `YES`. **This erases the phone.** It writes slot A,
+4. Then **Do it**. **The installer will not install without a verified copy of your IMEI
+   partitions.** Stock Nothing OS gives no root, so after unlocking, patch your build's `init_boot`
+   with Magisk (your build's file is in nothing_archive), grant the adb shell root, and run
+   `IDENTITY_ONLY=1 DRY_RUN=0 bash droidian/scripts/05-backup-partitions.sh`. This backup route has
+   not been tried from this guide. Each script asks you to type `YES`. **This erases the phone.** It writes slot A,
    `userdata` and the logical partitions, never `preloader` or `lk`.
 5. The first start installs the fixes and restarts once. Allow 25 minutes. Do not pull the cable.
 
