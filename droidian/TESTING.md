@@ -62,6 +62,8 @@ python3 common/installer/tui.py
 ```
 
 1. Choose **Check the computer and the phone**.
+   If it offers a file check, "Droidian downloads" will show as missing. That is expected: those
+   are only needed to build the image, and you were sent a built one.
 2. Choose install, then **Full install, starting from stock Nothing OS**.
 3. Run the **Dry run** first and read what it would do.
 4. Then **Do it**. Each script asks you to type `YES`. **This erases the phone.** It writes slot A,
