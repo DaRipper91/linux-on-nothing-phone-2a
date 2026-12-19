@@ -10,7 +10,7 @@ It scans which system is on the phone and marks the install modes that fit it, c
 the bootloader after asking, verifies downloads, sets the password and SSH choices,
 builds Droidian's image, installs by running the distro's own flash scripts, then watches the
 first start and saves a report. Every write can be run dry first, and each script asks for
-`YES`. **Writing to a phone has not been tried yet.**
+`YES`. **Only the system-only install has been used on a phone** (see the [Device-Distro Map](../../DEVICE_DISTRO_MAP.md)).
 
 To put it in the app menu:
 

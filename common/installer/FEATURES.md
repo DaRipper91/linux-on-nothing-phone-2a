@@ -1,6 +1,6 @@
 # Installer features under review
 
-A proposal list. Nothing here is built unless its state says so. "First" means it should be in
+A proposal list. Nothing here is built unless its state says so. States checked against the code on 2026-12-19. "First" means it should be in
 the first version that writes to a phone.
 
 ## What a backup can and cannot do
@@ -35,24 +35,24 @@ the IMEI: keep them off shared or cloud storage unless encrypted.
 |---|---|---|---|
 | 1 | Check the computer and the phone | First | Built |
 | 2 | Check downloaded files against checksums | First | Built |
-| 3 | Download the needed files itself | First | |
-| 4 | Guide the bootloader unlock and say what it erases | First | |
-| 5 | Refuse to start on low battery or low disk space | First | |
-| 6 | Show every command before running it (dry run) | First | |
-| 7 | Keep a log of everything it ran | First | |
-| 8 | Safe to run again after a pulled cable or a failure | First | |
-| 9 | Return to stock Nothing OS | First | Scripts exist, not in the menu |
-| 10 | Set the user name and password (images start with `1234`) | First | |
-| 11 | Turn SSH on or off, or add a key | First | |
-| 12 | After first start, check screen, Wi-Fi and sound and report | First | |
-| 13 | Rescue a phone that does not start: get logs, rewrite startup parts | First | |
-| 14 | Collect a bug report with serial, IMEI and network names removed | First | |
+| 3 | Download the needed files itself | First | Not built |
+| 4 | Guide the bootloader unlock and say what it erases | First | Partly: detects a locked bootloader and says so; no guide |
+| 5 | Refuse to start on low battery or low disk space | First | Partly: battery checked before writing; disk space is not |
+| 6 | Show every command before running it (dry run) | First | Built |
+| 7 | Keep a log of everything it ran | First | Built |
+| 8 | Safe to run again after a pulled cable or a failure | First | Not shown |
+| 9 | Return to stock Nothing OS | First | Built, in the menu; not run on a phone |
+| 10 | Set the user name and password (images start with `1234`) | First | Partly: password; no user name |
+| 11 | Turn SSH on or off, or add a key | First | Built |
+| 12 | After first start, check screen, Wi-Fi and sound and report | First | Built |
+| 13 | Rescue a phone that does not start: get logs, rewrite startup parts | First | Partly: rewrites the startup files; no log rescue |
+| 14 | Collect a bug report with serial, IMEI and network names removed | First | Partly: saves a report with identifiers removed after the first start |
 | 15 | Back up: identity and startup only (small), or everything but data | Later | Script needs root |
 | 16 | Restore chosen parts, refusing another phone's backup | Later | |
 | 17 | Rescue image so backups work without root | Later | Prototype outside the repo |
 | 18 | Save and restore Linux files when switching distro | Later | |
 | 19 | Update in place without erasing | Later | |
-| 20 | Choose how much space the system gets (now 8 GB) | Later | Build script variable |
+| 20 | Choose how much space the system gets (now 8 GB) | Later | Partly: grows a running system |
 | 21 | Choose the desktop (Phosh, Plasma Mobile) | Later | |
 | 22 | Preset Wi-Fi, language, keyboard, time zone | Later | |
 | 23 | Ready-made images so users need not build them | Later | Kernel files are published, system images are not |
