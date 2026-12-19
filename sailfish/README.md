@@ -29,13 +29,14 @@ truncate -s 16G sailfish.img && mkfs.ext4 -L sailfish sailfish.img
 mount -o loop sailfish.img /mnt
 tar --numeric-owner --xattrs --xattrs-include='*' --strip-components=2 -xjpf sfos.tar.bz2 -C /mnt
 umount /mnt
-# add key.pub, sparse/ (common/sparse) and overlay/ (the halium-overlay folder of
-# ubuntu-touch/port/overlay/system/usr/share), then:
+# add key.pub, sparse/ (common/sparse), overlay/ (the halium-overlay folder of
+# ubuntu-touch/port/overlay/system/usr/share), android/ and 70-droidian.rules (below), then:
 sh prepare.sh "$PWD" && mv sailfish.img /userdata/
 ```
 
-The parked Droidian image at `/userdata/droidian-rootfs.parked` is required. Then, on the
-booted system with Wi-Fi: `sh extras.sh`.
+`android/` is made on a computer with `common/fetch-android-rootfs.sh android` and copied over;
+`70-droidian.rules` is `common/udev/70-droidian.rules`. No parked Droidian install is needed. Then,
+on the booted system with Wi-Fi: `sh extras.sh`.
 
 > `prepare.sh` and `extras.sh` record steps applied by hand on the running phone.
 > **Neither has been run start to finish in its current form.**

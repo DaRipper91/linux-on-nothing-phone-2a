@@ -74,10 +74,10 @@ bar; expect them to stay experimental.
 **What each one borrows**
 
 - **Ubuntu Touch:** Droidian's boot partitions. Its own boot images loop.
-- **Sailfish:** Droidian's boot partitions and parked image; Ubuntu Touch's Android overlay
-  and fallback; modules from the running system.
-- **FuriOS:** Droidian's boot partitions and parked image; Ubuntu Touch to run the script
-  and to fall back to; modules from the running system.
+- **Sailfish:** Droidian's boot partitions; Ubuntu Touch's Android overlay and fallback; modules
+  from the running system. Its script no longer reads the parked Droidian image (not yet run).
+- **FuriOS:** Droidian's boot partitions; Ubuntu Touch to run the script and to fall back to;
+  modules from the running system. Its script no longer reads the parked Droidian image (not yet run).
 - **Arch:** Droidian's boot partitions; Ubuntu Touch to build in; modules from the running
   system.
 
@@ -213,7 +213,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
 | Step | What | Estimate |
 |---|---|---|
 | A | Installer from a computer: stock Nothing OS to the distro, with a dry run and checks before every write | 10–20 h |
-| B | Fetch and check `android-rootfs.img` without needing Droidian parked (`common/fetch-android-rootfs.sh` does it on the computer; no distro uses it yet) | 3–6 h |
+| B | Fetch and check `android-rootfs.img` without needing Droidian parked (`common/fetch-android-rootfs.sh` does it on the computer; the Sailfish and FuriOS scripts use it, not yet run) | 3–6 h |
 | C | Bring phones on newer Nothing OS to the 2.6 base safely (not solved) | Unknown, 6 h or more |
 | D | Documented and tested way back to stock | 3–6 h |
 | E | Keep the audio drivers from loading at boot (they crashed one Sailfish start) | 1–3 h |

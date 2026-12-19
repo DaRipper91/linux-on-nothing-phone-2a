@@ -10,14 +10,15 @@ Nothing Phone (2a) with the Nothing OS 2.6 (Android 13) vendor partitions undern
 | `kernel/` | Kernel packaging, config fragments, module list and patches | every distro (one shared kernel) |
 | `drivers/` | Prebuilt modules for `5.15.104-nothing-pacman` | every distro |
 | `patches/` | Patches applied to the vendor driver sources | `32-build-mali.sh` |
-| `fetch-android-rootfs.sh` | Gets `android-rootfs.img` from the official Droidian release, checked by checksum | not wired into the distros yet |
+| `fetch-android-rootfs.sh` | Gets the Android layer files from the official Droidian release, checked by checksum | Sailfish, FuriOS |
+| `udev/70-droidian.rules` | Device permissions, copied from the test phone | Sailfish, FuriOS |
 | `keys/` | Public signing keys for the build containers | the build scripts |
 
 The build and flash scripts are still in [`../droidian/scripts`](../droidian/scripts).
 
-**Not standalone yet.** `sailfish/prepare.sh` and `furios/prepare.sh` still take the
-Android 13 `android-rootfs.img`, `70-droidian.rules` and `pacman-modules.list` from a
-parked Droidian image on the phone, and `arch/build-arch.sh` is run inside Ubuntu Touch.
+**Not standalone yet.** `sailfish/prepare.sh` still takes its Android overlay from the Ubuntu
+Touch port, and `arch/build-arch.sh` is run inside Ubuntu Touch. Neither rewritten `prepare.sh`
+has been run on a phone.
 Ubuntu Touch keeps its own, slightly different copies of the loader and Wi-Fi files in
 `ubuntu-touch/port/overlay`; they have not been merged.
 
@@ -30,8 +31,8 @@ Ubuntu Touch keeps its own, slightly different copies of the loader and Wi-Fi fi
 **Inputs**
 - `android-rootfs.img` (Android 13, API 33, Halium 13) is too large for git.
   `common/fetch-android-rootfs.sh <dir>` takes it from the official Droidian 101.20261023 release and
-  checks it. The result matched the file on the test phone (2026-12-19). The Sailfish, FuriOS and Arch
-  scripts do not use it yet.
+  checks it. The result matched the file on the test phone (2026-12-19). The Sailfish and FuriOS
+  scripts use it (not yet run); Arch does not.
 - `drivers/mali/mali_kbase_mt6886.ko` must include `patches/mali-pid-namespace.patch`, or
   sandboxed apps (Sailfish's Camera and Weather) fail.
 

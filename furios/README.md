@@ -32,14 +32,15 @@ the script itself has not been run.
 
 ## Build
 
-Needs the Droidian rootfs parked at `/userdata/droidian-rootfs.parked` (its device files
-and module list are reused). On the computer, get the FLX1s image from
+No parked Droidian install is needed. On the computer, run
+`common/fetch-android-rootfs.sh android` and get the FLX1s image from
 [FuriLabs' flash guide](https://furilabs.com/flash-guide/). On the phone, in one folder:
 
 ```sh
 tar -xOzf flx1s-furios-stable.tar.gz merged/userdata.img | python3 -I extract.py unsparse userdata.raw
 python3 -I extract.py extract userdata.raw furios-rootfs furios-rootfs.img
-# add key.pub and sparse/ (a copy of ../common/sparse), then:
+# add key.pub, sparse/ (a copy of ../common/sparse), the android/ folder and
+# ../common/udev/70-droidian.rules, then:
 sudo sh prepare.sh "$PWD"
 sudo mv furios-rootfs.img /userdata/furios.img
 ```

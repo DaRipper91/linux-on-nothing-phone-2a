@@ -2,8 +2,8 @@
 # Turn the FuriLabs (FLX1s) system into one that can boot on the Nothing Phone (2a).
 # Runs on the phone inside Ubuntu Touch as root. Needs internet (Wi-Fi) for SSH.
 # Usage: prepare.sh WORKDIR
-# WORKDIR holds furios-rootfs.img, key.pub and sparse/ (a copy of common/sparse).
-# The parked Droidian image at /userdata/droidian-rootfs.parked must exist.
+# WORKDIR holds furios-rootfs.img, key.pub, sparse/ (a copy of common/sparse), android/
+# (made by common/fetch-android-rootfs.sh) and 70-droidian.rules (from common/udev/).
 #
 # It edits only WORKDIR/furios-rootfs.img and writes no partition.
 set -eu
@@ -15,22 +15,25 @@ fi
 W=${1:?usage: prepare.sh WORKDIR}
 IMG=$W/furios-rootfs.img
 M=/run/furios-build
-D=/run/droid-ro
 KVER=$(uname -r)
 BAD="flash-bootimage radon-modem-image radon-vendor-32 furios-app-bootman
      linux-image-4.19.325-furiphone-radon linux-image-furiphone-radon
      adaptation-furiphone-radon adaptation-radon-configs"
 
-[ -f "$IMG" ] && [ -f "$W/key.pub" ] && [ -d "$W/sparse/etc" ] || { echo "image, key.pub or sparse/ missing"; exit 1; }
+[ -f "$IMG" ] && [ -f "$W/key.pub" ] && [ -d "$W/sparse/etc" ] &&
+    [ -f "$W/android/android-rootfs.img" ] && [ -f "$W/70-droidian.rules" ] ||
+    { echo "image, key.pub, sparse/, android/ or 70-droidian.rules missing"; exit 1; }
+# The module list comes from this phone's vendor partition, not from another system.
+MODLOAD=$(ls /android/vendor_dlkm/lib/modules/modules.load /vendor_dlkm/lib/modules/modules.load 2>/dev/null | head -n1)
+[ -n "$MODLOAD" ] || { echo "vendor modules.load not found"; exit 1; }
 
 echo "== grow the image"
 e2fsck -fy "$IMG" >/dev/null || [ $? -le 1 ]
 truncate -s 16G "$IMG"
 resize2fs "$IMG" >/dev/null
 
-mkdir -p $M $D
+mkdir -p $M
 mount -o loop "$IMG" $M
-mount -o loop,ro,noload /userdata/droidian-rootfs.parked $D
 
 echo "== disarm everything that writes partitions"
 rm -f $M/usr/libexec/flash-modemimage $M/usr/libexec/flash-vendorimage \
@@ -80,15 +83,13 @@ EOF
 
 echo "== swap FuriLabs' device settings for the Droidian ones"
 mv $M/etc/udev/rules.d/70-radon.rules $M/root/70-radon.rules.off
-for r in 65-android.rules 70-droidian.rules 99-android.rules; do
-    for dir in etc/udev/rules.d usr/lib/udev/rules.d; do
-        if [ -e "$D/$dir/$r" ]; then cp -a "$D/$dir/$r" "$M/$dir/"; echo "  $dir/$r"; fi
-    done
-done
+cp --no-preserve=ownership "$W/android/udev/65-android.rules" "$W/android/udev/99-android.rules" $M/usr/lib/udev/rules.d/
+cp --no-preserve=ownership "$W/70-droidian.rules" $M/etc/udev/rules.d/
 mv $M/usr/lib/droid-vendor-overlay $M/root/droid-vendor-overlay.radon
-cp -a $D/usr/lib/droid-vendor-overlay $M/usr/lib/
+cp -r --no-preserve=ownership "$W/android/droid-vendor-overlay" $M/usr/lib/
+cp -r --no-preserve=ownership "$W/sparse/usr/lib/droid-vendor-overlay/." $M/usr/lib/droid-vendor-overlay/
 mkdir -p $M/var/lib/lxc/android/rootfs
-cp --remove-destination $D/var/lib/lxc/android/android-rootfs.img $M/var/lib/lxc/android/
+cp --remove-destination "$W/android/android-rootfs.img" $M/var/lib/lxc/android/
 
 echo "== add an SSH server"
 mount -t proc proc $M/proc
@@ -233,7 +234,7 @@ echo "== this phone's fixes, as in the Droidian port"
 cp -r --no-preserve=ownership "$W/sparse/etc/." $M/etc/
 cp -r --no-preserve=ownership "$W/sparse/usr/local/." $M/usr/local/
 chmod 755 $M/usr/local/sbin/pacman-modules.sh $M/usr/local/sbin/pacman-wifi.sh
-cp $D/etc/pacman-modules.list $M/etc/
+sed 's/\.ko$//' "$MODLOAD" > $M/etc/pacman-modules.list
 mkdir -p $M/etc/systemd/system/local-fs.target.wants $M/etc/systemd/system/phosh.service.d \
     $M/etc/systemd/logind.conf.d $M/etc/systemd/user
 ln -sf ../pacman-modules.service $M/etc/systemd/system/multi-user.target.wants/pacman-modules.service

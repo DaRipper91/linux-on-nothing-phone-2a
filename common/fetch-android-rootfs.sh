@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# fetch-android-rootfs.sh <dir> — put android-rootfs.img (Android 13, Halium 13) in <dir>.
-# Sailfish, FuriOS and Arch need it and must not take it from a parked Droidian install.
-# It comes out of the official Droidian release, checked against android-rootfs.sha256.
+# fetch-android-rootfs.sh <dir> — put the Android layer files in <dir>:
+#   android-rootfs.img (Android 13, Halium 13), udev/65-android.rules, udev/99-android.rules
+#   and droid-vendor-overlay/ (common/sparse adds to the overlay).
+# Sailfish and FuriOS use them, so they need no parked Droidian install. All of it comes out of
+# the official Droidian release; the zip and the image are checked against android-rootfs.sha256.
 # Downloads about 1-2 GB unless ZIP points at a copy; needs about 5 GB free while working.
 # Does not touch the phone and needs no root.
 set -euo pipefail
@@ -18,6 +20,9 @@ img_sum=$(awk '$2 == "android-rootfs.img" {print $1}' "$sums")
 for tool in unzip debugfs sha256sum; do command -v "$tool" >/dev/null || die "missing tool: $tool"; done
 
 mkdir -p "$out"
+need_mb=${NEED_MB:-5000}
+free_mb=$(df -Pm "$out" | awk 'NR==2 {print $4}')
+((free_mb >= need_mb)) || die "$out has ${free_mb} MB free; about ${need_mb} MB is needed (/tmp is often too small)"
 work=$(mktemp -d "$out/.fetch.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 zip="${ZIP:-$out/$zip_name}"
@@ -35,5 +40,16 @@ got=$(sha256sum < "$work/android-rootfs.img"); got=${got%% *}
 if [[ -n "$img_sum" ]]; then
   [[ "$got" == "$img_sum" ]] || die "android-rootfs.img checksum is $got, expected $img_sum"
 fi
+mkdir "$work/udev"
+for rule in 65-android.rules 99-android.rules; do
+  debugfs -R "dump /usr/lib/udev/rules.d/$rule $work/udev/$rule" "$work/rootfs.img" >/dev/null 2>&1
+  [[ -s "$work/udev/$rule" ]] || die "$rule is not in the root filesystem"
+done
+# rdump keeps the folder name; its complaints about changing owner are expected without root.
+debugfs -R "rdump /usr/lib/droid-vendor-overlay $work" "$work/rootfs.img" >/dev/null 2>&1
+[[ -d "$work/droid-vendor-overlay" ]] || die "droid-vendor-overlay is not in the root filesystem"
+
+rm -rf "$out/udev" "$out/droid-vendor-overlay"
+mv "$work/udev" "$work/droid-vendor-overlay" "$out/"
 mv "$work/android-rootfs.img" "$out/android-rootfs.img"
 printf '[ ok ] %s/android-rootfs.img  sha256 %s\n' "$out" "$got"
