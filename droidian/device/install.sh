@@ -34,8 +34,11 @@ fi
 # - iio-sensor-proxy cannot reach the sensors HAL through sensorfw and crashes.
 # - bluebinder restarts in a loop (about 2000 restarts in 10 h seen), Bluetooth is not part of the beta.
 # - ofono fails; calls and mobile data are not part of the beta. Masked: no calls, texts or mobile data.
+# The file normally has neither setting (lxc-net then defaults both to true), so drop and append.
 if [ -f /etc/default/lxc-net ]; then
-  sed -i 's/^LXC_IPV6_ENABLE=.*/LXC_IPV6_ENABLE="false"/; s/^LXC_IPV6_NAT=.*/LXC_IPV6_NAT="false"/' /etc/default/lxc-net
+  sed -i '/^LXC_IPV6_ENABLE=/d; /^LXC_IPV6_NAT=/d' /etc/default/lxc-net
+  [ -z "$(tail -c1 /etc/default/lxc-net)" ] || echo >> /etc/default/lxc-net
+  printf 'LXC_IPV6_ENABLE="false"\nLXC_IPV6_NAT="false"\n' >> /etc/default/lxc-net
 fi
 for unit in droidian-fpd.service iio-sensor-proxy.service bluebinder.service ofono.service; do
   ln -sf /dev/null "/etc/systemd/system/$unit"
