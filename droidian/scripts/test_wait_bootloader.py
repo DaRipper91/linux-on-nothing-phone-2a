@@ -27,6 +27,10 @@ if args == ["devices"]:
     gone = os.environ.get("FAKE_FB_GONE_AFTER", "")
     if count > int(os.environ["FAKE_FB_AVAILABLE_AFTER"]) and not (gone and count > int(gone)):
         print("fake123\tfastboot")
+elif args == ["getvar", "product"]:
+    if os.environ.get("FAKE_FB_HANG"):
+        time.sleep(30)
+    print("product: fake_product\r")
 elif args[:2] == ["getvar", "is-userspace"]:
     if os.environ.get("FAKE_FB_HANG"):
         time.sleep(30)
@@ -123,5 +127,16 @@ with tempfile.TemporaryDirectory() as tmp:
     p, calls = run_wait(tmp, dry_run="1", available_after=99, tries=5)
     assert p.returncode == 0, p.stderr
     assert calls == []
+
+# fb_getvar: prints the value, and gives up with an empty answer when getvar blocks.
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+    run_wait(tmp, dry_run="1")  # writes the fake fastboot
+    for hang, want in (("", "fake_product"), ("1", "")):
+        env = dict(os.environ, PATH=f"{tmp / 'bin'}:{os.environ['PATH']}", GETVAR_TIMEOUT="1",
+                   FAKE_FB_HANG=hang, FAKE_FB_LOG=str(tmp / "log"), FAKE_FB_COUNT=str(tmp / "n"))
+        p = subprocess.run(["bash", "-c", 'source "$1"; v=$(fb_getvar product); echo "[$v]"',
+                            "_", str(LIB)], env=env, capture_output=True, text=True, timeout=10)
+        assert p.returncode == 0 and p.stdout.strip() == f"[{want}]", (hang, p.stdout, p.stderr)
 
 print("wait_for_bootloader checks passed")
