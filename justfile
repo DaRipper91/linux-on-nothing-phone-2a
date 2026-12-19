@@ -11,6 +11,7 @@ shell:
 
 tests:
     python3 furios/test_extract.py
+    python3 common/test_fetch_android_rootfs.py
     python3 common/installer/test_core.py
     python3 common/installer/test_gui.py
     python3 droidian/scripts/test_wait_bootloader.py
