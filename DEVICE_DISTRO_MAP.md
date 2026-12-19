@@ -255,7 +255,10 @@ Every distro needs these. Do them once on Droidian, then reuse.
   `ofono`, `ModemManager`, `droidian-fpd`, `iio-sensor-proxy`, `lxc-net` and `bluebinder` fail
   (the reasons are in `droidian/docs/DEVICE_NOTES.md`); `bluebinder` restarts in a loop. The
   fixes in `droidian/device/install.sh` (mask three units, `lxc-net` IPv6 off, skip the wizard
-  time zone page) are not yet run on the phone by that script. The load average is 13-14 from
+  time zone page) were not yet run on the phone by that script at that time. 2026-12-19:
+  `install.sh`, now also masking `ofono`, was run on the installed system (not a clean one); after
+  a restart no unit had failed, `lxc-net` was active and Wi-Fi connected. Calls, texts and mobile
+  data are off by that choice, and Bluetooth by the `bluebinder` mask. The load average is 13-14 from
   blocked vendor kernel threads with the CPU idle; the kernel log is noisy (about 27 lines/s from
   the vendor ADC reader). Never restart `lxc@android` on a running system. Image default
   password `1234`.
@@ -263,7 +266,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
   title and Next button are cut off and the wizard cannot be finished from it. Fixed by hand on
   2026-12-15 by adding `timezone` to `skip=` in `/etc/gnome-initial-setup/vendor.conf`: the page
   was skipped (owner). `install.sh` does the same for new images; not yet run from clean.
-- **Next step:** camera; run the `install.sh` fixes and rebuild; sound (AFE and machine driver, only with someone at the phone); then the full route from stock Nothing OS.
+- **Next step:** camera; rebuild with the `install.sh` fixes and check them from clean; sound (AFE and machine driver, only with someone at the phone); then the full route from stock Nothing OS.
 - **All steps left:** A, B, C, D, E; build from clean and install;
   test charging, battery, brightness, camera, suspend; sound; known-issues page; release. Calls and data are optional and untestable without a SIM.
 - **Estimate:** current step 15–30 h. To a Wi-Fi and sound beta 40–100 h; the sound fault is
